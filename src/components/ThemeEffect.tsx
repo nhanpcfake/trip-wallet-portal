@@ -1,0 +1,27 @@
+import { useEffect } from 'react';
+import { useTripStore } from '@/store/useTripStore';
+
+export function ThemeEffect() {
+  const theme = useTripStore((s) => s.theme);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const apply = () => {
+      const isDark =
+        theme === 'dark' || (theme === 'system' && media.matches);
+      root.classList.toggle('dark', isDark);
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', isDark ? '#141311' : '#F0EEE9');
+      }
+    };
+
+    apply();
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, [theme]);
+
+  return null;
+}

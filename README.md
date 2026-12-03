@@ -1,1 +1,64 @@
-# trip-wallet-portal
+# Trip Wallet Web
+
+Ứng dụng web quản lý quỹ nhóm cho từng chuyến đi — **offline-first**, **mobile-first**, chia sẻ chỉ xem qua link và sao lưu đồng bộ qua Supabase.
+
+## Tính năng chính
+
+- **Quản lý quỹ tập trung qua Chủ xị (Host):** Ghi nhận mức đóng ban đầu, người tham gia sau đóng thêm, khoản đóng thêm, sài riêng, hóa đơn chi tiêu chọn người có mặt, tự động xoay vòng làm tròn 1đ công bằng (`src/domain/`).
+- **Offline-first & PWA:** Dữ liệu lưu gốc trên máy bằng IndexedDB (`idb-keyval` + Zustand `persist`). Cài đặt được lên màn hình chính và dùng bình thường khi mất mạng.
+- **Báo cáo & Xuất dữ liệu:** Biểu đồ Recharts (Donut khi `≤ 5` hạng mục, Bar khi `> 5`), quyết toán qua chủ xị, xuất văn bản (`navigator.share` / clipboard), xuất CSV chuẩn RFC-4180 có UTF-8 BOM & chống formula injection, xuất/nhập file JSON kèm ảnh bìa.
+- **Đồng bộ & Khôi phục (`/restore#k=...`):** Link khôi phục 32-byte base64url, phát hiện xung đột revision không ghi đè âm thầm.
+- **Chia sẻ chỉ xem (`/s#t=...`):** Thành viên xem số dư, hóa đơn, quyết toán mà không cần đăng nhập; tự làm mới mỗi 30 giây khi tab đang mở; trang `/s` không đọc hay ghi dữ liệu cục bộ của chủ xị.
+
+## Cài đặt & chạy cục bộ
+
+```bash
+npm install
+npm run dev
+```
+
+Chạy kiểm tra:
+
+```bash
+npm run typecheck
+npm run test
+npm run build
+```
+
+## Cấu hình Supabase (tùy chọn)
+
+Ứng dụng vẫn chạy hoàn toàn bình thường ở chế độ **chỉ lưu cục bộ** khi không có biến môi trường (tự động ẩn các tính năng đồng bộ đám mây và chia sẻ qua link).
+
+Để bật đồng bộ, khôi phục và chia sẻ link, tạo `.env` từ `.env.example`:
+
+```env
+VITE_SUPABASE_URL=https://<your-project>.supabase.co
+VITE_SUPABASE_ANON_KEY=<your-anon-key>
+```
+
+> **Bảo mật:** Không bao giờ đưa `SUPABASE_SERVICE_ROLE_KEY` vào mã nguồn frontend hoặc repo. Toàn bộ bảng `vaults` và `share_links` đều bật RLS và thu hồi quyền truy cập trực tiếp từ `anon`/`authenticated`; mọi thao tác đi qua hàm `SECURITY DEFINER` RPC hoặc Edge Function `cover-upload`.
+
+### Triển khai Database & Edge Function trên Supabase
+
+1. Chạy các file migration theo thứ tự trong Supabase SQL Editor hoặc CLI:
+   - `supabase/migrations/0001_initial.sql` (tạo bảng `vaults`, `share_links`, khóa quyền bảng và tạo các RPC `push_vault`, `pull_vault`, `create_share`, `list_shares`, `revoke_share`, `view_share`, `ping`).
+   - `supabase/migrations/0002_storage_covers.sql` (tạo bucket công khai `trip-covers`, chỉ cho phép đọc công khai).
+2. Triển khai Edge Function `cover-upload`:
+   ```bash
+   supabase functions deploy cover-upload --no-verify-jwt
+   ```
+   (Edge Function tự kiểm tra `key` 43+ ký tự bằng SHA-256 đối chiếu bảng `vaults` trước khi cấp signed upload URL cho ảnh `image/jpeg`).
+
+### Giữ kết nối gói Supabase Free & Khôi phục khi project bị tạm dừng
+
+- Repo kèm sẵn workflow `.github/workflows/supabase-keepalive.yml` chạy định kỳ mỗi 2 ngày gọi RPC `ping()`. Hãy cấu hình 2 GitHub Repository Secrets: `SUPABASE_URL` và `SUPABASE_ANON_KEY`.
+- Workflow chỉ giúp giảm nguy cơ bị tạm dừng khi ít truy cập, không đảm bảo 100%.
+- **Cách khôi phục project nếu Supabase free tier bị tạm dừng (Paused):**
+  1. Đăng nhập vào [Supabase Dashboard](https://supabase.com/dashboard).
+  2. Chọn project Trip Wallet đang ở trạng thái **Paused**.
+  3. Nhấn **Restore project** (hoặc **Resume project**) và chờ vài phút để database khởi động lại.
+  4. Toàn bộ dữ liệu `vaults`, `share_links` và Storage `trip-covers` được giữ nguyên sau khi project hoạt động lại. Trong lúc chờ, ứng dụng trên thiết bị chủ xị vẫn nhập liệu bình thường nhờ bộ nhớ cục bộ IndexedDB và tự đồng bộ lại khi máy chủ sẵn sàng.
+
+## Triển khai Hosting tĩnh (Vercel)
+
+File `vercel.json` đã cấu hình sẵn SPA fallback rewrite về `/index.html` để hỗ trợ toàn bộ route (`/setup`, `/expenses`, `/report`, `/history`, `/settings`, `/share`, `/s`, `/restore`).

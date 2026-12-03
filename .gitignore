@@ -1,0 +1,27 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+dist-ssr
+*.local
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Testing
+coverage
+playwright-report
+test-results
+
+# OS / Editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
