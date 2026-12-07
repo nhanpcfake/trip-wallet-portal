@@ -57,14 +57,14 @@ export function CoverBanner({
           <img
             src={src}
             alt={alt}
-            className="h-full w-full object-cover"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0"
+            className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage:
-                'linear-gradient(to top, var(--cover-gradient-bottom), var(--cover-gradient-mid), var(--cover-gradient-top))',
+                'linear-gradient(to top, var(--cover-gradient-bottom) 0%, var(--cover-gradient-mid) 52%, var(--cover-gradient-top) 100%)',
             }}
           />
         </>
@@ -75,7 +75,7 @@ export function CoverBanner({
           <span className="absolute -bottom-4 left-12 size-14 rounded-full border-[3px] border-border/20 bg-pastel-lilac/70" />
         </div>
       )}
-      {children}
+      <div className="relative z-10 h-full">{children}</div>
     </div>
   );
 }

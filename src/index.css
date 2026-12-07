@@ -169,7 +169,7 @@
 }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Coiny", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
 
   /* Colors */
@@ -239,10 +239,19 @@
 /* Override cover text tokens when an uploaded cover photo uses a dark gradient scrim */
 [data-cover-mode="photo"] {
   --cover-foreground: #ffffff;
-  --cover-foreground-muted: rgba(255, 255, 255, 0.88);
-  --cover-scrim: rgba(15, 23, 32, 0.58);
-  --cover-scrim-hover: rgba(15, 23, 32, 0.78);
+  --cover-foreground-muted: rgba(255, 255, 255, 0.9);
+  --cover-scrim: rgba(15, 23, 32, 0.74);
+  --cover-scrim-hover: rgba(15, 23, 32, 0.9);
   --cover-scrim-foreground: #ffffff;
+  --cover-gradient-bottom: rgba(15, 23, 32, 0.84);
+  --cover-gradient-mid: rgba(15, 23, 32, 0.42);
+  --cover-gradient-top: rgba(15, 23, 32, 0.14);
+}
+
+[data-cover-mode="photo"] h1,
+[data-cover-mode="photo"] h2,
+[data-cover-mode="photo"] p {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 @layer base {
@@ -252,6 +261,7 @@
 
   html {
     font-family: var(--font-sans);
+    font-synthesis-weight: none;
     background-color: var(--background);
     color: var(--foreground);
     -webkit-tap-highlight-color: transparent;
@@ -262,7 +272,6 @@
     min-height: 100dvh;
     background-color: var(--background);
     color: var(--foreground);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
   }
 

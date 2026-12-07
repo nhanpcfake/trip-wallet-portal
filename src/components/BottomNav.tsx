@@ -112,7 +112,7 @@ export function BottomNav({ hasActiveTrip, onAddExpense }: BottomNavProps) {
           </div>
         </BottomNavigationHighlight>
 
-        <BottomNavigationAccessory className="flex size-[3.875rem] shrink-0 items-center justify-center rounded-full border-[3px] border-border bg-card p-1 shadow-floating data-[minimized]:size-12">
+        <BottomNavigationAccessory className="flex size-16 shrink-0 items-center justify-center data-[minimized]:size-12">
           <Button
             size="icon"
             aria-label="Thêm chi tiêu"
@@ -124,13 +124,13 @@ export function BottomNav({ hasActiveTrip, onAddExpense }: BottomNavProps) {
                 navigate('/setup');
               }
             }}
-            className="size-full rounded-full border-2 shadow-surface"
+            className="size-full rounded-full"
           >
             <Plus
               key={plusPresses}
               animate={plusPresses > 0}
               aria-hidden="true"
-              size={26}
+              size={28}
               className="transition-transform duration-200 group-data-[minimized]/nav:scale-85"
             />
           </Button>
