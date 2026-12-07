@@ -1,5 +1,5 @@
-import { Archive, ArrowDown, ArrowUp, CheckCircle2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, CheckCircle2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   calculateCategorySpending,
@@ -7,10 +7,8 @@ import {
   formatVnd,
 } from '@/domain';
 import { CategoryChart } from '@/components/CategoryChart';
-import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { MemberSummaryCard } from '@/components/MemberSummaryCard';
-import { useToast } from '@/components/ToastProvider';
-import { Button } from '@/components/ui/button';
+import { SlideCommit } from '@/components/SlideCommit';
 import { cn } from '@/lib/utils';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
 
@@ -18,9 +16,27 @@ export function ReportPage() {
   const navigate = useNavigate();
   const trip = useTripStore(selectActiveTrip);
   const categories = useTripStore((s) => s.appData.categories);
-  const archiveActiveTrip = useTripStore((s) => s.archiveActiveTrip);
-  const { showToast } = useToast();
-  const [confirmFinish, setConfirmFinish] = useState(false);
+  const sliderBoxRef = useRef<HTMLDivElement>(null);
+  const finishTimerRef = useRef<number | undefined>(undefined);
+  const [sliderWidth, setSliderWidth] = useState(340);
+
+  useEffect(() => {
+    const el = sliderBoxRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const next = Math.round(el.getBoundingClientRect().width);
+      if (next > 0) setSliderWidth(Math.max(260, next));
+    };
+
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(finishTimerRef.current), []);
 
   const summary = useMemo(() => {
     if (!trip) return null;
@@ -144,30 +160,32 @@ export function ReportPage() {
       </section>
 
       {/* Finish & archive */}
-      <Button
-        size="lg"
-        className="w-full"
-        onClick={() => setConfirmFinish(true)}
-      >
-        <Archive aria-hidden="true" size={18} />
-        <span>KẾT THÚC & LƯU</span>
-      </Button>
-
-      <ConfirmDialog
-        open={confirmFinish}
-        onOpenChange={setConfirmFinish}
-        title="Kết thúc & lưu chuyến đi?"
-        description="Chuyến đi sẽ được chuyển vào Lịch sử ở chế độ chỉ đọc để lưu trữ và xuất báo cáo. Sau đó bạn có thể tạo chuyến mới."
-        confirmLabel="Kết thúc & lưu"
-        onConfirm={() => {
-          const tripId = trip.id;
-          navigate(`/history/${tripId}`, { replace: true });
-          window.setTimeout(() => {
-            archiveActiveTrip();
-            showToast('Đã lưu chuyến đi vào Lịch sử.', 'success');
-          }, 0);
-        }}
-      />
+      <div ref={sliderBoxRef} className="w-full pt-1">
+        <SlideCommit
+          label="Trượt để kết thúc & lưu"
+          doneLabel="Đã kết thúc & lưu"
+          errorLabel="Không thể lưu"
+          width={sliderWidth}
+          height={56}
+          radius={20}
+          holdMs={0}
+          trackColor="#2d3748"
+          handleColor="#fff9f5"
+          successColor="#15803d"
+          dangerColor="#c81e1e"
+          className="[&>div]:[box-shadow:0_0_0_3px_var(--border),4px_4px_0_0_var(--clay-shadow)]"
+          onDone={() => {
+            const tripId = trip.id;
+            window.clearTimeout(finishTimerRef.current);
+            finishTimerRef.current = window.setTimeout(() => {
+              navigate(`/history/${tripId}`, {
+                replace: true,
+                state: { archiveTripId: tripId },
+              });
+            }, 550);
+          }}
+        />
+      </div>
     </div>
   );
 }

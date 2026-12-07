@@ -163,8 +163,9 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
     await user.click(screen.getByRole('link', { name: 'Báo cáo' }));
     expect(await screen.findByTestId('chart-bar')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /KẾT THÚC & LƯU/i }));
-    await user.click(screen.getByRole('button', { name: 'Kết thúc & lưu' }));
+    const finishSlider = screen.getByRole('slider', { name: /Trượt để kết thúc & lưu/i });
+    finishSlider.focus();
+    await user.keyboard('{End}');
 
     expect(await screen.findByText('Chi tiết lịch sử')).toBeInTheDocument();
     expect(useTripStore.getState().appData.activeTripId).toBeNull();

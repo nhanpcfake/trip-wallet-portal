@@ -45,6 +45,13 @@ export interface SyncMeta {
   recoveryPromptDismissed: boolean;
 }
 
+interface PersistedTripStoreState {
+  appData: AppData;
+  theme: ThemePreference;
+  snowEnabled: boolean;
+  sync: SyncMeta;
+}
+
 interface TripStoreState {
   appData: AppData;
   theme: ThemePreference;
@@ -475,8 +482,9 @@ export const useTripStore = create<TripStoreState>()(
     }),
     {
       name: 'trip-wallet-app-state',
+      version: 1,
       storage: createJSONStorage(() => idbStateStorage),
-      partialize: (state) => ({
+      partialize: (state): PersistedTripStoreState => ({
         appData: state.appData,
         theme: state.theme,
         snowEnabled: state.snowEnabled,
@@ -491,6 +499,16 @@ export const useTripStore = create<TripStoreState>()(
           recoveryPromptDismissed: state.sync.recoveryPromptDismissed,
         },
       }),
+      migrate: (persistedState, version) => {
+        const persisted = (persistedState ?? {}) as Partial<PersistedTripStoreState>;
+        if (version < 1 && (!persisted.theme || persisted.theme === 'system')) {
+          return {
+            ...persisted,
+            theme: 'light',
+          } as PersistedTripStoreState;
+        }
+        return persisted as PersistedTripStoreState;
+      },
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },

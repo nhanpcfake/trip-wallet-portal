@@ -6,8 +6,8 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   calculateCategorySpending,
   calculateTripSummary,
@@ -33,15 +33,26 @@ import { useSync } from '@/sync/SyncContext';
 
 export function HistoryDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
   const navigate = useNavigate();
   const trip = useTripStore((s) => (id ? s.appData.trips[id] ?? null : null));
   const categories = useTripStore((s) => s.appData.categories);
+  const archiveActiveTrip = useTripStore((s) => s.archiveActiveTrip);
   const deleteTripById = useTripStore((s) => s.deleteTripById);
   const recoveryKey = useTripStore((s) => s.sync.recoveryKey);
   const { enabled: syncEnabled, adapter } = useSync();
   const { showToast } = useToast();
 
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const archiveTripId = (location.state as { archiveTripId?: string } | null)?.archiveTripId;
+  useEffect(() => {
+    if (!archiveTripId || archiveTripId !== id) return;
+    if (useTripStore.getState().appData.activeTripId !== id) return;
+    archiveActiveTrip();
+    showToast('Đã lưu chuyến đi vào Lịch sử.', 'success');
+    navigate(location.pathname, { replace: true, state: null });
+  }, [archiveTripId, id, archiveActiveTrip, showToast, navigate, location.pathname]);
 
   const summary = useMemo(() => {
     if (!trip) return null;

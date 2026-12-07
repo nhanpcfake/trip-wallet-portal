@@ -12,6 +12,7 @@ export function ThemeEffect() {
       const isDark =
         theme === 'dark' || (theme === 'system' && media.matches);
       root.classList.toggle('dark', isDark);
+      root.style.colorScheme = isDark ? 'dark' : 'light';
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
         const tokenBg = getComputedStyle(root)

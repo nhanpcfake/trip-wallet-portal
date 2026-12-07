@@ -45,26 +45,18 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [expandedExpenseId, setExpandedExpenseId] = useState<string | null>(null);
 
-  // Respect OS theme cleanly without touching host IndexedDB store
+  // Force light theme cleanly without touching host IndexedDB store
   useEffect(() => {
     const root = document.documentElement;
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => {
-      root.classList.toggle('dark', media.matches);
-      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeColorMeta) {
-        const tokenBg = getComputedStyle(root)
-          .getPropertyValue('--background')
-          .trim();
-        themeColorMeta.setAttribute(
-          'content',
-          tokenBg || (media.matches ? '#161b22' : '#fff9f5'),
-        );
-      }
-    };
-    apply();
-    media.addEventListener('change', apply);
-    return () => media.removeEventListener('change', apply);
+    root.classList.remove('dark');
+    root.style.colorScheme = 'light';
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      const tokenBg = getComputedStyle(root)
+        .getPropertyValue('--background')
+        .trim();
+      themeColorMeta.setAttribute('content', tokenBg || '#fff9f5');
+    }
   }, []);
 
   const fetchSharedTrip = useCallback(

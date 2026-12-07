@@ -172,4 +172,39 @@ describe('Milestone 4: History, accent-insensitive search, Exports, JSON round-t
     await user.click(screen.getByRole('button', { name: /Tối/i }));
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
+
+  it('defaults theme to light and migrates legacy v0 system preference to light', async () => {
+    expect(useTripStore.getInitialState().theme).toBe('light');
+
+    await idbStateStorage.setItem(
+      'trip-wallet-app-state',
+      JSON.stringify({
+        state: {
+          appData: {
+            schemaVersion: 1,
+            activeTripId: null,
+            trips: {},
+            categories: cloneDefaultCategories(),
+          },
+          theme: 'system',
+          snowEnabled: true,
+        },
+        version: 0,
+      }),
+    );
+
+    await useTripStore.persist.rehydrate();
+    expect(useTripStore.getState().theme).toBe('light');
+
+    // Manual v1 choice of 'system' stays preserved on subsequent rehydrate
+    useTripStore.getState().setTheme('system');
+    await waitFor(async () => {
+      const stored = await idbStateStorage.getItem('trip-wallet-app-state');
+      expect(stored).toContain('"theme":"system"');
+      expect(stored).toContain('"version":1');
+    });
+
+    await useTripStore.persist.rehydrate();
+    expect(useTripStore.getState().theme).toBe('system');
+  });
 });
