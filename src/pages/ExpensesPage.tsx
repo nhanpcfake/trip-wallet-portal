@@ -93,7 +93,7 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
           <Link
             to="/"
             aria-label="Quay lại trang chủ"
-            className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-10 items-center justify-center rounded-full border-2 border-border bg-card shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft aria-hidden="true" size={20} />
           </Link>
@@ -112,7 +112,7 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
       </header>
 
       {groupedByDay.length === 0 ? (
-        <div className="rounded-card border bg-card px-6 py-10 text-center shadow-card">
+        <div className="rounded-card border-[3px] border-border bg-card px-6 py-10 text-center shadow-card">
           <ReceiptText aria-hidden="true" size={36} className="mx-auto text-muted-foreground" />
           <h2 className="mt-2 text-base font-bold">Chưa có hóa đơn nào</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -141,7 +141,7 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
                   return (
                     <div
                       key={expense.id}
-                      className="overflow-hidden rounded-panel border bg-card shadow-surface"
+                      className="overflow-hidden rounded-panel border-[3px] border-border bg-card shadow-card"
                     >
                       <ButtonPrimitive
                         type="button"
@@ -150,11 +150,11 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
                             prev === expense.id ? null : expense.id,
                           )
                         }
-                        className="flex w-full items-center justify-between gap-3 p-4 text-left outline-none transition-colors hover:bg-accent/35 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                        className="flex w-full items-center justify-between gap-3 p-4 text-left outline-none transition-colors hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <div
-                            className="flex size-10 shrink-0 items-center justify-center rounded-full"
+                            className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border"
                             style={{
                               backgroundColor: resolveCategoryColor(category.color),
                               color: resolveCategoryForeground(category.color),
@@ -183,8 +183,8 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
                       </ButtonPrimitive>
 
                       {isExpanded && (
-                        <div className="border-t bg-surface-subtle px-4 py-3">
-                          <div className="mb-2 text-xs font-semibold text-muted-foreground">
+                        <div className="border-t-2 border-border bg-surface-subtle px-4 py-3">
+                          <div className="mb-2 text-xs font-bold text-muted-foreground">
                             Chi tiết chia tiền
                           </div>
                           <div className="space-y-1.5">
@@ -193,17 +193,17 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
                                 key={memberId}
                                 className="flex items-center justify-between text-xs"
                               >
-                                <span className="font-medium">
+                                <span className="font-semibold">
                                   {memberById.get(memberId) ?? memberId}
                                 </span>
-                                <span className="font-semibold tabular-nums">
+                                <span className="font-bold tabular-nums">
                                   {formatVnd(share)}
                                 </span>
                               </div>
                             ))}
                           </div>
 
-                          <div className="mt-3 flex justify-end gap-2 border-t pt-3">
+                          <div className="mt-3 flex justify-end gap-2 border-t border-border-subtle pt-3">
                             <Button
                               variant="secondary"
                               size="sm"

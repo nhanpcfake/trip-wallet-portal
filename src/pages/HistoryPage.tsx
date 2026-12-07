@@ -66,23 +66,21 @@ export function HistoryPage() {
 
       {/* Search bar */}
       <div className="relative">
-        <Search
-          aria-hidden="true"
-          size={18}
-          className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground"
-        />
         <Input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Tìm theo tên chuyến hoặc thành viên (không dấu)..."
           aria-label="Tìm kiếm lịch sử chuyến đi"
-          className="bg-card pr-4 pl-11"
+          className="peer bg-card pr-4 pl-11"
         />
+        <span className="pointer-events-none absolute inset-y-0 left-4 z-10 flex items-center text-muted-foreground transition-[translate] duration-150 ease-out peer-enabled:peer-focus:translate-x-[3px] peer-enabled:peer-focus:translate-y-[3px]">
+          <Search aria-hidden="true" size={18} />
+        </span>
       </div>
 
       {archivedTrips.length === 0 ? (
-        <div className="rounded-card border bg-card px-6 py-10 text-center shadow-card">
+        <div className="rounded-card border-[3px] border-border bg-card px-6 py-10 text-center shadow-card">
           <Archive aria-hidden="true" size={36} className="mx-auto text-muted-foreground" />
           <h2 className="mt-2 text-base font-bold">Chưa có chuyến đi đã lưu</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -95,7 +93,7 @@ export function HistoryPage() {
           )}
         </div>
       ) : filteredTrips.length === 0 ? (
-        <div className="rounded-card border bg-card px-6 py-8 text-center shadow-card">
+        <div className="rounded-card border-[3px] border-border bg-card px-6 py-8 text-center shadow-card">
           <p className="text-sm text-muted-foreground">
             Không tìm thấy chuyến đi nào khớp với "{query}".
           </p>
@@ -107,7 +105,7 @@ export function HistoryPage() {
             return (
               <div
                 key={trip.id}
-                className="flex items-center justify-between gap-3 rounded-card border bg-card p-4 shadow-card"
+                className="flex items-center justify-between gap-3 rounded-card border-[3px] border-border bg-card p-4 shadow-card"
               >
                 <Link to={`/history/${trip.id}`} className="min-w-0 flex-1 rounded-tile outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="truncate text-base font-bold">{trip.name}</div>
@@ -126,7 +124,7 @@ export function HistoryPage() {
                   <Link
                     to={`/history/${trip.id}`}
                     aria-label={`Xem chi tiết ${trip.name}`}
-                    className="flex size-9 items-center justify-center rounded-full bg-secondary text-secondary-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex size-9 items-center justify-center rounded-full border-2 border-border bg-pastel-blue text-pastel-ink shadow-surface clay-press-surface outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <ChevronRight aria-hidden="true" size={20} />
                   </Link>

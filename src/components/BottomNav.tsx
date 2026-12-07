@@ -75,9 +75,9 @@ export function BottomNav({ hasActiveTrip, onAddExpense }: BottomNavProps) {
               }))
             }
             className={cn(
-              'flex w-16 flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] leading-4 font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-[4.75rem] data-[minimized]:w-10 data-[minimized]:gap-0 data-[minimized]:py-2.5 sm:data-[minimized]:w-10',
+              'flex w-16 flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] leading-4 font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-[4.75rem] data-[minimized]:w-10 data-[minimized]:gap-0 data-[minimized]:py-2.5 sm:data-[minimized]:w-10',
               isActive
-                ? 'text-primary'
+                ? 'text-pastel-ink'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -104,15 +104,15 @@ export function BottomNav({ hasActiveTrip, onAddExpense }: BottomNavProps) {
       aria-label="Điều hướng chính"
       className="group/nav pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <div className="pointer-events-auto mx-auto flex max-w-app items-center justify-center gap-2 px-3">
-        <BottomNavigationHighlight className="inset-0 rounded-full bg-primary/12">
-          <div className="inline-flex items-center gap-0.5 rounded-full bg-card/95 p-1 shadow-floating ring-1 ring-border backdrop-blur-md">
+      <div className="pointer-events-auto mx-auto flex max-w-app items-center justify-center gap-2.5 px-3">
+        <BottomNavigationHighlight className="inset-0 rounded-full border-2 border-border bg-pastel-mint">
+          <div className="inline-flex items-center gap-0.5 rounded-full border-[3px] border-border bg-card p-1 shadow-floating">
             {NAV_ITEMS.map(renderTab)}
             {NAV_ITEMS_RIGHT.map(renderTab)}
           </div>
         </BottomNavigationHighlight>
 
-        <BottomNavigationAccessory className="flex size-[3.875rem] shrink-0 items-center justify-center rounded-full bg-card/95 p-1 shadow-floating ring-1 ring-border backdrop-blur-md data-[minimized]:size-12">
+        <BottomNavigationAccessory className="flex size-[3.875rem] shrink-0 items-center justify-center rounded-full border-[3px] border-border bg-card p-1 shadow-floating data-[minimized]:size-12">
           <Button
             size="icon"
             aria-label="Thêm chi tiêu"
@@ -124,7 +124,7 @@ export function BottomNav({ hasActiveTrip, onAddExpense }: BottomNavProps) {
                 navigate('/setup');
               }
             }}
-            className="size-full shadow-surface"
+            className="size-full rounded-full border-2 shadow-surface"
           >
             <Plus
               key={plusPresses}

@@ -111,8 +111,10 @@ export function SettingsPage() {
       </header>
 
       {showIosInstallHint && (
-        <div className="flex items-start gap-3 rounded-card border bg-card p-4 text-xs shadow-card">
-          <Smartphone aria-hidden="true" size={20} className="shrink-0 text-primary" />
+        <div className="flex items-start gap-3 rounded-card border-[3px] border-border bg-card p-4 text-xs shadow-card">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-pastel-blue text-pastel-ink">
+            <Smartphone aria-hidden="true" size={18} />
+          </span>
           <div>
             <div className="font-bold">Cài đặt trên iPhone / iPad</div>
             <p className="mt-0.5 text-muted-foreground">
@@ -123,9 +125,9 @@ export function SettingsPage() {
       )}
 
       {/* Theme */}
-      <section className="rounded-card border bg-card p-5 shadow-card">
+      <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <h2 className="mb-3 text-sm font-bold">Giao diện (Theme)</h2>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2.5">
           {themes.map((item) => {
             const active = theme === item.value;
             const ThemeIcon = item.Icon;
@@ -133,13 +135,15 @@ export function SettingsPage() {
               <ButtonPrimitive
                 key={item.value}
                 type="button"
+                hoverScale={1}
+                tapScale={1}
                 aria-pressed={active}
                 onClick={() => setTheme(item.value)}
                 className={cn(
-                  'flex flex-col items-center gap-1 rounded-tile border py-3 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+                  'flex flex-col items-center gap-1 rounded-tile border-2 border-border py-3 text-xs font-bold shadow-surface clay-press-surface outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                   active
-                    ? 'border-primary bg-primary text-primary-foreground shadow-surface'
-                    : 'bg-surface-subtle text-foreground hover:bg-accent/50',
+                    ? 'bg-pastel-mint text-pastel-ink translate-x-[1.5px] translate-y-[1.5px] shadow-surface-hover'
+                    : 'bg-surface-subtle text-foreground hover:bg-pastel-blue/30',
                 )}
               >
                 <ThemeIcon aria-hidden="true" size={20} />
@@ -152,13 +156,15 @@ export function SettingsPage() {
 
       {/* Active trip shortcuts */}
       {activeTrip && (
-        <section className="rounded-card border bg-card p-2 shadow-card">
+        <section className="rounded-card border-[3px] border-border bg-card p-2 shadow-card">
           <Link
             to="/members"
-            className="flex items-center justify-between rounded-tile px-4 py-3 text-sm font-semibold outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex items-center justify-between rounded-tile px-4 py-3 text-sm font-bold outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex items-center gap-3">
-              <Users aria-hidden="true" size={20} className="text-primary" />
+              <span className="flex size-8 items-center justify-center rounded-xl border-2 border-border bg-pastel-peach text-pastel-ink">
+                <Users aria-hidden="true" size={16} />
+              </span>
               <span>Thành viên & Quỹ ({activeTrip.name})</span>
             </span>
             <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
@@ -166,10 +172,12 @@ export function SettingsPage() {
 
           <Link
             to="/edit-trip"
-            className="flex items-center justify-between rounded-tile px-4 py-3 text-sm font-semibold outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex items-center justify-between rounded-tile px-4 py-3 text-sm font-bold outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex items-center gap-3">
-              <Pencil aria-hidden="true" size={20} className="text-primary" />
+              <span className="flex size-8 items-center justify-center rounded-xl border-2 border-border bg-pastel-blue text-pastel-ink">
+                <Pencil aria-hidden="true" size={16} />
+              </span>
               <span>Sửa thông tin chuyến đi</span>
             </span>
             <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
@@ -178,10 +186,12 @@ export function SettingsPage() {
           {supabaseEnabled && (
             <Link
               to="/share"
-              className="flex items-center justify-between rounded-tile px-4 py-3 text-sm font-semibold outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center justify-between rounded-tile px-4 py-3 text-sm font-bold outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex items-center gap-3">
-                <Share2 aria-hidden="true" size={20} className="text-primary" />
+                <span className="flex size-8 items-center justify-center rounded-xl border-2 border-border bg-pastel-lilac text-pastel-ink">
+                  <Share2 aria-hidden="true" size={16} />
+                </span>
                 <span>Chia sẻ link chỉ xem</span>
               </span>
               <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
@@ -191,7 +201,7 @@ export function SettingsPage() {
       )}
 
       {/* Backup & Restore */}
-      <section className="space-y-3 rounded-card border bg-card p-5 shadow-card">
+      <section className="space-y-3 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <div>
           <h2 className="text-sm font-bold">Sao lưu & Khôi phục</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -223,13 +233,15 @@ export function SettingsPage() {
         </div>
 
         {supabaseEnabled && (
-          <div className="space-y-2 border-t pt-3">
+          <div className="space-y-2 border-t border-border-subtle pt-3">
             {sync.recoveryKey && (
               <>
                 <ButtonPrimitive
                   type="button"
+                  hoverScale={1}
+                  tapScale={1}
                   onClick={openRecoveryDialog}
-                  className="flex w-full items-center justify-between rounded-tile bg-surface-subtle px-4 py-3 text-left text-sm font-semibold outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                  className="flex w-full items-center justify-between rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 text-left text-sm font-bold shadow-surface clay-press-surface outline-none hover:bg-pastel-lilac/35 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 >
                   <span className="flex items-center gap-2.5">
                     <KeyRound aria-hidden="true" size={18} className="text-primary" />
@@ -239,6 +251,8 @@ export function SettingsPage() {
                 </ButtonPrimitive>
                 <ButtonPrimitive
                   type="button"
+                  hoverScale={1}
+                  tapScale={1}
                   onClick={async () => {
                     const ok = await syncNow();
                     showToast(
@@ -246,7 +260,7 @@ export function SettingsPage() {
                       ok ? 'success' : 'error',
                     );
                   }}
-                  className="flex w-full items-center justify-between rounded-tile bg-surface-subtle px-4 py-3 text-left text-sm font-semibold outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                  className="flex w-full items-center justify-between rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 text-left text-sm font-bold shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/35 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 >
                   <span className="flex items-center gap-2.5">
                     <RefreshCw aria-hidden="true" size={18} className="text-primary" />
@@ -260,7 +274,7 @@ export function SettingsPage() {
             )}
             <Link
               to="/restore"
-              className="flex items-center justify-between rounded-tile bg-surface-subtle px-4 py-3 text-sm font-semibold outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center justify-between rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 text-sm font-bold shadow-surface clay-press-surface outline-none hover:bg-pastel-mint/35 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex items-center gap-2.5">
                 <CloudDownload aria-hidden="true" size={18} className="text-primary" />
@@ -273,7 +287,7 @@ export function SettingsPage() {
       </section>
 
       {/* Version */}
-      <section className="flex items-center justify-between rounded-card border bg-card px-5 py-4 text-xs shadow-card">
+      <section className="flex items-center justify-between rounded-card border-[3px] border-border bg-card px-5 py-4 text-xs shadow-card">
         <span className="font-semibold text-muted-foreground">Phiên bản ứng dụng</span>
         <span className="font-bold">Trip Wallet Web v{APP_VERSION}</span>
       </section>

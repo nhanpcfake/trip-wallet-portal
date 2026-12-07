@@ -96,7 +96,7 @@ export function HistoryDetailPage() {
   if (!trip || !summary) {
     return (
       <div className="mx-auto max-w-app space-y-4 px-4 py-8">
-        <div className="rounded-card border bg-card p-6 text-center shadow-card">
+        <div className="rounded-card border-[3px] border-border bg-card p-6 text-center shadow-card">
           <h1 className="text-lg font-bold">Không tìm thấy chuyến đi</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Chuyến đi này có thể đã bị xóa khỏi thiết bị.
@@ -143,7 +143,7 @@ export function HistoryDetailPage() {
           <Link
             to="/history"
             aria-label="Quay lại lịch sử"
-            className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-10 items-center justify-center rounded-full border-2 border-border bg-card shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft aria-hidden="true" size={20} />
           </Link>
@@ -174,7 +174,7 @@ export function HistoryDetailPage() {
         alt={trip.name}
       >
         <div className="relative flex h-full flex-col justify-end p-4">
-          <span className="mb-1 inline-flex w-fit rounded-full bg-cover-scrim px-2.5 py-0.5 text-[11px] font-bold text-cover-foreground backdrop-blur-xs">
+          <span className="mb-1 inline-flex w-fit rounded-full border-2 border-border bg-cover-scrim px-2.5 py-0.5 text-[11px] font-bold text-(--cover-scrim-foreground) shadow-surface backdrop-blur-xs">
             ĐÃ KẾT THÚC
           </span>
           <h2 className="text-2xl font-bold text-cover-foreground">{trip.name}</h2>
@@ -201,19 +201,19 @@ export function HistoryDetailPage() {
 
       {/* Overview metrics */}
       <div className="grid grid-cols-3 gap-2 text-xs">
-        <div className="rounded-tile border bg-card p-3 shadow-surface">
-          <div className="text-muted-foreground">Đã đóng</div>
-          <div className="mt-0.5 text-sm font-bold tabular-nums">
+        <div className="rounded-tile border-2 border-border bg-card p-3 shadow-surface">
+          <div className="font-semibold text-muted-foreground">Đã đóng</div>
+          <div className="mt-0.5 text-sm font-extrabold tabular-nums">
             {formatVnd(summary.collected)}
           </div>
         </div>
-        <div className="rounded-tile border bg-card p-3 shadow-surface">
-          <div className="text-muted-foreground">Đã chi</div>
-          <div className="mt-0.5 text-sm font-bold tabular-nums">
+        <div className="rounded-tile border-2 border-border bg-card p-3 shadow-surface">
+          <div className="font-semibold text-muted-foreground">Đã chi</div>
+          <div className="mt-0.5 text-sm font-extrabold tabular-nums">
             {formatVnd(summary.totalSpent)}
           </div>
         </div>
-        <div className="rounded-tile border bg-card p-3 shadow-surface">
+        <div className="rounded-tile border-2 border-border bg-card p-3 shadow-surface">
           <div className="text-muted-foreground">Quỹ còn</div>
           <div
             className={cn(
@@ -237,13 +237,13 @@ export function HistoryDetailPage() {
         </TabsList>
 
         <TabsContent value="settlement" className="space-y-4">
-          <section className="rounded-card border bg-card p-4 shadow-card">
+          <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
             <h3 className="mb-3 text-sm font-bold">Quyết toán qua chủ xị ({hostName})</h3>
             <div className="space-y-2">
               {summary.settlements.map((item) => (
                 <div
                   key={item.memberId}
-                  className="flex items-center justify-between rounded-tile bg-surface-subtle px-3.5 py-2.5 text-sm"
+                  className="flex items-center justify-between rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-surface"
                 >
                   <span className="font-semibold">
                     {item.direction === 'pay_host'
@@ -269,7 +269,7 @@ export function HistoryDetailPage() {
             </div>
           </section>
 
-          <section className="rounded-card border bg-card p-4 shadow-card">
+          <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
             <h3 className="mb-3 text-sm font-bold">Biểu đồ hạng mục</h3>
             <CategoryChart data={categorySpending} />
           </section>
@@ -281,15 +281,15 @@ export function HistoryDetailPage() {
           </section>
         </TabsContent>
 
-        <TabsContent value="timeline" className="space-y-2">
+        <TabsContent value="timeline" className="space-y-2.5">
           {timelineItems.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-3 rounded-panel border bg-card p-3.5 shadow-surface"
+              className="flex items-center justify-between gap-3 rounded-panel border-[3px] border-border bg-card p-3.5 shadow-card"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <div
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border"
                   style={{
                     backgroundColor: resolveCategoryColor(item.color),
                     color: resolveCategoryForeground(item.color),

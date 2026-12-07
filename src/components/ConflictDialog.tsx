@@ -44,14 +44,14 @@ export function ConflictDialog() {
         </DialogHeader>
 
         <div className="space-y-2.5 text-xs">
-          <div className="rounded-tile border bg-surface-subtle p-3.5">
+          <div className="rounded-tile border-2 border-border bg-surface-subtle p-3.5 shadow-surface">
             <div className="font-bold text-foreground">Bản trên máy này</div>
             <div className="mt-1 text-muted-foreground">
               {localTripCount} chuyến đi · Đang chạy: <strong>{localActiveName}</strong>
             </div>
           </div>
 
-          <div className="rounded-tile border bg-surface-subtle p-3.5">
+          <div className="rounded-tile border-2 border-border bg-pastel-blue/35 p-3.5 shadow-surface">
             <div className="font-bold text-primary">
               Bản trên Cloud (rev {sync.conflict.cloudRevision})
             </div>

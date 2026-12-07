@@ -58,7 +58,7 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
           .trim();
         themeColorMeta.setAttribute(
           'content',
-          tokenBg || (media.matches ? '#141311' : '#f0eee9'),
+          tokenBg || (media.matches ? '#161b22' : '#fff9f5'),
         );
       }
     };
@@ -157,7 +157,7 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
   if (loading) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-app items-center justify-center px-4">
-        <div className="rounded-full border bg-card px-5 py-2.5 text-sm font-semibold text-muted-foreground shadow-surface">
+        <div className="rounded-full border-[3px] border-border bg-card px-5 py-2.5 text-sm font-bold text-foreground shadow-card">
           Đang tải thông tin chuyến đi...
         </div>
       </div>
@@ -167,7 +167,7 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
   if (error || !data || !summary) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-app items-center justify-center px-4">
-        <div className="w-full rounded-card border bg-card p-6 text-center shadow-card">
+        <div className="w-full rounded-card border-[3px] border-border bg-card p-6 text-center shadow-card">
           <Link2Off aria-hidden="true" size={36} className="mx-auto text-muted-foreground" />
           <h1 className="mt-2 text-lg font-bold">Không thể xem liên kết này</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -187,7 +187,7 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
   return (
     <div className="mx-auto max-w-app space-y-4 px-4 py-4 pb-12">
       {/* Top Viewer Bar */}
-      <div className="flex items-center justify-between gap-2 rounded-full border bg-card px-4 py-2 text-xs shadow-surface">
+      <div className="flex items-center justify-between gap-2 rounded-full border-[3px] border-border bg-card px-4 py-2 text-xs shadow-card">
         <span className="inline-flex items-center gap-1.5 font-semibold text-muted-foreground">
           <Eye aria-hidden="true" size={16} className="text-primary" />
           <span>
@@ -213,12 +213,12 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
         alt={trip.name}
       >
         <div className="relative flex h-full flex-col justify-between p-4">
-          <span className="inline-flex w-fit items-center rounded-full bg-cover-scrim px-3 py-1 text-xs font-bold text-cover-foreground backdrop-blur-sm">
+          <span className="inline-flex w-fit items-center rounded-full border-2 border-border bg-cover-scrim px-3 py-1 text-xs font-bold text-(--cover-scrim-foreground) shadow-surface backdrop-blur-sm">
             {trip.archivedAt ? 'ĐÃ KẾT THÚC' : getTripDayLabel(trip.startDate)}
           </span>
           <div>
-            <h1 className="text-2xl font-bold text-cover-foreground">{trip.name}</h1>
-            <p className="text-xs text-cover-foreground-muted">
+            <h1 className="text-2xl font-extrabold text-cover-foreground">{trip.name}</h1>
+            <p className="text-xs font-semibold text-cover-foreground-muted">
               Chủ xị: {hostName} · {trip.members.length} thành viên
             </p>
           </div>
@@ -226,7 +226,7 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
       </CoverBanner>
 
       {/* Remaining fund */}
-      <section className="rounded-card border bg-card p-5 shadow-card">
+      <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <div className="flex items-start justify-between gap-2">
           <div>
             <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
@@ -242,25 +242,25 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
               {formatVnd(summary.remaining)}
             </div>
           </div>
-          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold tabular-nums">
+          <span className="rounded-full border-2 border-border bg-pastel-mint px-3 py-1 text-xs font-bold tabular-nums text-pastel-ink">
             {progressPct}% đã dùng
           </span>
         </div>
 
         <div className="mt-4">
-          <Progress value={progressPct} className="h-2.5 bg-secondary" />
+          <Progress value={progressPct} />
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-          <div className="rounded-tile bg-surface-subtle px-3.5 py-2.5">
-            <div className="text-muted-foreground">Tổng đã đóng</div>
-            <div className="mt-0.5 text-sm font-bold tabular-nums">
+          <div className="rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 shadow-surface">
+            <div className="font-semibold text-muted-foreground">Tổng đã đóng</div>
+            <div className="mt-0.5 text-sm font-extrabold tabular-nums">
               {formatVnd(summary.collected)}
             </div>
           </div>
-          <div className="rounded-tile bg-surface-subtle px-3.5 py-2.5">
-            <div className="text-muted-foreground">Đã chi</div>
-            <div className="mt-0.5 text-sm font-bold tabular-nums">
+          <div className="rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 shadow-surface">
+            <div className="font-semibold text-muted-foreground">Đã chi</div>
+            <div className="mt-0.5 text-sm font-extrabold tabular-nums">
               {formatVnd(summary.totalSpent)}
             </div>
           </div>
@@ -268,13 +268,13 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
       </section>
 
       {/* Settlement via host */}
-      <section className="rounded-card border bg-card p-5 shadow-card">
+      <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <h2 className="mb-3 text-base font-bold">Quyết toán qua chủ xị ({hostName})</h2>
         <div className="space-y-2">
           {summary.settlements.map((item) => (
             <div
               key={item.memberId}
-              className="flex items-center justify-between rounded-tile bg-surface-subtle px-3.5 py-2.5 text-sm"
+              className="flex items-center justify-between rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-surface"
             >
               <span className="font-semibold">
                 {item.direction === 'pay_host'
@@ -310,7 +310,7 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
 
       {/* Category breakdown */}
       {categorySpending.length > 0 && (
-        <section className="rounded-card border bg-card p-5 shadow-card">
+        <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
           <h2 className="mb-3 text-base font-bold">Chi tiêu theo hạng mục</h2>
           <CategoryChart data={categorySpending} />
         </section>
@@ -322,7 +322,7 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
           Hóa đơn chi tiêu ({trip.expenses.length})
         </h2>
         {groupedExpenses.length === 0 ? (
-          <div className="rounded-card border bg-card p-6 text-center text-sm text-muted-foreground shadow-card">
+          <div className="rounded-card border-[3px] border-border bg-card p-6 text-center text-sm text-muted-foreground shadow-card">
             Chưa có hóa đơn chi tiêu nào.
           </div>
         ) : (
@@ -340,7 +340,7 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
                 return (
                   <div
                     key={expense.id}
-                    className="overflow-hidden rounded-panel border bg-card shadow-surface"
+                    className="overflow-hidden rounded-panel border-[3px] border-border bg-card shadow-card"
                   >
                     <ButtonPrimitive
                       type="button"
@@ -349,11 +349,11 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
                           prev === expense.id ? null : expense.id,
                         )
                       }
-                      className="flex w-full items-center justify-between gap-3 p-4 text-left outline-none hover:bg-accent/35 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                      className="flex w-full items-center justify-between gap-3 p-4 text-left outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div
-                          className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                          className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border"
                           style={{
                             backgroundColor: resolveCategoryColor(cat.color),
                             color: resolveCategoryForeground(cat.color),
@@ -374,7 +374,7 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
                     </ButtonPrimitive>
 
                     {expanded && (
-                      <div className="space-y-1.5 border-t bg-surface-subtle px-4 py-3 text-xs">
+                      <div className="space-y-1.5 border-t-2 border-border bg-surface-subtle px-4 py-3 text-xs">
                         {Object.entries(splits).map(([mid, share]) => (
                           <div key={mid} className="flex items-center justify-between">
                             <span>{memberById.get(mid) ?? mid}</span>

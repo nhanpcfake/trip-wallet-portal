@@ -109,7 +109,7 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
       >
         <div className="relative flex h-full flex-col justify-between p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center rounded-full bg-cover-scrim px-3 py-1 text-xs font-bold tracking-wide text-cover-foreground backdrop-blur-sm">
+            <span className="inline-flex items-center rounded-full border-2 border-border bg-cover-scrim px-3 py-1 text-xs font-bold tracking-wide text-(--cover-scrim-foreground) shadow-surface backdrop-blur-sm">
               {getTripDayLabel(trip.startDate)}
             </span>
 
@@ -118,7 +118,7 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                 <Link
                   to="/share"
                   aria-label="Chia sẻ chuyến đi"
-                  className="flex size-9 items-center justify-center rounded-full bg-cover-scrim text-cover-foreground backdrop-blur-sm outline-none transition hover:bg-cover-scrim-hover focus-visible:ring-2 focus-visible:ring-cover-foreground"
+                  className="flex size-9 items-center justify-center rounded-full border-2 border-border bg-cover-scrim text-(--cover-scrim-foreground) shadow-surface clay-press-surface backdrop-blur-sm outline-none hover:bg-cover-scrim-hover focus-visible:ring-2 focus-visible:ring-cover-foreground"
                 >
                   <Share2 aria-hidden="true" size={18} />
                 </Link>
@@ -126,14 +126,14 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
               <Link
                 to="/members"
                 aria-label="Thành viên"
-                className="flex size-9 items-center justify-center rounded-full bg-cover-scrim text-cover-foreground backdrop-blur-sm outline-none transition hover:bg-cover-scrim-hover focus-visible:ring-2 focus-visible:ring-cover-foreground"
+                className="flex size-9 items-center justify-center rounded-full border-2 border-border bg-cover-scrim text-(--cover-scrim-foreground) shadow-surface clay-press-surface backdrop-blur-sm outline-none hover:bg-cover-scrim-hover focus-visible:ring-2 focus-visible:ring-cover-foreground"
               >
                 <Users aria-hidden="true" size={18} />
               </Link>
               <Link
                 to="/edit-trip"
                 aria-label="Sửa thông tin chuyến"
-                className="flex size-9 items-center justify-center rounded-full bg-cover-scrim text-cover-foreground backdrop-blur-sm outline-none transition hover:bg-cover-scrim-hover focus-visible:ring-2 focus-visible:ring-cover-foreground"
+                className="flex size-9 items-center justify-center rounded-full border-2 border-border bg-cover-scrim text-(--cover-scrim-foreground) shadow-surface clay-press-surface backdrop-blur-sm outline-none hover:bg-cover-scrim-hover focus-visible:ring-2 focus-visible:ring-cover-foreground"
               >
                 <Pencil aria-hidden="true" size={18} />
               </Link>
@@ -141,10 +141,10 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-cover-foreground drop-shadow-xs">
+            <h1 className="text-2xl font-extrabold tracking-tight text-cover-foreground">
               {trip.name}
             </h1>
-            <p className="mt-0.5 text-xs font-medium text-cover-foreground-muted">
+            <p className="mt-0.5 text-xs font-semibold text-cover-foreground-muted">
               {trip.startDate !== null
                 ? `Khởi hành ${formatDateDDMMYYYY(trip.startDate)} · `
                 : ''}
@@ -156,13 +156,13 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
 
       {/* Member chips */}
       <section aria-label="Thành viên chuyến đi">
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1.5">
           {summary.orderedMembers.map((member) => (
             <Link
               key={member.memberId}
               to="/members"
               className={cn(
-                'flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-semibold shadow-surface outline-none transition hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring',
+                'flex shrink-0 items-center gap-1.5 rounded-full border-2 border-border bg-card px-3 py-1.5 text-xs font-bold shadow-surface clay-press-surface outline-none hover:bg-pastel-lilac/40 focus-visible:ring-2 focus-visible:ring-ring',
                 !member.active && 'opacity-60',
               )}
             >
@@ -188,7 +188,7 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
       </section>
 
       {/* Remaining fund card */}
-      <section className="rounded-card border bg-card p-5 shadow-card">
+      <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <div className="flex items-start justify-between gap-2">
           <div>
             <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
@@ -197,20 +197,20 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
             <div
               data-testid="home-remaining-amount"
               className={cn(
-                'mt-1 text-3xl font-bold tracking-tight tabular-nums',
+                'mt-1 text-3xl font-extrabold tracking-tight tabular-nums',
                 isNegativeFund ? 'text-negative' : 'text-foreground',
               )}
             >
               {formatVnd(summary.remaining)}
             </div>
           </div>
-          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold tabular-nums text-secondary-foreground">
+          <span className="rounded-full border-2 border-border bg-pastel-mint px-3 py-1 text-xs font-bold tabular-nums text-pastel-ink">
             {progressPct}% đã dùng
           </span>
         </div>
 
         {isNegativeFund && (
-          <div className="mt-3 flex items-center gap-2 rounded-tile bg-warning-soft px-3.5 py-2 text-xs font-semibold text-warning">
+          <div className="mt-3 flex items-center gap-2 rounded-tile border-2 border-border bg-warning-soft px-3.5 py-2 text-xs font-bold text-warning">
             <AlertTriangle aria-hidden="true" size={16} />
             <span>Quỹ đang âm — chủ xị đang ứng trước. Bạn vẫn có thể tiếp tục nhập chi tiêu.</span>
           </div>
@@ -219,27 +219,27 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
         <div className="mt-4">
           <Progress
             value={progressPct}
-            className={cn('h-2.5 bg-secondary', isNegativeFund && '[&_[data-slot=progress-indicator]]:bg-negative')}
+            className={cn(isNegativeFund && '[&_[data-slot=progress-indicator]]:bg-negative')}
           />
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-          <div className="rounded-tile bg-surface-subtle px-3.5 py-2.5">
-            <div className="text-muted-foreground">Tổng đã đóng</div>
-            <div className="mt-0.5 text-sm font-bold tabular-nums">
+          <div className="rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 shadow-surface">
+            <div className="font-semibold text-muted-foreground">Tổng đã đóng</div>
+            <div className="mt-0.5 text-sm font-extrabold tabular-nums">
               {formatVnd(summary.collected)}
             </div>
           </div>
-          <div className="rounded-tile bg-surface-subtle px-3.5 py-2.5">
-            <div className="text-muted-foreground">Đã chi (chung + riêng)</div>
-            <div className="mt-0.5 text-sm font-bold tabular-nums">
+          <div className="rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 shadow-surface">
+            <div className="font-semibold text-muted-foreground">Đã chi (chung + riêng)</div>
+            <div className="mt-0.5 text-sm font-extrabold tabular-nums">
               {formatVnd(summary.totalSpent)}
             </div>
           </div>
         </div>
 
         {supabaseEnabled && (
-          <div className="mt-3 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
+          <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               {sync.status === 'conflict' ? (
                 <AlertTriangle aria-hidden="true" size={15} className="text-warning" />
@@ -282,10 +282,10 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
 
       {/* Top 2 categories */}
       {topCategories.length > 0 && (
-        <section className="rounded-card border bg-card p-5 shadow-card">
+        <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold">Chi nhiều nhất</h2>
-            <Link to="/report" className="rounded-full px-1 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+            <Link to="/report" className="rounded-full px-1 text-xs font-bold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
               Xem báo cáo
             </Link>
           </div>
@@ -293,10 +293,10 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
             {topCategories.map((cat) => (
               <div
                 key={cat.categoryId}
-                className="flex items-center gap-2.5 rounded-tile bg-surface-subtle p-3"
+                className="flex items-center gap-2.5 rounded-tile border-2 border-border bg-surface-subtle p-3 shadow-surface"
               >
                 <div
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border"
                   style={{
                     backgroundColor: resolveCategoryColor(cat.color),
                     color: resolveCategoryForeground(cat.color),
@@ -305,11 +305,11 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                   <CategoryIcon name={cat.icon} size={18} />
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold">{cat.name}</div>
-                  <div className="text-sm font-bold tabular-nums">
+                  <div className="truncate text-xs font-bold">{cat.name}</div>
+                  <div className="text-sm font-extrabold tabular-nums">
                     {formatCompactVnd(cat.amount)}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">{cat.percentage}%</div>
+                  <div className="text-[11px] font-semibold text-muted-foreground">{cat.percentage}%</div>
                 </div>
               </div>
             ))}
@@ -318,27 +318,27 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
       )}
 
       {/* Recent transactions */}
-      <section className="rounded-card border bg-card p-5 shadow-card">
+      <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold">Giao dịch gần đây</h2>
           <Link
             to="/expenses"
-            className="rounded-full px-1 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-full px-1 text-xs font-bold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
             Xem tất cả
           </Link>
         </div>
 
         {recentTransactions.length === 0 ? (
-          <div className="rounded-tile bg-surface-subtle px-4 py-6 text-center">
-            <p className="text-sm text-muted-foreground">Chưa có hóa đơn chi tiêu nào.</p>
-            <Button size="sm" onClick={onCreateExpense} className="mt-2">
+          <div className="rounded-tile border-2 border-dashed border-border bg-surface-subtle px-4 py-6 text-center">
+            <p className="text-sm font-medium text-muted-foreground">Chưa có hóa đơn chi tiêu nào.</p>
+            <Button size="sm" onClick={onCreateExpense} className="mt-3">
               <Plus aria-hidden="true" size={16} />
               <span>Thêm hóa đơn đầu tiên</span>
             </Button>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {recentTransactions.map((item) => {
               if (item.kind === 'expense') {
                 const category = getCategoryById(categories, item.expense.categoryId);
@@ -347,12 +347,14 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                   <ButtonPrimitive
                     key={item.id}
                     type="button"
+                    hoverScale={1}
+                    tapScale={1}
                     onClick={() => onEditExpense(item.expense)}
-                    className="flex w-full items-center justify-between gap-3 rounded-tile bg-surface-subtle px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 text-left shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/25 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div
-                        className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                        className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border"
                         style={{
                           backgroundColor: resolveCategoryColor(category.color),
                           color: resolveCategoryForeground(category.color),
@@ -361,13 +363,13 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                         <CategoryIcon name={category.icon} size={18} />
                       </div>
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold">{title}</div>
+                        <div className="truncate text-sm font-bold">{title}</div>
                         <div className="text-xs text-muted-foreground">
                           {formatDateDDMMYYYY(item.date)} · {item.expense.splitBetween.length} người
                         </div>
                       </div>
                     </div>
-                    <div className="shrink-0 text-sm font-bold tabular-nums text-negative">
+                    <div className="shrink-0 text-sm font-extrabold tabular-nums text-negative">
                       -{formatVnd(item.expense.amount)}
                     </div>
                   </ButtonPrimitive>
@@ -379,15 +381,15 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                 <Link
                   key={item.id}
                   to="/members"
-                  className="flex w-full items-center justify-between gap-3 rounded-tile bg-surface-subtle px-3.5 py-2.5 text-left outline-none transition hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex w-full items-center justify-between gap-3 rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 text-left shadow-surface clay-press-surface outline-none hover:bg-pastel-mint/30 focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div
                       className={cn(
-                        'flex size-9 shrink-0 items-center justify-center rounded-full',
+                        'flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border',
                         isDeposit
-                          ? 'bg-positive-soft text-positive'
-                          : 'bg-warning-soft text-warning',
+                          ? 'bg-pastel-mint text-pastel-ink'
+                          : 'bg-pastel-peach text-pastel-ink',
                       )}
                     >
                       {isDeposit ? (

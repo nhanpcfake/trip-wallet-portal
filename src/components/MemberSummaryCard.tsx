@@ -22,16 +22,16 @@ export function MemberSummaryCard({
 
   const statusBadgeClass =
     member.balance > 0
-      ? 'bg-positive-soft text-positive'
+      ? 'border-2 border-border bg-positive-soft text-positive'
       : member.balance < 0
-        ? 'bg-negative-soft text-negative'
-        : 'bg-secondary text-secondary-foreground';
+        ? 'border-2 border-border bg-negative-soft text-negative'
+        : 'border-2 border-border bg-pastel-lilac text-pastel-ink';
 
   return (
     <div
       data-testid={`member-card-${member.name}`}
       className={cn(
-        'rounded-card border bg-card p-4 shadow-card',
+        'rounded-card border-[3px] border-border bg-card p-4 shadow-card',
         !member.active && 'opacity-80',
       )}
     >
@@ -40,18 +40,18 @@ export function MemberSummaryCard({
           <div className="flex flex-wrap items-center gap-1.5">
             <h3 className="text-base font-bold">{member.name}</h3>
             {member.isHost && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-bold text-warning">
+              <span className="inline-flex items-center gap-1 rounded-full border-2 border-border bg-pastel-peach px-2.5 py-0.5 text-[11px] font-bold text-pastel-ink">
                 <Crown aria-hidden="true" size={12} />
                 <span>Chủ xị</span>
               </span>
             )}
             {!member.active && (
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+              <span className="rounded-full border-2 border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
                 Đã rút lui
               </span>
             )}
           </div>
-          <div className="mt-1 flex items-center gap-2">
+          <div className="mt-1.5 flex items-center gap-2">
             <span
               className={cn(
                 'inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide',
@@ -78,7 +78,7 @@ export function MemberSummaryCard({
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-        <div className="rounded-tile bg-surface-subtle px-3 py-2">
+        <div className="rounded-tile border-2 border-border bg-surface-subtle px-3 py-2">
           <div className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
             ĐÃ ĐÓNG
           </div>
@@ -86,7 +86,7 @@ export function MemberSummaryCard({
             {formatVnd(member.deposited)}
           </div>
         </div>
-        <div className="rounded-tile bg-surface-subtle px-3 py-2">
+        <div className="rounded-tile border-2 border-border bg-surface-subtle px-3 py-2">
           <div className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
             TIÊU CHUNG
           </div>
@@ -94,7 +94,7 @@ export function MemberSummaryCard({
             {formatVnd(member.shared)}
           </div>
         </div>
-        <div className="rounded-tile bg-surface-subtle px-3 py-2">
+        <div className="rounded-tile border-2 border-border bg-surface-subtle px-3 py-2">
           <div className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
             SÀI RIÊNG
           </div>

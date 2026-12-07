@@ -109,7 +109,7 @@ export function RestorePage() {
         <Link
           to={hasLocalData ? '/settings' : '/setup'}
           aria-label="Quay lại"
-          className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex size-10 items-center justify-center rounded-full border-2 border-border bg-card shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/40 focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft aria-hidden="true" size={20} />
         </Link>
@@ -122,14 +122,14 @@ export function RestorePage() {
       </header>
 
       {!enabled ? (
-        <div className="rounded-card border bg-card p-5 text-sm text-muted-foreground shadow-card">
-          Chức năng đồng bộ & khôi phục đám mây đang ẩn vì chưa cấu hình Supabase. Bạn vẫn có thể khôi phục bằng file JSON trong <Link to="/settings" className="font-semibold text-primary underline">Cài đặt</Link>.
+        <div className="rounded-card border-[3px] border-border bg-card p-5 text-sm text-muted-foreground shadow-card">
+          Chức năng đồng bộ & khôi phục đám mây đang ẩn vì chưa cấu hình Supabase. Bạn vẫn có thể khôi phục bằng file JSON trong <Link to="/settings" className="font-bold text-primary underline">Cài đặt</Link>.
         </div>
       ) : (
         <>
           <form
             onSubmit={handleSubmitKey}
-            className="space-y-3 rounded-card border bg-card p-5 shadow-card"
+            className="space-y-3 rounded-card border-[3px] border-border bg-card p-5 shadow-card"
           >
             <label htmlFor="restore-key-input" className="block text-sm font-semibold">
               Dán link khôi phục (`/restore#k=...`) hoặc mã khóa
@@ -150,20 +150,20 @@ export function RestorePage() {
           {error && (
             <div
               role="alert"
-              className="rounded-tile border border-negative/30 bg-negative-soft px-4 py-3 text-sm font-medium text-negative"
+              className="rounded-tile border-2 border-border bg-negative-soft px-4 py-3 text-sm font-bold text-negative shadow-surface"
             >
               {error}
             </div>
           )}
 
           {preview && (
-            <div className="space-y-3 rounded-card border bg-card p-5 shadow-card">
+            <div className="space-y-3 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
               <div className="flex items-center gap-2 text-positive">
                 <CheckCircle2 aria-hidden="true" size={20} />
                 <span className="text-sm font-bold">Đã tìm thấy dữ liệu trên Cloud</span>
               </div>
 
-              <div className="space-y-1 rounded-tile bg-surface-subtle p-3.5 text-xs">
+              <div className="space-y-1 rounded-tile border-2 border-border bg-surface-subtle p-3.5 text-xs shadow-surface">
                 <div>
                   Số chuyến đi: <strong>{previewTripCount}</strong>
                 </div>

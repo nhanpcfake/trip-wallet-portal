@@ -47,13 +47,13 @@ export function ReportPage() {
 
       {/* Summary metrics */}
       <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-card border bg-card p-4 shadow-card">
-          <div className="text-xs font-semibold text-muted-foreground">Tổng đã đóng</div>
-          <div className="mt-1 text-xl font-bold tabular-nums">
+        <div className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
+          <div className="text-xs font-bold text-muted-foreground">Tổng đã đóng</div>
+          <div className="mt-1 text-xl font-extrabold tabular-nums">
             {formatVnd(summary.collected)}
           </div>
         </div>
-        <div className="rounded-card border bg-card p-4 shadow-card">
+        <div className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
           <div className="text-xs font-semibold text-muted-foreground">Quỹ còn lại</div>
           <div
             data-testid="report-remaining-amount"
@@ -68,10 +68,10 @@ export function ReportPage() {
       </section>
 
       {/* Category breakdown chart */}
-      <section className="rounded-card border bg-card p-5 shadow-card">
+      <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-base font-bold">Chi tiêu theo hạng mục</h2>
-          <span className="text-xs text-muted-foreground">
+          <span className="rounded-full border-2 border-border bg-pastel-blue px-2.5 py-0.5 text-xs font-bold text-pastel-ink">
             {categorySpending.length} hạng mục có chi
           </span>
         </div>
@@ -79,7 +79,7 @@ export function ReportPage() {
       </section>
 
       {/* Settlement list via host */}
-      <section className="rounded-card border bg-card p-5 shadow-card">
+      <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <h2 className="text-base font-bold">Quyết toán qua chủ xị ({hostName})</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Sau khi hoàn tất các khoản thu/hoàn, chủ xị giữ đúng số dư của mình (
@@ -91,7 +91,7 @@ export function ReportPage() {
 
         <div className="mt-3 space-y-2">
           {summary.settlements.length === 0 ? (
-            <div className="rounded-tile bg-surface-subtle px-4 py-3 text-sm text-muted-foreground">
+            <div className="rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 text-sm text-muted-foreground">
               Chuyến chỉ có mình chủ xị.
             </div>
           ) : (
@@ -99,7 +99,7 @@ export function ReportPage() {
               <div
                 key={item.memberId}
                 data-testid={`settlement-${item.memberName}`}
-                className="flex items-center justify-between gap-3 rounded-tile bg-surface-subtle px-4 py-3 text-sm"
+                className="flex items-center justify-between gap-3 rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 text-sm shadow-surface"
               >
                 <div className="flex items-center gap-2.5">
                   {item.direction === 'pay_host' ? (

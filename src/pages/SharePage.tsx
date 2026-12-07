@@ -5,6 +5,7 @@ import { formatDateTimeDDMMYYYY } from '@/domain';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useToast } from '@/components/ToastProvider';
 import { Button, ButtonPrimitive } from '@/components/ui/button';
+import { clayFieldInteractive } from '@/components/ui/input';
 import {
   type StoredShareToken,
   deleteShareToken,
@@ -147,13 +148,13 @@ export function SharePage() {
           <Link
             to="/"
             aria-label="Quay lại trang chủ"
-            className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-10 items-center justify-center rounded-full border-2 border-border bg-card shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft aria-hidden="true" size={20} />
           </Link>
           <h1 className="text-xl font-bold">Chia sẻ chỉ xem</h1>
         </header>
-        <div className="rounded-card border bg-card p-5 text-sm text-muted-foreground shadow-card">
+        <div className="rounded-card border-[3px] border-border bg-card p-5 text-sm text-muted-foreground shadow-card">
           Chức năng chia sẻ qua link đang ẩn vì chưa cấu hình biến môi trường Supabase.
         </div>
       </div>
@@ -166,7 +167,7 @@ export function SharePage() {
         <Link
           to="/"
           aria-label="Quay lại trang chủ"
-          className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex size-10 items-center justify-center rounded-full border-2 border-border bg-card shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/40 focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft aria-hidden="true" size={20} />
         </Link>
@@ -179,7 +180,7 @@ export function SharePage() {
       </header>
 
       {/* Create Share Card */}
-      <section className="space-y-4 rounded-card border bg-card p-5 shadow-card">
+      <section className="space-y-4 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <div>
           <label htmlFor="share-trip-select" className="mb-1.5 block text-xs font-bold text-muted-foreground uppercase">
             Chuyến đi được chia sẻ
@@ -188,7 +189,10 @@ export function SharePage() {
             id="share-trip-select"
             value={selectedTripId}
             onChange={(e) => setSelectedTripId(e.target.value)}
-            className="h-11 w-full rounded-full border border-input bg-surface-subtle px-4 text-sm font-semibold outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+            className={cn(
+              'h-11 w-full rounded-tile bg-surface-subtle px-4 text-sm font-bold',
+              clayFieldInteractive,
+            )}
           >
             {allTrips.map((t) => (
               <option key={t.id} value={t.id}>
@@ -207,12 +211,14 @@ export function SharePage() {
               <ButtonPrimitive
                 key={opt.value}
                 type="button"
+                hoverScale={1}
+                tapScale={1}
                 onClick={() => setTtl(opt.value)}
                 className={cn(
-                  'rounded-full border py-2.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+                  'rounded-full border-2 border-border py-2.5 text-xs font-bold shadow-surface clay-press-surface outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                   ttl === opt.value
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'bg-surface-subtle text-foreground hover:bg-accent/50',
+                    ? 'bg-pastel-mint text-pastel-ink translate-x-[1.5px] translate-y-[1.5px] shadow-surface-hover'
+                    : 'bg-surface-subtle text-foreground hover:bg-pastel-blue/30',
                 )}
               >
                 {opt.label}
@@ -233,7 +239,7 @@ export function SharePage() {
       </section>
 
       {/* List of existing shares */}
-      <section className="space-y-3 rounded-card border bg-card p-5 shadow-card">
+      <section className="space-y-3 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold">Các link đã tạo ({shares.length})</h2>
           <ButtonPrimitive
@@ -262,7 +268,7 @@ export function SharePage() {
               return (
                 <div
                   key={share.id}
-                  className="space-y-2 rounded-tile border bg-surface-subtle p-3.5 text-xs"
+                  className="space-y-2 rounded-tile border-2 border-border bg-surface-subtle p-3.5 text-xs shadow-surface"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

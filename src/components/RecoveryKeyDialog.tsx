@@ -75,11 +75,11 @@ export function RecoveryKeyDialog() {
         </DialogHeader>
 
         <div className="space-y-3">
-          <div className="rounded-tile border border-warning/40 bg-warning-soft p-3 text-xs font-semibold text-warning">
+          <div className="rounded-tile border-2 border-border bg-warning-soft p-3 text-xs font-bold text-warning">
             Cảnh báo bảo mật: Ai có link này đều đọc và ghi được toàn bộ dữ liệu của bạn. Tuyệt đối không chia sẻ cho người khác.
           </div>
 
-          <div className="rounded-tile border bg-surface-subtle p-3 font-mono text-xs break-all select-all">
+          <div className="rounded-tile border-2 border-border bg-surface-subtle p-3 font-mono text-xs break-all select-all">
             {link}
           </div>
 

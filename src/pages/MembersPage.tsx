@@ -168,7 +168,7 @@ export function MembersPage() {
           <Link
             to="/"
             aria-label="Quay lại trang chủ"
-            className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-10 items-center justify-center rounded-full border-2 border-border bg-card shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft aria-hidden="true" size={20} />
           </Link>
@@ -230,7 +230,7 @@ export function MembersPage() {
               }
             >
               {/* Participation toggle & delete */}
-              <div className="mt-3 flex items-center justify-between border-t pt-3">
+              <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-3">
                 <label className="flex items-center gap-2.5 text-xs font-semibold cursor-pointer">
                   <Switch
                     checked={member.active}
@@ -259,7 +259,7 @@ export function MembersPage() {
 
               {/* Member's fund entries */}
               {entries.length > 0 && (
-                <div className="mt-3 space-y-1.5 border-t pt-3">
+                <div className="mt-3 space-y-1.5 border-t border-border-subtle pt-3">
                   <div className="text-[11px] font-bold text-muted-foreground uppercase">
                     Lịch sử đóng / sài riêng
                   </div>
@@ -268,7 +268,7 @@ export function MembersPage() {
                     return (
                       <div
                         key={entry.id}
-                        className="flex items-center justify-between gap-2 rounded-tile bg-surface-subtle px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-tile border-2 border-border bg-surface-subtle px-3 py-2 text-xs shadow-surface"
                       >
                         <div className="min-w-0">
                           <div className="truncate font-semibold">

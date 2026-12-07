@@ -44,7 +44,7 @@ function HostAppRoutes() {
   if (!hasHydrated) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-app items-center justify-center px-4">
-        <div className="rounded-full border bg-card px-5 py-2.5 text-sm font-semibold text-muted-foreground shadow-surface">
+        <div className="rounded-full border-[3px] border-border bg-card px-5 py-2.5 text-sm font-bold text-foreground shadow-card">
           Đang tải dữ liệu...
         </div>
       </div>

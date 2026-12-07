@@ -126,7 +126,7 @@ export function EditTripPage() {
         <Link
           to="/"
           aria-label="Quay lại trang chủ"
-          className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex size-10 items-center justify-center rounded-full border-2 border-border bg-card shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/40 focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft aria-hidden="true" size={20} />
         </Link>
@@ -140,9 +140,9 @@ export function EditTripPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Cover 16:9 */}
-        <div className="rounded-card border bg-card p-4 shadow-card">
+        <div className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm font-semibold">Ảnh bìa (16:9)</span>
+            <span className="text-sm font-bold">Ảnh bìa (16:9)</span>
             {displayedCover && (
               <ButtonPrimitive
                 type="button"
@@ -150,7 +150,7 @@ export function EditTripPage() {
                   setNewCoverDataUrl(null);
                   setRemoveCover(true);
                 }}
-                className="rounded-full px-1 text-xs font-semibold text-negative outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                className="rounded-full px-1 text-xs font-bold text-negative outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
                 Gỡ ảnh
               </ButtonPrimitive>
@@ -167,7 +167,7 @@ export function EditTripPage() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={compressing}
-            className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-media border border-dashed bg-surface-subtle text-muted-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-media border-2 border-dashed border-border bg-pastel-blue/25 text-foreground outline-none transition-colors hover:bg-pastel-blue/45 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
           >
             {displayedCover ? (
               <img
@@ -186,7 +186,7 @@ export function EditTripPage() {
           </ButtonPrimitive>
         </div>
 
-        <div className="space-y-4 rounded-card border bg-card p-5 shadow-card">
+        <div className="space-y-4 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
           <div>
             <label htmlFor="edit-trip-name" className="mb-1.5 block text-sm font-semibold">
               Tên chuyến *
@@ -237,10 +237,10 @@ export function EditTripPage() {
                     type="button"
                     onClick={() => setHostId(member.id)}
                     className={cn(
-                      'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+                      'inline-flex items-center gap-1 rounded-full border-2 border-border px-3 py-1.5 text-xs font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                       selected
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'bg-surface-subtle text-foreground hover:bg-accent/60',
+                        ? 'bg-pastel-peach text-pastel-ink shadow-surface'
+                        : 'bg-surface-subtle text-foreground hover:bg-pastel-blue/30',
                     )}
                   >
                     {selected && <Crown aria-hidden="true" size={14} />}
@@ -252,11 +252,11 @@ export function EditTripPage() {
           </div>
 
           {/* Read-only contribution per person */}
-          <div className="rounded-tile bg-surface-subtle px-4 py-3">
-            <div className="text-xs font-semibold text-muted-foreground">
+          <div className="rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 shadow-surface">
+            <div className="text-xs font-bold text-muted-foreground">
               Mức đóng mỗi người (chỉ hiển thị)
             </div>
-            <div className="mt-0.5 text-base font-bold tabular-nums">
+            <div className="mt-0.5 text-base font-extrabold tabular-nums">
               {formatVnd(trip.contributionPerPerson)}
             </div>
           </div>
@@ -265,7 +265,7 @@ export function EditTripPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-tile border border-negative/30 bg-negative-soft px-4 py-3 text-sm font-medium text-negative"
+            className="rounded-tile border-2 border-border bg-negative-soft px-4 py-3 text-sm font-bold text-negative shadow-surface"
           >
             {error}
           </div>

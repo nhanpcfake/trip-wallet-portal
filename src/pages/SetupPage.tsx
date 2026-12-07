@@ -110,11 +110,11 @@ export function SetupPage() {
     <div className="mx-auto min-h-dvh max-w-app px-4 py-6 pb-12">
       <header className="mb-6 flex items-center justify-between">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
+          <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-pastel-mint px-3.5 py-1 text-xs font-bold text-pastel-ink shadow-surface">
             <Wallet aria-hidden="true" size={16} />
             <span>Trip Wallet</span>
           </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight">
+          <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight">
             Tạo quỹ chuyến đi mới
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -125,14 +125,14 @@ export function SetupPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Cover 16:9 */}
-        <div className="rounded-card border bg-card p-4 shadow-card">
+        <div className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm font-semibold">Ảnh bìa (tùy chọn, 16:9)</span>
+            <span className="text-sm font-bold">Ảnh bìa (tùy chọn, 16:9)</span>
             {coverPreview && (
               <ButtonPrimitive
                 type="button"
                 onClick={() => setCoverPreview(null)}
-                className="rounded-full px-1 text-xs font-semibold text-negative outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                className="rounded-full px-1 text-xs font-bold text-negative outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
                 Gỡ ảnh
               </ButtonPrimitive>
@@ -149,7 +149,7 @@ export function SetupPage() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={compressingCover}
-            className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-media border border-dashed bg-surface-subtle text-muted-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-media border-2 border-dashed border-border bg-pastel-blue/25 text-foreground outline-none transition-colors hover:bg-pastel-blue/45 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
           >
             {coverPreview ? (
               <img
@@ -169,7 +169,7 @@ export function SetupPage() {
         </div>
 
         {/* Basic info */}
-        <div className="space-y-4 rounded-card border bg-card p-5 shadow-card">
+        <div className="space-y-4 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
           <div>
             <label
               htmlFor="trip-name"
@@ -216,10 +216,10 @@ export function SetupPage() {
                         type="button"
                         onClick={() => setHostIndex(idx)}
                         className={cn(
-                          'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+                          'inline-flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                           isHost
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'bg-surface-subtle text-foreground hover:bg-accent/60',
+                            ? 'bg-pastel-peach text-pastel-ink shadow-surface'
+                            : 'bg-surface-subtle text-foreground hover:bg-pastel-blue/30',
                         )}
                       >
                         {isHost && <Crown aria-hidden="true" size={14} />}
@@ -277,12 +277,12 @@ export function SetupPage() {
               className="font-semibold tabular-nums"
             />
             {contributionAmount > 0 && (
-              <div className="mt-2 flex items-center justify-between rounded-tile bg-surface-subtle px-3.5 py-2 text-xs">
-                <span className="text-muted-foreground">
-                  Mức mỗi người: <strong className="text-foreground">{formatVnd(contributionAmount)}</strong>
+              <div className="mt-2 flex items-center justify-between rounded-tile border-2 border-border bg-pastel-mint/45 px-3.5 py-2 text-xs shadow-surface">
+                <span className="font-semibold text-foreground">
+                  Mức mỗi người: <strong>{formatVnd(contributionAmount)}</strong>
                 </span>
                 {expectedTotalFund > 0 && (
-                  <span className="font-semibold text-primary">
+                  <span className="font-bold text-primary">
                     Tổng quỹ dự kiến: {formatVnd(expectedTotalFund)}
                   </span>
                 )}
@@ -294,7 +294,7 @@ export function SetupPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-tile border border-negative/30 bg-negative-soft px-4 py-3 text-sm font-medium text-negative"
+            className="rounded-tile border-2 border-border bg-negative-soft px-4 py-3 text-sm font-bold text-negative shadow-surface"
           >
             {error}
           </div>

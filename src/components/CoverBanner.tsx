@@ -46,8 +46,9 @@ export function CoverBanner({
 
   return (
     <div
+      data-cover-mode={src ? 'photo' : 'clay'}
       className={cn(
-        'relative aspect-video w-full overflow-hidden rounded-card border bg-linear-to-br from-(--cover-from) via-(--cover-via) to-(--cover-to) text-cover-foreground shadow-card',
+        'relative aspect-video w-full overflow-hidden rounded-card border-[3px] border-border bg-linear-to-br from-(--cover-from) via-(--cover-via) to-(--cover-to) text-cover-foreground shadow-card',
         className,
       )}
     >
@@ -68,14 +69,11 @@ export function CoverBanner({
           />
         </>
       ) : (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 20% 20%, var(--cover-glow-primary) 0, transparent 45%), radial-gradient(circle at 85% 75%, var(--cover-glow-secondary) 0, transparent 40%)',
-          }}
-        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <span className="absolute -right-5 -bottom-6 size-28 rounded-full border-[3px] border-border/30 bg-pastel-peach/75" />
+          <span className="absolute right-28 bottom-5 size-11 rounded-2xl border-[3px] border-border/25 bg-pastel-mint/70 rotate-12" />
+          <span className="absolute -bottom-4 left-12 size-14 rounded-full border-[3px] border-border/20 bg-pastel-lilac/70" />
+        </div>
       )}
       {children}
     </div>

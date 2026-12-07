@@ -5,16 +5,19 @@ import {
 } from '@animate-ui/react/primitives/buttons/button';
 import { cn } from '@/lib/utils';
 
+const clayInteractive =
+  'border-[3px] border-border shadow-button hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-button-hover active:translate-x-[4px] active:translate-y-[4px] active:shadow-button-active';
+
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-[box-shadow,color,background-color,border-color,opacity] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-']):not([width])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-tile text-sm font-bold transition-[translate,transform,box-shadow,color,background-color,border-color,opacity] duration-150 ease-out disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-']):not([width])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-surface hover:bg-primary/90',
-        destructive: 'bg-destructive text-destructive-foreground shadow-surface hover:bg-destructive/90',
-        outline: 'border border-border bg-card text-foreground shadow-surface hover:bg-accent/60',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        ghost: 'text-foreground hover:bg-accent/60',
+        default: `${clayInteractive} bg-primary text-primary-foreground`,
+        destructive: `${clayInteractive} bg-destructive text-destructive-foreground`,
+        outline: `${clayInteractive} bg-card text-foreground hover:bg-surface-subtle`,
+        secondary: `${clayInteractive} bg-secondary text-secondary-foreground`,
+        ghost: 'rounded-full text-foreground hover:bg-pastel-peach/45',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
@@ -33,11 +36,17 @@ const buttonVariants = cva(
 
 export type ButtonProps = ButtonPrimitiveProps & VariantProps<typeof buttonVariants>;
 
-export function Button({ className, variant, size, ...props }: ButtonProps) {
+export function Button({ className, variant, size, hoverScale, tapScale, ...props }: ButtonProps) {
+  const isFlatVariant = variant === 'ghost' || variant === 'link';
+  const resolvedHoverScale = hoverScale ?? 1;
+  const resolvedTapScale = tapScale ?? (isFlatVariant ? undefined : 1);
+
   if (props.asChild) {
     return (
       <ButtonPrimitive
         data-slot="button"
+        hoverScale={resolvedHoverScale}
+        tapScale={resolvedTapScale}
         className={cn(buttonVariants({ variant, size, className }))}
         {...props}
       />
@@ -48,6 +57,8 @@ export function Button({ className, variant, size, ...props }: ButtonProps) {
     <ButtonPrimitive
       data-slot="button"
       type={props.type ?? 'button'}
+      hoverScale={resolvedHoverScale}
+      tapScale={resolvedTapScale}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />

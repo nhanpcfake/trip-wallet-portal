@@ -95,14 +95,15 @@ export function NumPad({
             key={key}
             type="button"
             disabled={disabled}
-            tapScale={disabled ? 1 : undefined}
+            hoverScale={1}
+            tapScale={1}
             aria-label={isDel ? 'Xóa một chữ số' : key}
             onClick={() => onChange(applyNumPadDigit(digits, key))}
             className={cn(
-              'flex h-11 w-full min-w-0 touch-manipulation items-center justify-center rounded-tile text-lg font-semibold shadow-surface transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12',
+              'flex h-11 w-full min-w-0 touch-manipulation items-center justify-center rounded-tile border-2 border-border text-lg font-bold shadow-surface clay-press-surface outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12',
               isDel
-                ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                : 'border border-border bg-surface-subtle text-foreground hover:bg-accent/70',
+                ? 'bg-pastel-peach text-pastel-ink hover:opacity-90'
+                : 'bg-card text-foreground hover:bg-pastel-blue/40',
               disabled ? 'cursor-not-allowed opacity-35' : 'cursor-pointer',
             )}
           >

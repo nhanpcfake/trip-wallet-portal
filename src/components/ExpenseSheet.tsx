@@ -231,7 +231,7 @@ export function ExpenseSheet({
 
           <div className="min-w-0 space-y-3 sm:space-y-4">
             {/* Amount Display */}
-            <div className="min-w-0 rounded-panel border bg-surface-subtle px-4 py-2.5 text-center sm:py-3">
+            <div className="min-w-0 rounded-panel border-2 border-border bg-surface-subtle px-4 py-2.5 text-center shadow-surface sm:py-3">
               <div className="text-xs font-medium text-muted-foreground">Số tiền chi</div>
               <div
                 data-testid="expense-amount-display"
@@ -291,14 +291,14 @@ export function ExpenseSheet({
                         onPointerUp={clearLongPress}
                         onPointerLeave={clearLongPress}
                         className={cn(
-                          'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+                          'flex items-center gap-1.5 rounded-full border-2 border-border px-3 py-1.5 text-xs font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                           selected
-                            ? 'border-primary bg-primary text-primary-foreground shadow-surface'
-                            : 'bg-surface-subtle text-foreground hover:bg-accent/60',
+                            ? 'bg-pastel-mint text-pastel-ink shadow-surface'
+                            : 'bg-card text-foreground hover:bg-surface-subtle',
                         )}
                       >
                         <span
-                          className="flex size-4 items-center justify-center rounded-full"
+                          className="flex size-5 items-center justify-center rounded-full"
                           style={{
                             color: selected ? 'currentColor' : resolvedColor,
                           }}
@@ -312,7 +312,7 @@ export function ExpenseSheet({
                           type="button"
                           aria-label={`Xóa hạng mục ${cat.name}`}
                           onClick={() => setCategoryToDelete(cat)}
-                          className="flex size-7 items-center justify-center rounded-full bg-secondary text-muted-foreground outline-none hover:text-negative focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                          className="flex size-7 items-center justify-center rounded-full border-2 border-border bg-pastel-peach text-pastel-ink outline-none hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                         >
                           <X aria-hidden="true" size={14} />
                         </ButtonPrimitive>
@@ -347,10 +347,10 @@ export function ExpenseSheet({
                       type="button"
                       onClick={() => toggleMember(member.id)}
                       className={cn(
-                        'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+                        'inline-flex items-center gap-1 rounded-full border-2 border-border px-3 py-1.5 text-xs font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                         checked
-                          ? 'border-primary bg-primary/12 text-primary'
-                          : 'bg-surface-subtle text-muted-foreground hover:text-foreground',
+                          ? 'bg-pastel-blue text-pastel-ink shadow-surface'
+                          : 'bg-card text-muted-foreground hover:text-foreground',
                         !member.active && !checked && 'opacity-55',
                       )}
                     >
@@ -375,9 +375,9 @@ export function ExpenseSheet({
                   onChange={(e) => setDescription(e.target.value.slice(0, 50))}
                   placeholder="Ghi chú (tùy chọn)"
                   aria-label="Ghi chú hóa đơn"
-                  className="h-10 pr-12 pl-3.5"
+                  className="peer h-10 pr-12 pl-3.5"
                 />
-                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
+                <span className="pointer-events-none absolute inset-y-0 right-3 z-10 flex items-center text-[11px] text-muted-foreground transition-[translate] duration-150 ease-out peer-enabled:peer-focus:translate-x-[3px] peer-enabled:peer-focus:translate-y-[3px]">
                   {description.length}/50
                 </span>
               </div>
@@ -386,6 +386,7 @@ export function ExpenseSheet({
                   type="text"
                   inputMode="numeric"
                   value={dateStr}
+                  aria-invalid={Boolean(dateError) || undefined}
                   onChange={(e) => {
                     setDateError(null);
                     setDateStr(formatDateInputMasked(e.target.value));

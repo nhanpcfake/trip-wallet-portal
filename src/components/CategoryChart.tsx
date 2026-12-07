@@ -24,7 +24,7 @@ function getChartFill(color: string): string {
 export function CategoryChart({ data }: CategoryChartProps) {
   if (data.length === 0) {
     return (
-      <div className="rounded-2xl bg-background px-4 py-8 text-center text-sm text-muted-foreground">
+      <div className="rounded-tile border-2 border-dashed border-border bg-surface-subtle px-4 py-8 text-center text-sm font-medium text-muted-foreground">
         Chưa có dữ liệu chi tiêu để vẽ biểu đồ.
       </div>
     );
@@ -59,10 +59,10 @@ export function CategoryChart({ data }: CategoryChartProps) {
                 formatter={(value: number) => [formatVnd(value), 'Đã chi']}
                 contentStyle={{
                   borderRadius: 'var(--radius-tile-token)',
-                  border: '1px solid var(--border)',
+                  border: '2px solid var(--border)',
                   backgroundColor: 'var(--popover)',
                   color: 'var(--popover-foreground)',
-                  boxShadow: 'var(--elevation-floating)',
+                  boxShadow: 'var(--elevation-surface)',
                   fontSize: '12px',
                 }}
               />
@@ -89,10 +89,10 @@ export function CategoryChart({ data }: CategoryChartProps) {
                 formatter={(value: number) => [formatVnd(value), 'Đã chi']}
                 contentStyle={{
                   borderRadius: 'var(--radius-tile-token)',
-                  border: '1px solid var(--border)',
+                  border: '2px solid var(--border)',
                   backgroundColor: 'var(--popover)',
                   color: 'var(--popover-foreground)',
-                  boxShadow: 'var(--elevation-floating)',
+                  boxShadow: 'var(--elevation-surface)',
                   fontSize: '12px',
                 }}
               />
@@ -110,11 +110,11 @@ export function CategoryChart({ data }: CategoryChartProps) {
         {chartData.map((item) => (
           <div
             key={item.categoryId}
-            className="flex items-center justify-between gap-2 rounded-tile bg-surface-subtle px-3 py-2 text-xs"
+            className="flex items-center justify-between gap-2 rounded-tile border-2 border-border bg-surface-subtle px-3 py-2 text-xs shadow-surface"
           >
             <div className="flex min-w-0 items-center gap-2">
               <span
-                className="flex size-6 shrink-0 items-center justify-center rounded-full"
+                className="flex size-7 shrink-0 items-center justify-center rounded-lg border-2 border-border"
                 style={{
                   backgroundColor: item.fill,
                   color: resolveCategoryForeground(item.color),
