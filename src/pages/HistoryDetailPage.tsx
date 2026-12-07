@@ -243,7 +243,7 @@ export function HistoryDetailPage() {
               {summary.settlements.map((item) => (
                 <div
                   key={item.memberId}
-                  className="flex items-center justify-between rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-surface"
+                  className="flex items-center justify-between rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-inset-tile"
                 >
                   <span className="font-semibold">
                     {item.direction === 'pay_host'

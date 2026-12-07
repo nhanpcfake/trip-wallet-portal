@@ -110,7 +110,7 @@ export function CategoryChart({ data }: CategoryChartProps) {
         {chartData.map((item) => (
           <div
             key={item.categoryId}
-            className="flex items-center justify-between gap-2 rounded-tile border-2 border-border bg-surface-subtle px-3 py-2 text-xs shadow-surface"
+            className="flex items-center justify-between gap-2 rounded-tile border-2 border-tile-border bg-surface-subtle px-3 py-2 text-xs shadow-inset-tile"
           >
             <div className="flex min-w-0 items-center gap-2">
               <span

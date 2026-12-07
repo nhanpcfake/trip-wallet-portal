@@ -19,7 +19,7 @@ export function ThemeEffect() {
           .trim();
         themeColorMeta.setAttribute(
           'content',
-          tokenBg || (isDark ? '#161b22' : '#fff9f5'),
+          tokenBg || (isDark ? '#11161e' : '#fff9f5'),
         );
       }
     };

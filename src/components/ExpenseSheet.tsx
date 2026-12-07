@@ -231,7 +231,7 @@ export function ExpenseSheet({
 
           <div className="min-w-0 space-y-3 sm:space-y-4">
             {/* Amount Display */}
-            <div className="min-w-0 rounded-panel border-2 border-border bg-surface-subtle px-4 py-2.5 text-center shadow-surface sm:py-3">
+            <div className="min-w-0 rounded-panel border-2 border-tile-border bg-surface-subtle px-4 py-2.5 text-center shadow-inset-tile sm:py-3">
               <div className="text-xs font-medium text-muted-foreground">Số tiền chi</div>
               <div
                 data-testid="expense-amount-display"

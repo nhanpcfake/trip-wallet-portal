@@ -54,6 +54,7 @@
   /* Borders, Inputs & Focus Ring */
   --border: #2d3748;
   --border-subtle: #e2e8f0;
+  --tile-border: var(--border);
   --input: #2d3748;
   --ring: #15803d;
   --clay-shadow: #2d3748;
@@ -94,78 +95,81 @@
   --elevation-card: 6px 6px 0px 0px var(--clay-shadow), inset 0px -4px 0px 0px rgba(0, 0, 0, 0.1);
   --elevation-floating: 6px 6px 0px 0px var(--clay-shadow), inset 0px -3px 0px 0px rgba(0, 0, 0, 0.1);
   --elevation-dialog: 8px 8px 0px 0px var(--clay-shadow), inset 0px -4px 0px 0px rgba(0, 0, 0, 0.1);
+  --elevation-inset-tile: var(--elevation-surface);
 }
 
 .dark {
-  --background: #161b22;
-  --foreground: #f8fafc;
+  --background: #11161e;
+  --foreground: #f1f5f9;
 
-  --card: #1f2733;
-  --card-foreground: #f8fafc;
+  --card: #1a212c;
+  --card-foreground: #f1f5f9;
 
-  --popover: #242d3b;
-  --popover-foreground: #f8fafc;
+  --popover: #202836;
+  --popover-foreground: #f1f5f9;
 
-  --surface-subtle: #273140;
-  --surface-subtle-foreground: #f8fafc;
+  --surface-subtle: #232c3b;
+  --surface-subtle-foreground: #f1f5f9;
 
-  --primary: #22c55e;
-  --primary-foreground: #052e16;
+  --primary: #2eb872;
+  --primary-foreground: #042414;
 
   --secondary: #7dd3fc;
   --secondary-foreground: #0f172a;
 
-  --muted: #2b3544;
+  --muted: #283344;
   --muted-foreground: #cbd5e1;
 
-  --accent: #fdbcb4;
+  --accent: #f7b2a8;
   --accent-foreground: #1e293b;
 
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
-  --pastel-peach: #fdbcb4;
+  --pastel-peach: #f7b2a8;
   --pastel-blue: #7dd3fc;
-  --pastel-mint: #86efac;
-  --pastel-lilac: #ddd6fe;
+  --pastel-mint: #6ee7b7;
+  --pastel-lilac: #d4cbfa;
   --pastel-ink: #0f172a;
 
-  --positive: #4ade80;
+  --positive: #6ee7b7;
   --positive-soft: #14532d;
   --negative: #fca5a5;
   --negative-soft: #450a0a;
   --warning: #fde68a;
   --warning-soft: #451a03;
 
-  --border: #475569;
-  --border-subtle: #334155;
-  --input: #475569;
-  --ring: #22c55e;
-  --clay-shadow: #090d14;
+  --border: #2f3b4d;
+  --border-subtle: #273244;
+  --tile-border: var(--border-subtle);
+  --input: #3a485e;
+  --ring: #34d399;
+  --clay-shadow: rgba(2, 5, 11, 0.72);
 
-  --overlay-scrim: rgba(9, 13, 20, 0.72);
-  --cover-from: #1b3a52;
-  --cover-via: #1f334d;
-  --cover-to: #27274a;
-  --cover-foreground: #f8fafc;
+  --overlay-scrim: rgba(7, 10, 16, 0.76);
+  --cover-from: #193247;
+  --cover-via: #1d2d44;
+  --cover-to: #252544;
+  --cover-foreground: #f1f5f9;
   --cover-foreground-muted: #cbd5e1;
-  --cover-scrim: #1f2733;
-  --cover-scrim-hover: #2b3544;
-  --cover-scrim-foreground: #f8fafc;
-  --cover-gradient-bottom: rgba(9, 13, 20, 0.84);
-  --cover-gradient-mid: rgba(9, 13, 20, 0.36);
-  --cover-gradient-top: rgba(9, 13, 20, 0.18);
-  --cover-glow-primary: rgba(253, 188, 180, 0.25);
-  --cover-glow-secondary: rgba(134, 239, 172, 0.22);
+  --cover-scrim: #1a212c;
+  --cover-scrim-hover: #232c3b;
+  --cover-scrim-foreground: #f1f5f9;
+  --cover-gradient-bottom: rgba(7, 10, 16, 0.84);
+  --cover-gradient-mid: rgba(7, 10, 16, 0.36);
+  --cover-gradient-top: rgba(7, 10, 16, 0.18);
+  --cover-glow-primary: rgba(247, 178, 168, 0.22);
+  --cover-glow-secondary: rgba(110, 231, 183, 0.2);
 
-  --elevation-surface: 3px 3px 0px 0px var(--clay-shadow);
-  --elevation-surface-hover: 1.5px 1.5px 0px 0px var(--clay-shadow);
-  --elevation-button: 4px 4px 0px 0px var(--clay-shadow), inset 0px -3px 0px 0px rgba(0, 0, 0, 0.25);
-  --elevation-button-hover: 2px 2px 0px 0px var(--clay-shadow), inset 0px -2px 0px 0px rgba(0, 0, 0, 0.25);
-  --elevation-button-active: 0px 0px 0px 0px var(--clay-shadow), inset 0px -1px 0px 0px rgba(0, 0, 0, 0.25);
-  --elevation-card: 6px 6px 0px 0px var(--clay-shadow), inset 0px -4px 0px 0px rgba(0, 0, 0, 0.24);
-  --elevation-floating: 6px 6px 0px 0px var(--clay-shadow), inset 0px -3px 0px 0px rgba(0, 0, 0, 0.24);
-  --elevation-dialog: 8px 8px 0px 0px var(--clay-shadow), inset 0px -4px 0px 0px rgba(0, 0, 0, 0.28);
+  --elevation-surface: 2px 2px 0px 0px var(--clay-shadow), 0px 3px 8px rgba(2, 5, 10, 0.35), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.06);
+  --elevation-surface-hover: 1px 1px 0px 0px var(--clay-shadow), 0px 1px 4px rgba(2, 5, 10, 0.25), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.04);
+  --elevation-button: 3px 3px 0px 0px var(--clay-shadow), 0px 4px 12px rgba(2, 5, 10, 0.42), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.14), inset 0px -3px 0px 0px rgba(0, 0, 0, 0.24);
+  --elevation-button-hover: 1.5px 1.5px 0px 0px var(--clay-shadow), 0px 2px 6px rgba(2, 5, 10, 0.32), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.1), inset 0px -2px 0px 0px rgba(0, 0, 0, 0.24);
+  --elevation-button-active: 0px 0px 0px 0px transparent, inset 0px -1px 0px 0px rgba(0, 0, 0, 0.28);
+  --elevation-card: 0px 10px 24px -6px rgba(2, 5, 10, 0.65), 0px 3px 0px 0px rgba(4, 8, 15, 0.55), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.06), inset 0px -3px 0px 0px rgba(0, 0, 0, 0.24);
+  --elevation-floating: 0px 12px 28px -4px rgba(2, 5, 10, 0.78), 0px 4px 0px 0px rgba(4, 8, 15, 0.6), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.07), inset 0px -3px 0px 0px rgba(0, 0, 0, 0.24);
+  --elevation-dialog: 0px 18px 40px -6px rgba(2, 5, 10, 0.85), 0px 4px 0px 0px rgba(4, 8, 15, 0.65), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.08), inset 0px -4px 0px 0px rgba(0, 0, 0, 0.28);
+  --elevation-inset-tile: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.05);
 }
 
 @theme inline {
@@ -198,6 +202,7 @@
   --color-pastel-ink: var(--pastel-ink);
   --color-border: var(--border);
   --color-border-subtle: var(--border-subtle);
+  --color-tile-border: var(--tile-border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-positive: var(--positive);
@@ -230,6 +235,7 @@
   --shadow-card: var(--elevation-card);
   --shadow-floating: var(--elevation-floating);
   --shadow-dialog: var(--elevation-dialog);
+  --shadow-inset-tile: var(--elevation-inset-tile);
 
   /* Layout & Spacing */
   --container-app: var(--container-app-token);

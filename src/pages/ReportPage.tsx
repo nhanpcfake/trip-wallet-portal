@@ -99,7 +99,7 @@ export function ReportPage() {
               <div
                 key={item.memberId}
                 data-testid={`settlement-${item.memberName}`}
-                className="flex items-center justify-between gap-3 rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 text-sm shadow-surface"
+                className="flex items-center justify-between gap-3 rounded-tile border-2 border-tile-border bg-surface-subtle px-4 py-3 text-sm shadow-inset-tile"
               >
                 <div className="flex items-center gap-2.5">
                   {item.direction === 'pay_host' ? (

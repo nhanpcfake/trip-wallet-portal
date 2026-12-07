@@ -14,6 +14,7 @@ const twMerge = extendTailwindMerge({
         'card',
         'floating',
         'dialog',
+        'inset-tile',
       ],
     },
   },

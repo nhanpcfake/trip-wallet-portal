@@ -78,7 +78,7 @@ export function MemberSummaryCard({
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-        <div className="rounded-tile border-2 border-border bg-surface-subtle px-3 py-2">
+        <div className="rounded-tile border-2 border-tile-border bg-surface-subtle px-3 py-2 shadow-inset-tile">
           <div className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
             ĐÃ ĐÓNG
           </div>
@@ -86,7 +86,7 @@ export function MemberSummaryCard({
             {formatVnd(member.deposited)}
           </div>
         </div>
-        <div className="rounded-tile border-2 border-border bg-surface-subtle px-3 py-2">
+        <div className="rounded-tile border-2 border-tile-border bg-surface-subtle px-3 py-2 shadow-inset-tile">
           <div className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
             TIÊU CHUNG
           </div>
@@ -94,7 +94,7 @@ export function MemberSummaryCard({
             {formatVnd(member.shared)}
           </div>
         </div>
-        <div className="rounded-tile border-2 border-border bg-surface-subtle px-3 py-2">
+        <div className="rounded-tile border-2 border-tile-border bg-surface-subtle px-3 py-2 shadow-inset-tile">
           <div className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
             SÀI RIÊNG
           </div>

@@ -224,13 +224,13 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-          <div className="rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 shadow-surface">
+          <div className="rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 shadow-inset-tile">
             <div className="font-semibold text-muted-foreground">Tổng đã đóng</div>
             <div className="mt-0.5 text-sm font-extrabold tabular-nums">
               {formatVnd(summary.collected)}
             </div>
           </div>
-          <div className="rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 shadow-surface">
+          <div className="rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 shadow-inset-tile">
             <div className="font-semibold text-muted-foreground">Đã chi (chung + riêng)</div>
             <div className="mt-0.5 text-sm font-extrabold tabular-nums">
               {formatVnd(summary.totalSpent)}
@@ -293,7 +293,7 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
             {topCategories.map((cat) => (
               <div
                 key={cat.categoryId}
-                className="flex items-center gap-2.5 rounded-tile border-2 border-border bg-surface-subtle p-3 shadow-surface"
+                className="flex items-center gap-2.5 rounded-tile border-2 border-tile-border bg-surface-subtle p-3 shadow-inset-tile"
               >
                 <div
                   className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border"

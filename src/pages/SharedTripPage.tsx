@@ -252,13 +252,13 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-          <div className="rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 shadow-surface">
+          <div className="rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 shadow-inset-tile">
             <div className="font-semibold text-muted-foreground">Tổng đã đóng</div>
             <div className="mt-0.5 text-sm font-extrabold tabular-nums">
               {formatVnd(summary.collected)}
             </div>
           </div>
-          <div className="rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 shadow-surface">
+          <div className="rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 shadow-inset-tile">
             <div className="font-semibold text-muted-foreground">Đã chi</div>
             <div className="mt-0.5 text-sm font-extrabold tabular-nums">
               {formatVnd(summary.totalSpent)}
@@ -274,7 +274,7 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
           {summary.settlements.map((item) => (
             <div
               key={item.memberId}
-              className="flex items-center justify-between rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-surface"
+              className="flex items-center justify-between rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-inset-tile"
             >
               <span className="font-semibold">
                 {item.direction === 'pay_host'

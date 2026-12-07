@@ -5,7 +5,13 @@ import { formatDateTimeDDMMYYYY } from '@/domain';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useToast } from '@/components/ToastProvider';
 import { Button, ButtonPrimitive } from '@/components/ui/button';
-import { clayFieldInteractive } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   type StoredShareToken,
   deleteShareToken,
@@ -185,21 +191,18 @@ export function SharePage() {
           <label htmlFor="share-trip-select" className="mb-1.5 block text-xs font-bold text-muted-foreground uppercase">
             Chuyến đi được chia sẻ
           </label>
-          <select
-            id="share-trip-select"
-            value={selectedTripId}
-            onChange={(e) => setSelectedTripId(e.target.value)}
-            className={cn(
-              'h-11 w-full rounded-tile bg-surface-subtle px-4 text-sm font-bold',
-              clayFieldInteractive,
-            )}
-          >
-            {allTrips.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} {t.archivedAt ? '(Đã kết thúc)' : '(Đang chạy)'}
-              </option>
-            ))}
-          </select>
+          <Select value={selectedTripId} onValueChange={setSelectedTripId}>
+            <SelectTrigger id="share-trip-select">
+              <SelectValue placeholder="Chọn chuyến đi" />
+            </SelectTrigger>
+            <SelectContent>
+              {allTrips.map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  {t.name} {t.archivedAt ? '(Đã kết thúc)' : '(Đang chạy)'}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div>

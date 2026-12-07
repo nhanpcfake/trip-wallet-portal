@@ -268,7 +268,7 @@ export function MembersPage() {
                     return (
                       <div
                         key={entry.id}
-                        className="flex items-center justify-between gap-2 rounded-tile border-2 border-border bg-surface-subtle px-3 py-2 text-xs shadow-surface"
+                        className="flex items-center justify-between gap-2 rounded-tile border-2 border-tile-border bg-surface-subtle px-3 py-2 text-xs shadow-inset-tile"
                       >
                         <div className="min-w-0">
                           <div className="truncate font-semibold">
