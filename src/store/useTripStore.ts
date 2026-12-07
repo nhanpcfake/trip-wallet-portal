@@ -153,7 +153,7 @@ export const useTripStore = create<TripStoreState>()(
   persist(
     (set, get) => ({
       appData: createInitialAppData(),
-      theme: 'system',
+      theme: 'light',
       snowEnabled: true,
       sync: createInitialSyncMeta(),
       hasHydrated: false,
