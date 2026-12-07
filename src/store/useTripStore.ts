@@ -48,11 +48,13 @@ export interface SyncMeta {
 interface TripStoreState {
   appData: AppData;
   theme: ThemePreference;
+  snowEnabled: boolean;
   sync: SyncMeta;
   hasHydrated: boolean;
 
   setHasHydrated: (value: boolean) => void;
   setTheme: (theme: ThemePreference) => void;
+  setSnowEnabled: (enabled: boolean) => void;
 
   // Trip lifecycle
   createTrip: (input: CreateTripInput, coverDataUrl?: string | null) => Promise<Trip>;
@@ -152,12 +154,15 @@ export const useTripStore = create<TripStoreState>()(
     (set, get) => ({
       appData: createInitialAppData(),
       theme: 'system',
+      snowEnabled: true,
       sync: createInitialSyncMeta(),
       hasHydrated: false,
 
       setHasHydrated: (value) => set({ hasHydrated: value }),
 
       setTheme: (theme) => set({ theme }),
+
+      setSnowEnabled: (snowEnabled) => set({ snowEnabled }),
 
       createTrip: async (input, coverDataUrl) => {
         let coverLocalId: string | null = null;
@@ -474,6 +479,7 @@ export const useTripStore = create<TripStoreState>()(
       partialize: (state) => ({
         appData: state.appData,
         theme: state.theme,
+        snowEnabled: state.snowEnabled,
         sync: {
           recoveryKey: state.sync.recoveryKey,
           revision: state.sync.revision,

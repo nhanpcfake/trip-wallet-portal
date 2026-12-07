@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Share2,
   Smartphone,
+  Snowflake,
   Sun,
   Upload,
   Users,
@@ -19,6 +20,7 @@ import type { AppData } from '@/domain';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useToast } from '@/components/ToastProvider';
 import { Button, ButtonPrimitive } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { buildBackupJson, downloadTextFile, parseBackupJson } from '@/lib/backupJson';
 import { cn } from '@/lib/utils';
 import {
@@ -43,6 +45,8 @@ function isIosSafariNotStandalone(): boolean {
 export function SettingsPage() {
   const theme = useTripStore((s) => s.theme);
   const setTheme = useTripStore((s) => s.setTheme);
+  const snowEnabled = useTripStore((s) => s.snowEnabled);
+  const setSnowEnabled = useTripStore((s) => s.setSnowEnabled);
   const appData = useTripStore((s) => s.appData);
   const activeTrip = useTripStore(selectActiveTrip);
   const replaceAppData = useTripStore((s) => s.replaceAppData);
@@ -151,6 +155,31 @@ export function SettingsPage() {
               </ButtonPrimitive>
             );
           })}
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 shadow-surface">
+          <label
+            htmlFor="snow-toggle"
+            className="flex min-w-0 flex-1 cursor-pointer items-center gap-3"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-pastel-blue text-pastel-ink">
+              <Snowflake aria-hidden="true" size={16} />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-bold leading-tight">
+                Hiệu ứng tuyết rơi
+              </span>
+              <span className="block text-[11px] text-muted-foreground">
+                Tuyết rơi nhẹ phía sau giao diện
+              </span>
+            </span>
+          </label>
+          <Switch
+            id="snow-toggle"
+            checked={snowEnabled}
+            onCheckedChange={setSnowEnabled}
+            aria-label="Hiệu ứng tuyết rơi"
+          />
         </div>
       </section>
 

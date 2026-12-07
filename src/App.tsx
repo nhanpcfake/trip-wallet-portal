@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -11,6 +11,7 @@ import { BottomNav } from '@/components/BottomNav';
 import { ConflictDialog } from '@/components/ConflictDialog';
 import { ExpenseSheet } from '@/components/ExpenseSheet';
 import { RecoveryKeyDialog } from '@/components/RecoveryKeyDialog';
+import { SnowBackdrop } from '@/components/SnowBackdrop';
 import { ThemeEffect } from '@/components/ThemeEffect';
 import { ToastProvider } from '@/components/ToastProvider';
 import { EditTripPage } from '@/pages/EditTripPage';
@@ -135,18 +136,24 @@ export function AppRoutes() {
   const location = useLocation();
   const existingSync = useOptionalSync();
 
+  let content: ReactNode;
   if (location.pathname === '/s') {
-    return <SharedTripPage adapterOverride={existingSync?.adapter} />;
-  }
-
-  if (existingSync) {
-    return <HostAppRoutes />;
+    content = <SharedTripPage adapterOverride={existingSync?.adapter} />;
+  } else if (existingSync) {
+    content = <HostAppRoutes />;
+  } else {
+    content = (
+      <SyncProvider>
+        <HostAppRoutes />
+      </SyncProvider>
+    );
   }
 
   return (
-    <SyncProvider>
-      <HostAppRoutes />
-    </SyncProvider>
+    <>
+      <SnowBackdrop />
+      <div className="relative z-10">{content}</div>
+    </>
   );
 }
 
