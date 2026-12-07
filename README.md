@@ -63,4 +63,17 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 ## Triển khai Hosting tĩnh (Vercel)
 
-File `vercel.json` đã cấu hình sẵn SPA fallback rewrite về `/index.html` để hỗ trợ toàn bộ route (`/setup`, `/expenses`, `/report`, `/history`, `/settings`, `/share`, `/s`, `/restore`).
+File `vercel.json` và `.vercelignore` đã cấu hình sẵn cho Vite + PWA:
+
+- **Framework Preset:** `Vite` (`buildCommand: npm run build`, `outputDirectory: dist`)
+- **SPA Routing:** Rewrite mọi route (`/setup`, `/expenses`, `/report`, `/history`, `/settings`, `/share`, `/s`, `/restore`) về `/index.html` (loại trừ `/assets/*`).
+- **PWA & Cache Headers:** Cache dài hạn (`immutable`) cho `/assets/*`, `must-revalidate` cho `/sw.js`, `/registerSW.js`, `/manifest.webmanifest` và `/index.html`, kèm các header bảo mật cơ bản (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`).
+- **Biến môi trường (tùy chọn, cài trong Vercel Project Settings -> Environment Variables):**
+  - `VITE_SUPABASE_URL`
+  - `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Deploy bằng Git integration trên Vercel Dashboard hoặc chạy qua CLI:
+
+```bash
+npx vercel --prod
+```
