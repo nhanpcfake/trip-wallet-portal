@@ -13,13 +13,16 @@ import {
 import { buildBackupJson, parseBackupJson } from '@/lib/backupJson';
 import { getLocalCover, idbStateStorage, saveLocalCover } from '@/storage/idb';
 import { useTripStore } from '@/store/useTripStore';
+import { SyncProvider } from '@/sync/SyncContext';
 
 function renderAt(initialPath: string) {
   return render(
     <ToastProvider>
-      <MemoryRouter initialEntries={[initialPath]}>
-        <AppRoutes />
-      </MemoryRouter>
+      <SyncProvider enabledOverride={false}>
+        <MemoryRouter initialEntries={[initialPath]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </SyncProvider>
     </ToastProvider>,
   );
 }

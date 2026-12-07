@@ -1,6 +1,7 @@
+import { Delete } from 'lucide-react';
 import { useEffect } from 'react';
+import { ButtonPrimitive } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { MaterialIcon } from './MaterialIcon';
 
 interface NumPadProps {
   digits: string;
@@ -79,29 +80,34 @@ export function NumPad({
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'DEL'];
 
   return (
-    <div className="grid grid-cols-3 gap-2 select-none" role="group" aria-label="Bàn phím số">
+    <div
+      className="grid w-full min-w-0 grid-cols-3 gap-2 select-none"
+      role="group"
+      aria-label="Bàn phím số"
+    >
       {keys.map((key) => {
         const isTripleZero = key === '000';
         const isDel = key === 'DEL';
         const disabled = isTripleZero && !canPressTripleZero;
 
         return (
-          <button
+          <ButtonPrimitive
             key={key}
             type="button"
             disabled={disabled}
+            tapScale={disabled ? 1 : undefined}
             aria-label={isDel ? 'Xóa một chữ số' : key}
             onClick={() => onChange(applyNumPadDigit(digits, key))}
             className={cn(
-              'flex h-12 items-center justify-center rounded-2xl text-lg font-semibold transition-all active:scale-95 cursor-pointer',
+              'flex h-11 w-full min-w-0 touch-manipulation items-center justify-center rounded-tile text-lg font-semibold shadow-surface transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12',
               isDel
-                ? 'bg-secondary/90 text-foreground hover:bg-secondary'
-                : 'bg-background/90 text-foreground border border-border/70 hover:bg-accent/70',
-              disabled && 'opacity-35 cursor-not-allowed active:scale-100',
+                ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                : 'border border-border bg-surface-subtle text-foreground hover:bg-accent/70',
+              disabled ? 'cursor-not-allowed opacity-35' : 'cursor-pointer',
             )}
           >
-            {isDel ? <MaterialIcon name="backspace" size={20} /> : key}
-          </button>
+            {isDel ? <Delete aria-hidden="true" size={20} /> : key}
+          </ButtonPrimitive>
         );
       })}
     </div>

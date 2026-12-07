@@ -1,3 +1,17 @@
+import {
+  AlertTriangle,
+  CheckCircle2,
+  CloudOff,
+  CloudUpload,
+  Crown,
+  Pencil,
+  PiggyBank,
+  Plus,
+  RefreshCw,
+  Share2,
+  User,
+  Users,
+} from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -11,8 +25,9 @@ import {
   getCategoryById,
   getTripDayLabel,
 } from '@/domain';
+import { CategoryIcon, resolveCategoryColor, resolveCategoryForeground } from '@/components/CategoryIcon';
 import { CoverBanner } from '@/components/CoverBanner';
-import { MaterialIcon, resolveCategoryColor } from '@/components/MaterialIcon';
+import { Button, ButtonPrimitive } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
@@ -85,7 +100,7 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
   const isNegativeFund = summary.remaining < 0;
 
   return (
-    <div className="mx-auto max-w-[560px] space-y-4 px-4 pt-4 pb-28">
+    <div className="mx-auto max-w-app space-y-4 px-4 pt-4 pb-nav-clearance">
       {/* Header with 16:9 cover */}
       <CoverBanner
         coverLocalId={trip.coverLocalId}
@@ -94,7 +109,7 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
       >
         <div className="relative flex h-full flex-col justify-between p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center rounded-full bg-black/45 px-3 py-1 text-xs font-bold tracking-wide text-white backdrop-blur-sm">
+            <span className="inline-flex items-center rounded-full bg-cover-scrim px-3 py-1 text-xs font-bold tracking-wide text-cover-foreground backdrop-blur-sm">
               {getTripDayLabel(trip.startDate)}
             </span>
 
@@ -103,33 +118,33 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                 <Link
                   to="/share"
                   aria-label="Chia sẻ chuyến đi"
-                  className="flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65"
+                  className="flex size-9 items-center justify-center rounded-full bg-cover-scrim text-cover-foreground backdrop-blur-sm outline-none transition hover:bg-cover-scrim-hover focus-visible:ring-2 focus-visible:ring-cover-foreground"
                 >
-                  <MaterialIcon name="share" size={18} />
+                  <Share2 aria-hidden="true" size={18} />
                 </Link>
               )}
               <Link
                 to="/members"
                 aria-label="Thành viên"
-                className="flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65"
+                className="flex size-9 items-center justify-center rounded-full bg-cover-scrim text-cover-foreground backdrop-blur-sm outline-none transition hover:bg-cover-scrim-hover focus-visible:ring-2 focus-visible:ring-cover-foreground"
               >
-                <MaterialIcon name="group" size={18} />
+                <Users aria-hidden="true" size={18} />
               </Link>
               <Link
                 to="/edit-trip"
                 aria-label="Sửa thông tin chuyến"
-                className="flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65"
+                className="flex size-9 items-center justify-center rounded-full bg-cover-scrim text-cover-foreground backdrop-blur-sm outline-none transition hover:bg-cover-scrim-hover focus-visible:ring-2 focus-visible:ring-cover-foreground"
               >
-                <MaterialIcon name="edit" size={18} />
+                <Pencil aria-hidden="true" size={18} />
               </Link>
             </div>
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white drop-shadow-xs">
+            <h1 className="text-2xl font-bold tracking-tight text-cover-foreground drop-shadow-xs">
               {trip.name}
             </h1>
-            <p className="mt-0.5 text-xs font-medium text-white/85">
+            <p className="mt-0.5 text-xs font-medium text-cover-foreground-muted">
               {trip.startDate !== null
                 ? `Khởi hành ${formatDateDDMMYYYY(trip.startDate)} · `
                 : ''}
@@ -147,12 +162,12 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
               key={member.memberId}
               to="/members"
               className={cn(
-                'flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-semibold shadow-2xs transition hover:bg-accent/50',
+                'flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-semibold shadow-surface outline-none transition hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring',
                 !member.active && 'opacity-60',
               )}
             >
               {member.isHost && (
-                <MaterialIcon name="crown" size={14} className="text-warning" />
+                <Crown aria-hidden="true" size={14} className="text-warning" />
               )}
               <span>{member.name}</span>
               <span
@@ -173,7 +188,7 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
       </section>
 
       {/* Remaining fund card */}
-      <section className="rounded-[28px] border bg-card p-5 shadow-xs">
+      <section className="rounded-card border bg-card p-5 shadow-card">
         <div className="flex items-start justify-between gap-2">
           <div>
             <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
@@ -195,8 +210,8 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
         </div>
 
         {isNegativeFund && (
-          <div className="mt-3 flex items-center gap-2 rounded-2xl bg-warning-soft px-3.5 py-2 text-xs font-semibold text-warning">
-            <MaterialIcon name="warning" size={16} />
+          <div className="mt-3 flex items-center gap-2 rounded-tile bg-warning-soft px-3.5 py-2 text-xs font-semibold text-warning">
+            <AlertTriangle aria-hidden="true" size={16} />
             <span>Quỹ đang âm — chủ xị đang ứng trước. Bạn vẫn có thể tiếp tục nhập chi tiêu.</span>
           </div>
         )}
@@ -209,13 +224,13 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-          <div className="rounded-2xl bg-background px-3.5 py-2.5">
+          <div className="rounded-tile bg-surface-subtle px-3.5 py-2.5">
             <div className="text-muted-foreground">Tổng đã đóng</div>
             <div className="mt-0.5 text-sm font-bold tabular-nums">
               {formatVnd(summary.collected)}
             </div>
           </div>
-          <div className="rounded-2xl bg-background px-3.5 py-2.5">
+          <div className="rounded-tile bg-surface-subtle px-3.5 py-2.5">
             <div className="text-muted-foreground">Đã chi (chung + riêng)</div>
             <div className="mt-0.5 text-sm font-bold tabular-nums">
               {formatVnd(summary.totalSpent)}
@@ -226,29 +241,17 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
         {supabaseEnabled && (
           <div className="mt-3 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
-              <MaterialIcon
-                name={
-                  sync.status === 'conflict'
-                    ? 'sync_problem'
-                    : sync.status === 'error'
-                      ? 'cloud_off'
-                      : sync.status === 'syncing'
-                        ? 'sync'
-                        : sync.dirty
-                          ? 'cloud_upload'
-                          : 'cloud_done'
-                }
-                size={15}
-                className={
-                  sync.status === 'conflict'
-                    ? 'text-warning'
-                    : sync.status === 'error'
-                      ? 'text-destructive'
-                      : sync.dirty
-                        ? 'text-warning'
-                        : 'text-positive'
-                }
-              />
+              {sync.status === 'conflict' ? (
+                <AlertTriangle aria-hidden="true" size={15} className="text-warning" />
+              ) : sync.status === 'error' ? (
+                <CloudOff aria-hidden="true" size={15} className="text-negative" />
+              ) : sync.status === 'syncing' ? (
+                <RefreshCw aria-hidden="true" size={15} className="animate-spin text-primary" />
+              ) : sync.dirty ? (
+                <CloudUpload aria-hidden="true" size={15} className="text-warning" />
+              ) : (
+                <CheckCircle2 aria-hidden="true" size={15} className="text-positive" />
+              )}
               <span>
                 {sync.status === 'conflict'
                   ? 'Xung đột dữ liệu — cần chọn bản giữ'
@@ -265,13 +268,13 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
             </span>
 
             {(sync.dirty || sync.status === 'error') && sync.status !== 'syncing' && (
-              <button
+              <ButtonPrimitive
                 type="button"
                 onClick={() => void syncNow()}
-                className="font-semibold text-primary hover:underline cursor-pointer"
+                className="rounded-full px-1 font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
                 Đồng bộ ngay
-              </button>
+              </ButtonPrimitive>
             )}
           </div>
         )}
@@ -279,10 +282,10 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
 
       {/* Top 2 categories */}
       {topCategories.length > 0 && (
-        <section className="rounded-[28px] border bg-card p-5 shadow-xs">
+        <section className="rounded-card border bg-card p-5 shadow-card">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold">Chi nhiều nhất</h2>
-            <Link to="/report" className="text-xs font-semibold text-primary hover:underline">
+            <Link to="/report" className="rounded-full px-1 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
               Xem báo cáo
             </Link>
           </div>
@@ -290,13 +293,16 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
             {topCategories.map((cat) => (
               <div
                 key={cat.categoryId}
-                className="flex items-center gap-2.5 rounded-2xl bg-background p-3"
+                className="flex items-center gap-2.5 rounded-tile bg-surface-subtle p-3"
               >
                 <div
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-white"
-                  style={{ backgroundColor: resolveCategoryColor(cat.color) }}
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                  style={{
+                    backgroundColor: resolveCategoryColor(cat.color),
+                    color: resolveCategoryForeground(cat.color),
+                  }}
                 >
-                  <MaterialIcon name={cat.icon} size={18} />
+                  <CategoryIcon name={cat.icon} size={18} />
                 </div>
                 <div className="min-w-0">
                   <div className="truncate text-xs font-semibold">{cat.name}</div>
@@ -312,28 +318,24 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
       )}
 
       {/* Recent transactions */}
-      <section className="rounded-[28px] border bg-card p-5 shadow-xs">
+      <section className="rounded-card border bg-card p-5 shadow-card">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold">Giao dịch gần đây</h2>
           <Link
             to="/expenses"
-            className="text-xs font-semibold text-primary hover:underline"
+            className="rounded-full px-1 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
             Xem tất cả
           </Link>
         </div>
 
         {recentTransactions.length === 0 ? (
-          <div className="rounded-2xl bg-background px-4 py-6 text-center">
+          <div className="rounded-tile bg-surface-subtle px-4 py-6 text-center">
             <p className="text-sm text-muted-foreground">Chưa có hóa đơn chi tiêu nào.</p>
-            <button
-              type="button"
-              onClick={onCreateExpense}
-              className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground cursor-pointer"
-            >
-              <MaterialIcon name="add" size={16} />
+            <Button size="sm" onClick={onCreateExpense} className="mt-2">
+              <Plus aria-hidden="true" size={16} />
               <span>Thêm hóa đơn đầu tiên</span>
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="space-y-2">
@@ -342,18 +344,21 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                 const category = getCategoryById(categories, item.expense.categoryId);
                 const title = item.expense.description.trim() || category.name;
                 return (
-                  <button
+                  <ButtonPrimitive
                     key={item.id}
                     type="button"
                     onClick={() => onEditExpense(item.expense)}
-                    className="flex w-full items-center justify-between gap-3 rounded-2xl bg-background px-3.5 py-2.5 text-left transition hover:bg-accent/50 cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 rounded-tile bg-surface-subtle px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div
-                        className="flex size-9 shrink-0 items-center justify-center rounded-full text-white"
-                        style={{ backgroundColor: resolveCategoryColor(category.color) }}
+                        className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                        style={{
+                          backgroundColor: resolveCategoryColor(category.color),
+                          color: resolveCategoryForeground(category.color),
+                        }}
                       >
-                        <MaterialIcon name={category.icon} size={18} />
+                        <CategoryIcon name={category.icon} size={18} />
                       </div>
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold">{title}</div>
@@ -365,7 +370,7 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                     <div className="shrink-0 text-sm font-bold tabular-nums text-negative">
                       -{formatVnd(item.expense.amount)}
                     </div>
-                  </button>
+                  </ButtonPrimitive>
                 );
               }
 
@@ -374,7 +379,7 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                 <Link
                   key={item.id}
                   to="/members"
-                  className="flex w-full items-center justify-between gap-3 rounded-2xl bg-background px-3.5 py-2.5 text-left transition hover:bg-accent/50"
+                  className="flex w-full items-center justify-between gap-3 rounded-tile bg-surface-subtle px-3.5 py-2.5 text-left outline-none transition hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div
@@ -385,10 +390,11 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                           : 'bg-warning-soft text-warning',
                       )}
                     >
-                      <MaterialIcon
-                        name={isDeposit ? 'savings' : 'person'}
-                        size={18}
-                      />
+                      {isDeposit ? (
+                        <PiggyBank aria-hidden="true" size={18} />
+                      ) : (
+                        <User aria-hidden="true" size={18} />
+                      )}
                     </div>
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold">

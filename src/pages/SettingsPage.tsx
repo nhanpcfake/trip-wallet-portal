@@ -1,10 +1,24 @@
+import {
+  ChevronRight,
+  CloudDownload,
+  Contrast,
+  Download,
+  KeyRound,
+  Moon,
+  Pencil,
+  RefreshCw,
+  Share2,
+  Smartphone,
+  Sun,
+  Upload,
+  Users,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { AppData } from '@/domain';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { MaterialIcon } from '@/components/MaterialIcon';
 import { useToast } from '@/components/ToastProvider';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonPrimitive } from '@/components/ui/button';
 import { buildBackupJson, downloadTextFile, parseBackupJson } from '@/lib/backupJson';
 import { cn } from '@/lib/utils';
 import {
@@ -77,10 +91,10 @@ export function SettingsPage() {
     }
   };
 
-  const themes: { value: ThemePreference; label: string; icon: string }[] = [
-    { value: 'light', label: 'Sáng', icon: 'light_mode' },
-    { value: 'dark', label: 'Tối', icon: 'dark_mode' },
-    { value: 'system', label: 'Tự động', icon: 'contrast' },
+  const themes: { value: ThemePreference; label: string; Icon: typeof Sun }[] = [
+    { value: 'light', label: 'Sáng', Icon: Sun },
+    { value: 'dark', label: 'Tối', Icon: Moon },
+    { value: 'system', label: 'Tự động', Icon: Contrast },
   ];
 
   const pendingTripCount = pendingRestore
@@ -88,7 +102,7 @@ export function SettingsPage() {
     : 0;
 
   return (
-    <div className="mx-auto max-w-[560px] space-y-4 px-4 pt-4 pb-28">
+    <div className="mx-auto max-w-app space-y-4 px-4 pt-4 pb-nav-clearance">
       <header>
         <h1 className="text-2xl font-bold tracking-tight">Cài đặt</h1>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -97,8 +111,8 @@ export function SettingsPage() {
       </header>
 
       {showIosInstallHint && (
-        <div className="flex items-start gap-3 rounded-[28px] border bg-card p-4 text-xs shadow-2xs">
-          <MaterialIcon name="install_mobile" size={20} className="shrink-0 text-primary" />
+        <div className="flex items-start gap-3 rounded-card border bg-card p-4 text-xs shadow-card">
+          <Smartphone aria-hidden="true" size={20} className="shrink-0 text-primary" />
           <div>
             <div className="font-bold">Cài đặt trên iPhone / iPad</div>
             <p className="mt-0.5 text-muted-foreground">
@@ -109,26 +123,28 @@ export function SettingsPage() {
       )}
 
       {/* Theme */}
-      <section className="rounded-[28px] border bg-card p-5 shadow-2xs">
+      <section className="rounded-card border bg-card p-5 shadow-card">
         <h2 className="mb-3 text-sm font-bold">Giao diện (Theme)</h2>
         <div className="grid grid-cols-3 gap-2">
           {themes.map((item) => {
             const active = theme === item.value;
+            const ThemeIcon = item.Icon;
             return (
-              <button
+              <ButtonPrimitive
                 key={item.value}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setTheme(item.value)}
                 className={cn(
-                  'flex flex-col items-center gap-1 rounded-2xl border py-3 text-xs font-semibold transition cursor-pointer',
+                  'flex flex-col items-center gap-1 rounded-tile border py-3 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                   active
-                    ? 'border-primary bg-primary text-primary-foreground shadow-xs'
-                    : 'bg-background text-foreground hover:bg-accent/50',
+                    ? 'border-primary bg-primary text-primary-foreground shadow-surface'
+                    : 'bg-surface-subtle text-foreground hover:bg-accent/50',
                 )}
               >
-                <MaterialIcon name={item.icon} size={20} />
+                <ThemeIcon aria-hidden="true" size={20} />
                 <span>{item.label}</span>
-              </button>
+              </ButtonPrimitive>
             );
           })}
         </div>
@@ -136,46 +152,46 @@ export function SettingsPage() {
 
       {/* Active trip shortcuts */}
       {activeTrip && (
-        <section className="rounded-[28px] border bg-card p-2 shadow-2xs">
+        <section className="rounded-card border bg-card p-2 shadow-card">
           <Link
             to="/members"
-            className="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold hover:bg-accent/50"
+            className="flex items-center justify-between rounded-tile px-4 py-3 text-sm font-semibold outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex items-center gap-3">
-              <MaterialIcon name="group" size={20} className="text-primary" />
+              <Users aria-hidden="true" size={20} className="text-primary" />
               <span>Thành viên & Quỹ ({activeTrip.name})</span>
             </span>
-            <MaterialIcon name="chevron_right" size={18} className="text-muted-foreground" />
+            <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
           </Link>
 
           <Link
             to="/edit-trip"
-            className="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold hover:bg-accent/50"
+            className="flex items-center justify-between rounded-tile px-4 py-3 text-sm font-semibold outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex items-center gap-3">
-              <MaterialIcon name="edit" size={20} className="text-primary" />
+              <Pencil aria-hidden="true" size={20} className="text-primary" />
               <span>Sửa thông tin chuyến đi</span>
             </span>
-            <MaterialIcon name="chevron_right" size={18} className="text-muted-foreground" />
+            <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
           </Link>
 
           {supabaseEnabled && (
             <Link
               to="/share"
-              className="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold hover:bg-accent/50"
+              className="flex items-center justify-between rounded-tile px-4 py-3 text-sm font-semibold outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex items-center gap-3">
-                <MaterialIcon name="share" size={20} className="text-primary" />
+                <Share2 aria-hidden="true" size={20} className="text-primary" />
                 <span>Chia sẻ link chỉ xem</span>
               </span>
-              <MaterialIcon name="chevron_right" size={18} className="text-muted-foreground" />
+              <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
             </Link>
           )}
         </section>
       )}
 
       {/* Backup & Restore */}
-      <section className="space-y-3 rounded-[28px] border bg-card p-5 shadow-2xs">
+      <section className="space-y-3 rounded-card border bg-card p-5 shadow-card">
         <div>
           <h2 className="text-sm font-bold">Sao lưu & Khôi phục</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -194,14 +210,14 @@ export function SettingsPage() {
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Button variant="secondary" onClick={handleExportJson}>
-            <MaterialIcon name="download" size={18} />
+            <Download aria-hidden="true" size={18} />
             <span>Xuất JSON</span>
           </Button>
           <Button
             variant="outline"
             onClick={() => fileInputRef.current?.click()}
           >
-            <MaterialIcon name="upload_file" size={18} />
+            <Upload aria-hidden="true" size={18} />
             <span>Nhập JSON</span>
           </Button>
         </div>
@@ -210,18 +226,18 @@ export function SettingsPage() {
           <div className="space-y-2 border-t pt-3">
             {sync.recoveryKey && (
               <>
-                <button
+                <ButtonPrimitive
                   type="button"
                   onClick={openRecoveryDialog}
-                  className="flex w-full items-center justify-between rounded-2xl bg-background px-4 py-3 text-left text-sm font-semibold hover:bg-accent/60 cursor-pointer"
+                  className="flex w-full items-center justify-between rounded-tile bg-surface-subtle px-4 py-3 text-left text-sm font-semibold outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 >
                   <span className="flex items-center gap-2.5">
-                    <MaterialIcon name="vpn_key" size={18} className="text-primary" />
+                    <KeyRound aria-hidden="true" size={18} className="text-primary" />
                     <span>Xem link khôi phục cá nhân</span>
                   </span>
-                  <MaterialIcon name="chevron_right" size={18} className="text-muted-foreground" />
-                </button>
-                <button
+                  <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
+                </ButtonPrimitive>
+                <ButtonPrimitive
                   type="button"
                   onClick={async () => {
                     const ok = await syncNow();
@@ -230,34 +246,34 @@ export function SettingsPage() {
                       ok ? 'success' : 'error',
                     );
                   }}
-                  className="flex w-full items-center justify-between rounded-2xl bg-background px-4 py-3 text-left text-sm font-semibold hover:bg-accent/60 cursor-pointer"
+                  className="flex w-full items-center justify-between rounded-tile bg-surface-subtle px-4 py-3 text-left text-sm font-semibold outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 >
                   <span className="flex items-center gap-2.5">
-                    <MaterialIcon name="sync" size={18} className="text-primary" />
+                    <RefreshCw aria-hidden="true" size={18} className="text-primary" />
                     <span>Đồng bộ đám mây ngay</span>
                   </span>
                   <span className="text-xs text-muted-foreground">
                     rev {sync.revision}
                   </span>
-                </button>
+                </ButtonPrimitive>
               </>
             )}
             <Link
               to="/restore"
-              className="flex items-center justify-between rounded-2xl bg-background px-4 py-3 text-sm font-semibold hover:bg-accent/60"
+              className="flex items-center justify-between rounded-tile bg-surface-subtle px-4 py-3 text-sm font-semibold outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex items-center gap-2.5">
-                <MaterialIcon name="cloud_download" size={18} className="text-primary" />
+                <CloudDownload aria-hidden="true" size={18} className="text-primary" />
                 <span>Khôi phục từ Cloud / Recovery Link</span>
               </span>
-              <MaterialIcon name="chevron_right" size={18} className="text-muted-foreground" />
+              <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
             </Link>
           </div>
         )}
       </section>
 
       {/* Version */}
-      <section className="flex items-center justify-between rounded-[28px] border bg-card px-5 py-4 text-xs">
+      <section className="flex items-center justify-between rounded-card border bg-card px-5 py-4 text-xs shadow-card">
         <span className="font-semibold text-muted-foreground">Phiên bản ứng dụng</span>
         <span className="font-bold">Trip Wallet Web v{APP_VERSION}</span>
       </section>

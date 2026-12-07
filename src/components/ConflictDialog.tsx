@@ -1,5 +1,5 @@
+import { AlertTriangle } from 'lucide-react';
 import { formatDateTimeDDMMYYYY } from '@/domain';
-import { MaterialIcon } from '@/components/MaterialIcon';
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,7 +35,7 @@ export function ConflictDialog() {
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-            <MaterialIcon name="sync_problem" size={22} className="text-warning" />
+            <AlertTriangle aria-hidden="true" size={22} className="text-warning" />
             <span>Xung đột đồng bộ dữ liệu</span>
           </DialogTitle>
           <DialogDescription>
@@ -44,14 +44,14 @@ export function ConflictDialog() {
         </DialogHeader>
 
         <div className="space-y-2.5 text-xs">
-          <div className="rounded-2xl border bg-background p-3.5">
+          <div className="rounded-tile border bg-surface-subtle p-3.5">
             <div className="font-bold text-foreground">Bản trên máy này</div>
             <div className="mt-1 text-muted-foreground">
               {localTripCount} chuyến đi · Đang chạy: <strong>{localActiveName}</strong>
             </div>
           </div>
 
-          <div className="rounded-2xl border bg-background p-3.5">
+          <div className="rounded-tile border bg-surface-subtle p-3.5">
             <div className="font-bold text-primary">
               Bản trên Cloud (rev {sync.conflict.cloudRevision})
             </div>

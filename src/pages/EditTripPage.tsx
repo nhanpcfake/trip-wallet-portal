@@ -1,3 +1,4 @@
+import { ArrowLeft, Crown, ImagePlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -7,9 +8,9 @@ import {
   parseStrictDateDDMMYYYY,
 } from '@/domain';
 import { useResolvedCoverSrc } from '@/components/CoverBanner';
-import { MaterialIcon } from '@/components/MaterialIcon';
 import { useToast } from '@/components/ToastProvider';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonPrimitive } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { compressCoverToJpeg16x9 } from '@/lib/coverImage';
 import { cn } from '@/lib/utils';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
@@ -120,14 +121,14 @@ export function EditTripPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[560px] space-y-4 px-4 pt-4 pb-12">
+    <div className="mx-auto max-w-app space-y-4 px-4 pt-4 pb-12">
       <header className="flex items-center gap-2">
         <Link
           to="/"
           aria-label="Quay lại trang chủ"
-          className="flex size-10 items-center justify-center rounded-full border bg-card hover:bg-accent/60"
+          className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <MaterialIcon name="arrow_back" size={20} />
+          <ArrowLeft aria-hidden="true" size={20} />
         </Link>
         <div>
           <h1 className="text-xl font-bold">Sửa thông tin chuyến</h1>
@@ -139,20 +140,20 @@ export function EditTripPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Cover 16:9 */}
-        <div className="rounded-[28px] border bg-card p-4 shadow-2xs">
+        <div className="rounded-card border bg-card p-4 shadow-card">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-sm font-semibold">Ảnh bìa (16:9)</span>
             {displayedCover && (
-              <button
+              <ButtonPrimitive
                 type="button"
                 onClick={() => {
                   setNewCoverDataUrl(null);
                   setRemoveCover(true);
                 }}
-                className="text-xs font-semibold text-destructive hover:underline cursor-pointer"
+                className="rounded-full px-1 text-xs font-semibold text-negative outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
                 Gỡ ảnh
-              </button>
+              </ButtonPrimitive>
             )}
           </div>
           <input
@@ -162,11 +163,11 @@ export function EditTripPage() {
             onChange={handleCoverPick}
             className="hidden"
           />
-          <button
+          <ButtonPrimitive
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={compressing}
-            className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-[22px] border border-dashed bg-background/80 text-muted-foreground transition hover:bg-accent/50 cursor-pointer"
+            className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-media border border-dashed bg-surface-subtle text-muted-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
           >
             {displayedCover ? (
               <img
@@ -176,27 +177,26 @@ export function EditTripPage() {
               />
             ) : (
               <>
-                <MaterialIcon name="add_photo_alternate" size={28} />
+                <ImagePlus aria-hidden="true" size={28} />
                 <span className="mt-1.5 text-xs font-semibold">
                   {compressing ? 'Đang nén ảnh...' : 'Chọn ảnh bìa mới'}
                 </span>
               </>
             )}
-          </button>
+          </ButtonPrimitive>
         </div>
 
-        <div className="space-y-4 rounded-[28px] border bg-card p-5 shadow-2xs">
+        <div className="space-y-4 rounded-card border bg-card p-5 shadow-card">
           <div>
             <label htmlFor="edit-trip-name" className="mb-1.5 block text-sm font-semibold">
               Tên chuyến *
             </label>
-            <input
+            <Input
               id="edit-trip-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="h-11 w-full rounded-full border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
@@ -206,23 +206,23 @@ export function EditTripPage() {
                 Ngày bắt đầu
               </label>
               {startDateStr && (
-                <button
+                <ButtonPrimitive
                   type="button"
                   onClick={() => setStartDateStr('')}
-                  className="text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="rounded-full px-1 text-xs font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 >
                   Xóa ngày
-                </button>
+                </ButtonPrimitive>
               )}
             </div>
-            <input
+            <Input
               id="edit-start-date"
               type="text"
               inputMode="numeric"
               value={startDateStr}
               onChange={(e) => setStartDateStr(formatDateInputMasked(e.target.value))}
               placeholder="DD/MM/YYYY"
-              className="h-11 w-full rounded-full border bg-background px-4 text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring"
+              className="tabular-nums"
             />
           </div>
 
@@ -232,27 +232,27 @@ export function EditTripPage() {
               {trip.members.map((member) => {
                 const selected = hostId === member.id;
                 return (
-                  <button
+                  <ButtonPrimitive
                     key={member.id}
                     type="button"
                     onClick={() => setHostId(member.id)}
                     className={cn(
-                      'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition cursor-pointer',
+                      'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                       selected
                         ? 'border-primary bg-primary text-primary-foreground'
-                        : 'bg-background text-foreground hover:bg-accent/60',
+                        : 'bg-surface-subtle text-foreground hover:bg-accent/60',
                     )}
                   >
-                    {selected && <MaterialIcon name="crown" size={14} />}
+                    {selected && <Crown aria-hidden="true" size={14} />}
                     <span>{member.name}</span>
-                  </button>
+                  </ButtonPrimitive>
                 );
               })}
             </div>
           </div>
 
           {/* Read-only contribution per person */}
-          <div className="rounded-2xl bg-background px-4 py-3">
+          <div className="rounded-tile bg-surface-subtle px-4 py-3">
             <div className="text-xs font-semibold text-muted-foreground">
               Mức đóng mỗi người (chỉ hiển thị)
             </div>
@@ -265,7 +265,7 @@ export function EditTripPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-2xl border border-destructive/30 bg-negative-soft px-4 py-3 text-sm font-medium text-destructive"
+            className="rounded-tile border border-negative/30 bg-negative-soft px-4 py-3 text-sm font-medium text-negative"
           >
             {error}
           </div>

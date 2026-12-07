@@ -1,10 +1,11 @@
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { formatDateTimeDDMMYYYY } from '@/domain';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { MaterialIcon } from '@/components/MaterialIcon';
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { clearAllShareTokens } from '@/storage/idb';
 import { useTripStore } from '@/store/useTripStore';
 import type { PullVaultResult } from '@/sync/SyncAdapter';
@@ -103,14 +104,14 @@ export function RestorePage() {
       : null;
 
   return (
-    <div className="mx-auto max-w-[560px] space-y-4 px-4 py-6">
+    <div className="mx-auto max-w-app space-y-4 px-4 py-6">
       <header className="flex items-center gap-2">
         <Link
           to={hasLocalData ? '/settings' : '/setup'}
           aria-label="Quay lại"
-          className="flex size-10 items-center justify-center rounded-full border bg-card hover:bg-accent/60"
+          className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <MaterialIcon name="arrow_back" size={20} />
+          <ArrowLeft aria-hidden="true" size={20} />
         </Link>
         <div>
           <h1 className="text-xl font-bold">Khôi phục dữ liệu</h1>
@@ -121,25 +122,25 @@ export function RestorePage() {
       </header>
 
       {!enabled ? (
-        <div className="rounded-[28px] border bg-card p-5 text-sm text-muted-foreground shadow-2xs">
+        <div className="rounded-card border bg-card p-5 text-sm text-muted-foreground shadow-card">
           Chức năng đồng bộ & khôi phục đám mây đang ẩn vì chưa cấu hình Supabase. Bạn vẫn có thể khôi phục bằng file JSON trong <Link to="/settings" className="font-semibold text-primary underline">Cài đặt</Link>.
         </div>
       ) : (
         <>
           <form
             onSubmit={handleSubmitKey}
-            className="space-y-3 rounded-[28px] border bg-card p-5 shadow-2xs"
+            className="space-y-3 rounded-card border bg-card p-5 shadow-card"
           >
             <label htmlFor="restore-key-input" className="block text-sm font-semibold">
               Dán link khôi phục (`/restore#k=...`) hoặc mã khóa
             </label>
-            <input
+            <Input
               id="restore-key-input"
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="https://.../restore#k=..."
-              className="h-11 w-full rounded-full border bg-background px-4 font-mono text-xs outline-none focus:ring-2 focus:ring-ring"
+              className="font-mono text-xs"
             />
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? 'Đang kiểm tra...' : 'Kiểm tra bản sao lưu'}
@@ -149,20 +150,20 @@ export function RestorePage() {
           {error && (
             <div
               role="alert"
-              className="rounded-2xl border border-destructive/30 bg-negative-soft px-4 py-3 text-sm font-medium text-destructive"
+              className="rounded-tile border border-negative/30 bg-negative-soft px-4 py-3 text-sm font-medium text-negative"
             >
               {error}
             </div>
           )}
 
           {preview && (
-            <div className="space-y-3 rounded-[28px] border bg-card p-5 shadow-2xs">
+            <div className="space-y-3 rounded-card border bg-card p-5 shadow-card">
               <div className="flex items-center gap-2 text-positive">
-                <MaterialIcon name="cloud_done" size={20} />
+                <CheckCircle2 aria-hidden="true" size={20} />
                 <span className="text-sm font-bold">Đã tìm thấy dữ liệu trên Cloud</span>
               </div>
 
-              <div className="space-y-1 rounded-2xl bg-background p-3.5 text-xs">
+              <div className="space-y-1 rounded-tile bg-surface-subtle p-3.5 text-xs">
                 <div>
                   Số chuyến đi: <strong>{previewTripCount}</strong>
                 </div>

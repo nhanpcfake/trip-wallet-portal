@@ -1,6 +1,6 @@
+import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { createContext, useCallback, useContext, useState } from 'react';
-import { MaterialIcon } from './MaterialIcon';
 
 type ToastVariant = 'default' | 'success' | 'error';
 
@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 top-4 z-[100] mx-auto flex max-w-[520px] flex-col items-center gap-2 px-4"
+        className="pointer-events-none fixed inset-x-0 top-4 z-[100] mx-auto flex max-w-app flex-col items-center gap-2 px-4"
       >
         <AnimatePresence>
           {toasts.map((toast) => (
@@ -43,25 +43,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0, y: -12, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.96 }}
-              className="pointer-events-auto flex items-center gap-2 rounded-full border bg-card px-4 py-2.5 text-sm font-medium text-card-foreground shadow-lg"
+              className="pointer-events-auto flex items-center gap-2 rounded-full border bg-card px-4 py-2.5 text-sm font-medium text-card-foreground shadow-floating"
             >
-              <MaterialIcon
-                name={
-                  toast.variant === 'error'
-                    ? 'error'
-                    : toast.variant === 'success'
-                      ? 'check_circle'
-                      : 'info'
-                }
-                size={18}
-                className={
-                  toast.variant === 'error'
-                    ? 'text-destructive'
-                    : toast.variant === 'success'
-                      ? 'text-positive'
-                      : 'text-primary'
-                }
-              />
+              {toast.variant === 'error' ? (
+                <AlertCircle aria-hidden="true" size={18} className="text-negative" />
+              ) : toast.variant === 'success' ? (
+                <CheckCircle2 aria-hidden="true" size={18} className="text-positive" />
+              ) : (
+                <Info aria-hidden="true" size={18} className="text-primary" />
+              )}
               <span>{toast.message}</span>
             </motion.div>
           ))}

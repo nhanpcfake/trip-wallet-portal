@@ -11,14 +11,14 @@ import {
   YAxis,
 } from 'recharts';
 import { type CategorySpending, formatCompactVnd, formatVnd } from '@/domain';
-import { MaterialIcon } from './MaterialIcon';
+import { CategoryIcon, resolveCategoryColor, resolveCategoryForeground } from './CategoryIcon';
 
 interface CategoryChartProps {
   data: CategorySpending[];
 }
 
 function getChartFill(color: string): string {
-  return color === 'primary' ? '#22577A' : color;
+  return resolveCategoryColor(color);
 }
 
 export function CategoryChart({ data }: CategoryChartProps) {
@@ -58,10 +58,11 @@ export function CategoryChart({ data }: CategoryChartProps) {
               <Tooltip
                 formatter={(value: number) => [formatVnd(value), 'Đã chi']}
                 contentStyle={{
-                  borderRadius: '16px',
+                  borderRadius: 'var(--radius-tile-token)',
                   border: '1px solid var(--border)',
-                  backgroundColor: 'var(--card)',
-                  color: 'var(--card-foreground)',
+                  backgroundColor: 'var(--popover)',
+                  color: 'var(--popover-foreground)',
+                  boxShadow: 'var(--elevation-floating)',
                   fontSize: '12px',
                 }}
               />
@@ -87,10 +88,11 @@ export function CategoryChart({ data }: CategoryChartProps) {
               <Tooltip
                 formatter={(value: number) => [formatVnd(value), 'Đã chi']}
                 contentStyle={{
-                  borderRadius: '16px',
+                  borderRadius: 'var(--radius-tile-token)',
                   border: '1px solid var(--border)',
-                  backgroundColor: 'var(--card)',
-                  color: 'var(--card-foreground)',
+                  backgroundColor: 'var(--popover)',
+                  color: 'var(--popover-foreground)',
+                  boxShadow: 'var(--elevation-floating)',
                   fontSize: '12px',
                 }}
               />
@@ -108,14 +110,17 @@ export function CategoryChart({ data }: CategoryChartProps) {
         {chartData.map((item) => (
           <div
             key={item.categoryId}
-            className="flex items-center justify-between gap-2 rounded-2xl bg-background px-3 py-2 text-xs"
+            className="flex items-center justify-between gap-2 rounded-tile bg-surface-subtle px-3 py-2 text-xs"
           >
             <div className="flex min-w-0 items-center gap-2">
               <span
-                className="flex size-6 shrink-0 items-center justify-center rounded-full text-white"
-                style={{ backgroundColor: item.fill }}
+                className="flex size-6 shrink-0 items-center justify-center rounded-full"
+                style={{
+                  backgroundColor: item.fill,
+                  color: resolveCategoryForeground(item.color),
+                }}
               >
-                <MaterialIcon name={item.icon} size={14} />
+                <CategoryIcon name={item.icon} size={14} />
               </span>
               <span className="truncate font-semibold">{item.name}</span>
             </div>

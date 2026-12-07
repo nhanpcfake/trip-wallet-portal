@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { type AppData, isValidAppData } from '@/domain';
-import { getSupabaseConfig } from '@/lib/env';
+import { type SupabaseConfig, getSupabaseConfig } from '@/lib/env';
 import {
   type CoverUploadUrlResult,
   type PullVaultResult,
@@ -38,22 +38,40 @@ function throwMappedRpcError(error: { message?: string }): never {
   throw new Error(msg);
 }
 
+export function buildEdgeFunctionHeaders(
+  cfg: SupabaseConfig,
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    apikey: cfg.key,
+  };
+  if (!cfg.isPublishableKey) {
+    headers.Authorization = `Bearer ${cfg.key}`;
+  }
+  return headers;
+}
+
 export class SupabaseSyncAdapter implements SyncAdapter {
   private client: SupabaseClient | null = null;
+  private clientConfigKey: string | null = null;
 
   private getClient(): SupabaseClient {
-    if (this.client) return this.client;
     const cfg = getSupabaseConfig();
     if (!cfg) {
       throw new SyncNetworkError('Chưa cấu hình biến môi trường Supabase.');
     }
-    this.client = createClient(cfg.url, cfg.anonKey, {
+    const configKey = `${cfg.url}|${cfg.key}`;
+    if (this.client && this.clientConfigKey === configKey) {
+      return this.client;
+    }
+    this.client = createClient(cfg.url, cfg.key, {
       auth: {
         persistSession: false,
         autoRefreshToken: false,
         detectSessionInUrl: false,
       },
     });
+    this.clientConfigKey = configKey;
     return this.client;
   }
 
@@ -264,11 +282,7 @@ export class SupabaseSyncAdapter implements SyncAdapter {
     try {
       response = await fetch(`${cfg.url}/functions/v1/cover-upload`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: cfg.anonKey,
-          Authorization: `Bearer ${cfg.anonKey}`,
-        },
+        headers: buildEdgeFunctionHeaders(cfg),
         body: JSON.stringify({
           action: 'sign',
           key,
@@ -317,11 +331,7 @@ export class SupabaseSyncAdapter implements SyncAdapter {
     try {
       await fetch(`${cfg.url}/functions/v1/cover-upload`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: cfg.anonKey,
-          Authorization: `Bearer ${cfg.anonKey}`,
-        },
+        headers: buildEdgeFunctionHeaders(cfg),
         body: JSON.stringify({
           action: 'delete',
           key,

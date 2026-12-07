@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   type Category,
@@ -9,11 +10,12 @@ import {
 } from '@/domain';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
 import { cn } from '@/lib/utils';
+import { CategoryIcon, resolveCategoryColor } from './CategoryIcon';
 import { ConfirmDialog } from './ConfirmDialog';
-import { MaterialIcon, resolveCategoryColor } from './MaterialIcon';
 import { NumPad } from './NumPad';
 import { useToast } from './ToastProvider';
-import { Button } from './ui/button';
+import { Button, ButtonPrimitive } from './ui/button';
+import { Input } from './ui/input';
 import {
   Dialog,
   DialogContent,
@@ -28,11 +30,38 @@ interface ExpenseSheetProps {
   editingExpense: Expense | null;
 }
 
+function useIsMobileSheet(): boolean {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 639px)').matches
+      : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const media = window.matchMedia('(max-width: 639px)');
+    const onChange = () => setIsMobile(media.matches);
+    onChange();
+
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', onChange);
+      return () => media.removeEventListener('change', onChange);
+    }
+    media.addListener(onChange);
+    return () => media.removeListener(onChange);
+  }, []);
+
+  return isMobile;
+}
+
 export function ExpenseSheet({
   open,
   onOpenChange,
   editingExpense,
 }: ExpenseSheetProps) {
+  const isMobileSheet = useIsMobileSheet();
   const trip = useTripStore(selectActiveTrip);
   const categories = useTripStore((s) => s.appData.categories);
   const addExpense = useTripStore((s) => s.addExpense);
@@ -188,9 +217,10 @@ export function ExpenseSheet({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           showCloseButton
-          className="max-h-[94dvh] overflow-y-auto p-5 max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-[28px]"
+          data-side={isMobileSheet ? 'bottom' : undefined}
+          className="max-h-[94dvh] gap-3 overflow-y-auto p-4 sm:gap-4 sm:p-5 max-sm:top-auto max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-card max-sm:border-x-0 max-sm:border-b-0"
         >
-          <DialogHeader className="text-left">
+          <DialogHeader className="min-w-0 pr-8 text-left">
             <DialogTitle className="text-lg font-bold">
               {editingExpense ? 'Sửa hóa đơn' : 'Chi tiêu mới'}
             </DialogTitle>
@@ -199,48 +229,48 @@ export function ExpenseSheet({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
             {/* Amount Display */}
-            <div className="rounded-[24px] border bg-background px-4 py-3 text-center">
+            <div className="min-w-0 rounded-panel border bg-surface-subtle px-4 py-2.5 text-center sm:py-3">
               <div className="text-xs font-medium text-muted-foreground">Số tiền chi</div>
               <div
                 data-testid="expense-amount-display"
                 className={cn(
-                  'mt-0.5 text-3xl font-bold tracking-tight tabular-nums',
+                  'mt-0.5 truncate text-2xl font-bold tracking-tight tabular-nums sm:text-3xl',
                   amount > 0 ? 'text-foreground' : 'text-muted-foreground/50',
                 )}
               >
                 {formatVnd(amount)}
               </div>
               {perPersonApprox > 0 && (
-                <div className="mt-0.5 text-xs text-muted-foreground">
+                <div className="mt-0.5 truncate text-xs text-muted-foreground">
                   {splitBetween.length} người · khoảng {formatVnd(perPersonApprox)}/người
                 </div>
               )}
             </div>
 
             {/* Category horizontal chips */}
-            <div>
-              <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-muted-foreground">
+            <div className="min-w-0">
+              <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
                 <span>Hạng mục</span>
-                <button
+                <ButtonPrimitive
                   type="button"
                   onClick={() => setAddingCategory((v) => !v)}
-                  className="text-primary hover:underline cursor-pointer"
+                  className="shrink-0 rounded-full px-1 text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 >
                   {addingCategory ? 'Đóng' : '+ Thêm hạng mục'}
-                </button>
+                </ButtonPrimitive>
               </div>
 
               {addingCategory && (
                 <div className="mb-2 flex items-center gap-2">
-                  <input
+                  <Input
                     type="text"
                     value={newCategoryName}
                     onChange={(e) => setNewCategoryName(e.target.value)}
                     placeholder="Tên hạng mục mới..."
                     maxLength={24}
-                    className="h-9 flex-1 rounded-full border bg-background px-3.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+                    className="h-9 flex-1 px-3.5"
                   />
                   <Button size="sm" onClick={handleAddCategory}>
                     Lưu
@@ -254,17 +284,17 @@ export function ExpenseSheet({
                   const resolvedColor = resolveCategoryColor(cat.color);
                   return (
                     <div key={cat.id} className="flex shrink-0 items-center gap-1">
-                      <button
+                      <ButtonPrimitive
                         type="button"
                         onClick={() => setCategoryId(cat.id)}
                         onPointerDown={() => startLongPress(cat)}
                         onPointerUp={clearLongPress}
                         onPointerLeave={clearLongPress}
                         className={cn(
-                          'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+                          'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                           selected
-                            ? 'border-primary bg-primary text-primary-foreground shadow-xs'
-                            : 'bg-background text-foreground hover:bg-accent/60',
+                            ? 'border-primary bg-primary text-primary-foreground shadow-surface'
+                            : 'bg-surface-subtle text-foreground hover:bg-accent/60',
                         )}
                       >
                         <span
@@ -273,19 +303,19 @@ export function ExpenseSheet({
                             color: selected ? 'currentColor' : resolvedColor,
                           }}
                         >
-                          <MaterialIcon name={cat.icon} size={16} />
+                          <CategoryIcon name={cat.icon} size={15} />
                         </span>
                         <span>{cat.name}</span>
-                      </button>
+                      </ButtonPrimitive>
                       {!cat.builtIn && (
-                        <button
+                        <ButtonPrimitive
                           type="button"
                           aria-label={`Xóa hạng mục ${cat.name}`}
                           onClick={() => setCategoryToDelete(cat)}
-                          className="flex size-6 items-center justify-center rounded-full bg-secondary text-muted-foreground hover:text-destructive cursor-pointer"
+                          className="flex size-7 items-center justify-center rounded-full bg-secondary text-muted-foreground outline-none hover:text-negative focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                         >
-                          <MaterialIcon name="close" size={14} />
-                        </button>
+                          <X aria-hidden="true" size={14} />
+                        </ButtonPrimitive>
                       )}
                     </div>
                   );
@@ -294,67 +324,65 @@ export function ExpenseSheet({
             </div>
 
             {/* Member split chips */}
-            <div>
-              <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-muted-foreground">
+            <div className="min-w-0">
+              <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
                 <span>Chia cho ({splitBetween.length}/{trip.members.length})</span>
-                <button
+                <ButtonPrimitive
                   type="button"
                   onClick={() => {
                     const activeIds = trip.members.filter((m) => m.active).map((m) => m.id);
                     if (activeIds.length > 0) setSplitBetween(activeIds);
                   }}
-                  className="text-primary hover:underline cursor-pointer"
+                  className="shrink-0 rounded-full px-1 text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 >
                   Chọn người tham gia
-                </button>
+                </ButtonPrimitive>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {trip.members.map((member) => {
                   const checked = splitBetween.includes(member.id);
                   return (
-                    <button
+                    <ButtonPrimitive
                       key={member.id}
                       type="button"
                       onClick={() => toggleMember(member.id)}
                       className={cn(
-                        'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+                        'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                         checked
                           ? 'border-primary bg-primary/12 text-primary'
-                          : 'bg-background text-muted-foreground hover:text-foreground',
+                          : 'bg-surface-subtle text-muted-foreground hover:text-foreground',
                         !member.active && !checked && 'opacity-55',
                       )}
                     >
-                      {checked && <MaterialIcon name="check" size={14} />}
+                      {checked && <Check aria-hidden="true" size={14} />}
                       <span>{member.name}</span>
                       {!member.active && (
                         <span className="text-[10px] opacity-75">(rút lui)</span>
                       )}
-                    </button>
+                    </ButtonPrimitive>
                   );
                 })}
               </div>
             </div>
 
             {/* Note & Date */}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
-              <div className="sm:col-span-3">
-                <div className="relative">
-                  <input
-                    type="text"
-                    value={description}
-                    maxLength={50}
-                    onChange={(e) => setDescription(e.target.value.slice(0, 50))}
-                    placeholder="Ghi chú (trống = tên hạng mục)"
-                    aria-label="Ghi chú hóa đơn"
-                    className="h-10 w-full rounded-full border bg-background px-4 pr-12 text-sm outline-none focus:ring-2 focus:ring-ring"
-                  />
-                  <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
-                    {description.length}/50
-                  </span>
-                </div>
+            <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-2">
+              <div className="relative min-w-0">
+                <Input
+                  type="text"
+                  value={description}
+                  maxLength={50}
+                  onChange={(e) => setDescription(e.target.value.slice(0, 50))}
+                  placeholder="Ghi chú (tùy chọn)"
+                  aria-label="Ghi chú hóa đơn"
+                  className="h-10 pr-12 pl-3.5"
+                />
+                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
+                  {description.length}/50
+                </span>
               </div>
-              <div className="sm:col-span-2">
-                <input
+              <div className="min-w-0">
+                <Input
                   type="text"
                   inputMode="numeric"
                   value={dateStr}
@@ -365,14 +393,14 @@ export function ExpenseSheet({
                   placeholder="DD/MM/YYYY"
                   aria-label="Ngày chi tiêu"
                   className={cn(
-                    'h-10 w-full rounded-full border bg-background px-4 text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring',
-                    dateError && 'border-destructive focus:ring-destructive',
+                    'h-10 px-3 text-center tabular-nums',
+                    dateError && 'border-destructive focus-visible:ring-destructive',
                   )}
                 />
               </div>
             </div>
             {dateError && (
-              <p className="text-xs font-medium text-destructive">{dateError}</p>
+              <p className="text-xs font-medium text-negative">{dateError}</p>
             )}
 
             {/* NumPad */}

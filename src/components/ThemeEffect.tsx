@@ -14,7 +14,13 @@ export function ThemeEffect() {
       root.classList.toggle('dark', isDark);
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
-        themeColorMeta.setAttribute('content', isDark ? '#141311' : '#F0EEE9');
+        const tokenBg = getComputedStyle(root)
+          .getPropertyValue('--background')
+          .trim();
+        themeColorMeta.setAttribute(
+          'content',
+          tokenBg || (isDark ? '#141311' : '#f0eee9'),
+        );
       }
     };
 

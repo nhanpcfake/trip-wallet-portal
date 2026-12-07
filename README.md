@@ -33,10 +33,12 @@ npm run build
 
 ```env
 VITE_SUPABASE_URL=https://<your-project>.supabase.co
-VITE_SUPABASE_ANON_KEY=<your-anon-key>
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-> **Bảo mật:** Không bao giờ đưa `SUPABASE_SERVICE_ROLE_KEY` vào mã nguồn frontend hoặc repo. Toàn bộ bảng `vaults` và `share_links` đều bật RLS và thu hồi quyền truy cập trực tiếp từ `anon`/`authenticated`; mọi thao tác đi qua hàm `SECURITY DEFINER` RPC hoặc Edge Function `cover-upload`.
+(App vẫn hỗ trợ fallback `VITE_SUPABASE_ANON_KEY` nếu dùng dự án Supabase khóa JWT cũ.)
+
+> **Bảo mật:** Không bao giờ đưa `SUPABASE_SERVICE_ROLE_KEY` hay `sb_secret_...` vào mã nguồn frontend hoặc repo. Toàn bộ bảng `vaults` và `share_links` đều bật RLS và thu hồi quyền truy cập trực tiếp từ `anon`/`authenticated`; mọi thao tác đi qua hàm `SECURITY DEFINER` RPC hoặc Edge Function `cover-upload`.
 
 ### Triển khai Database & Edge Function trên Supabase
 
@@ -51,7 +53,7 @@ VITE_SUPABASE_ANON_KEY=<your-anon-key>
 
 ### Giữ kết nối gói Supabase Free & Khôi phục khi project bị tạm dừng
 
-- Repo kèm sẵn workflow `.github/workflows/supabase-keepalive.yml` chạy định kỳ mỗi 2 ngày gọi RPC `ping()`. Hãy cấu hình 2 GitHub Repository Secrets: `SUPABASE_URL` và `SUPABASE_ANON_KEY`.
+- Repo kèm sẵn workflow `.github/workflows/supabase-keepalive.yml` chạy định kỳ mỗi 2 ngày gọi RPC `ping()`. Hãy cấu hình GitHub Repository Secrets: `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY` (hoặc `SUPABASE_ANON_KEY`).
 - Workflow chỉ giúp giảm nguy cơ bị tạm dừng khi ít truy cập, không đảm bảo 100%.
 - **Cách khôi phục project nếu Supabase free tier bị tạm dừng (Paused):**
   1. Đăng nhập vào [Supabase Dashboard](https://supabase.com/dashboard).

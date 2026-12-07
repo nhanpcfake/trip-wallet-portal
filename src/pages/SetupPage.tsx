@@ -1,3 +1,4 @@
+import { CloudDownload, Crown, History, ImagePlus, Wallet } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -7,9 +8,9 @@ import {
   parseMemberNamesInput,
   parseStrictDateDDMMYYYY,
 } from '@/domain';
-import { MaterialIcon } from '@/components/MaterialIcon';
 import { useToast } from '@/components/ToastProvider';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonPrimitive } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { compressCoverToJpeg16x9 } from '@/lib/coverImage';
 import { cn } from '@/lib/utils';
 import { useTripStore } from '@/store/useTripStore';
@@ -106,11 +107,11 @@ export function SetupPage() {
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[560px] px-4 py-6 pb-12">
+    <div className="mx-auto min-h-dvh max-w-app px-4 py-6 pb-12">
       <header className="mb-6 flex items-center justify-between">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            <MaterialIcon name="account_balance_wallet" size={16} />
+            <Wallet aria-hidden="true" size={16} />
             <span>Trip Wallet</span>
           </div>
           <h1 className="mt-2 text-2xl font-bold tracking-tight">
@@ -124,17 +125,17 @@ export function SetupPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Cover 16:9 */}
-        <div className="rounded-[28px] border bg-card p-4 shadow-xs">
+        <div className="rounded-card border bg-card p-4 shadow-card">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-sm font-semibold">Ảnh bìa (tùy chọn, 16:9)</span>
             {coverPreview && (
-              <button
+              <ButtonPrimitive
                 type="button"
                 onClick={() => setCoverPreview(null)}
-                className="text-xs font-semibold text-destructive hover:underline cursor-pointer"
+                className="rounded-full px-1 text-xs font-semibold text-negative outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
                 Gỡ ảnh
-              </button>
+              </ButtonPrimitive>
             )}
           </div>
           <input
@@ -144,11 +145,11 @@ export function SetupPage() {
             onChange={handleCoverPick}
             className="hidden"
           />
-          <button
+          <ButtonPrimitive
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={compressingCover}
-            className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-[22px] border border-dashed bg-background/80 text-muted-foreground transition hover:bg-accent/50 cursor-pointer"
+            className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-media border border-dashed bg-surface-subtle text-muted-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
           >
             {coverPreview ? (
               <img
@@ -158,32 +159,31 @@ export function SetupPage() {
               />
             ) : (
               <>
-                <MaterialIcon name="add_photo_alternate" size={28} />
+                <ImagePlus aria-hidden="true" size={28} />
                 <span className="mt-1.5 text-xs font-semibold">
                   {compressingCover ? 'Đang nén ảnh...' : 'Chọn ảnh bìa 16:9'}
                 </span>
               </>
             )}
-          </button>
+          </ButtonPrimitive>
         </div>
 
         {/* Basic info */}
-        <div className="space-y-4 rounded-[28px] border bg-card p-5 shadow-xs">
+        <div className="space-y-4 rounded-card border bg-card p-5 shadow-card">
           <div>
             <label
               htmlFor="trip-name"
               className="mb-1.5 block text-sm font-semibold"
             >
-              Tên chuyến <span className="text-destructive">*</span>
+              Tên chuyến <span className="text-negative">*</span>
             </label>
-            <input
+            <Input
               id="trip-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ví dụ: Đà Lạt 3N2Đ"
               required
-              className="h-11 w-full rounded-full border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
@@ -192,40 +192,39 @@ export function SetupPage() {
               htmlFor="trip-members"
               className="mb-1.5 block text-sm font-semibold"
             >
-              Thành viên <span className="text-destructive">*</span>
+              Thành viên <span className="text-negative">*</span>
             </label>
-            <input
+            <Input
               id="trip-members"
               type="text"
               value={membersInput}
               onChange={(e) => setMembersInput(e.target.value)}
               placeholder="Phân cách bằng dấu phẩy: An, Bình, Chi"
               required
-              className="h-11 w-full rounded-full border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
             {parsedMembers.length > 0 && (
               <div className="mt-2.5">
                 <div className="mb-1.5 text-xs font-medium text-muted-foreground">
-                  Chọn chủ xị (mặc định người đầu tiên) <span className="text-destructive">*</span>
+                  Chọn chủ xị (mặc định người đầu tiên) <span className="text-negative">*</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {parsedMembers.map((memberName, idx) => {
                     const isHost = idx === safeHostIndex;
                     return (
-                      <button
+                      <ButtonPrimitive
                         key={`${memberName}-${idx}`}
                         type="button"
                         onClick={() => setHostIndex(idx)}
                         className={cn(
-                          'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition cursor-pointer',
+                          'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                           isHost
                             ? 'border-primary bg-primary text-primary-foreground'
-                            : 'bg-background text-foreground hover:bg-accent/60',
+                            : 'bg-surface-subtle text-foreground hover:bg-accent/60',
                         )}
                       >
-                        {isHost && <MaterialIcon name="crown" size={14} />}
+                        {isHost && <Crown aria-hidden="true" size={14} />}
                         <span>{memberName}</span>
-                      </button>
+                      </ButtonPrimitive>
                     );
                   })}
                 </div>
@@ -238,22 +237,22 @@ export function SetupPage() {
               <label htmlFor="trip-start-date" className="text-sm font-semibold">
                 Ngày bắt đầu
               </label>
-              <button
+              <ButtonPrimitive
                 type="button"
                 onClick={() => setStartDateStr(formatDateDDMMYYYY(Date.now()))}
-                className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                className="rounded-full px-1 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
                 Chọn hôm nay
-              </button>
+              </ButtonPrimitive>
             </div>
-            <input
+            <Input
               id="trip-start-date"
               type="text"
               inputMode="numeric"
               value={startDateStr}
               onChange={(e) => setStartDateStr(formatDateInputMasked(e.target.value))}
               placeholder="DD/MM/YYYY (tùy chọn)"
-              className="h-11 w-full rounded-full border bg-background px-4 text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring"
+              className="tabular-nums"
             />
           </div>
 
@@ -262,9 +261,9 @@ export function SetupPage() {
               htmlFor="trip-contribution"
               className="mb-1.5 block text-sm font-semibold"
             >
-              Mức đóng mỗi người (VNĐ) <span className="text-destructive">*</span>
+              Mức đóng mỗi người (VNĐ) <span className="text-negative">*</span>
             </label>
-            <input
+            <Input
               id="trip-contribution"
               type="text"
               inputMode="numeric"
@@ -275,10 +274,10 @@ export function SetupPage() {
               }}
               placeholder="Ví dụ: 1000000"
               required
-              className="h-11 w-full rounded-full border bg-background px-4 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ring"
+              className="font-semibold tabular-nums"
             />
             {contributionAmount > 0 && (
-              <div className="mt-2 flex items-center justify-between rounded-2xl bg-background px-3.5 py-2 text-xs">
+              <div className="mt-2 flex items-center justify-between rounded-tile bg-surface-subtle px-3.5 py-2 text-xs">
                 <span className="text-muted-foreground">
                   Mức mỗi người: <strong className="text-foreground">{formatVnd(contributionAmount)}</strong>
                 </span>
@@ -295,7 +294,7 @@ export function SetupPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-2xl border border-destructive/30 bg-negative-soft px-4 py-3 text-sm font-medium text-destructive"
+            className="rounded-tile border border-negative/30 bg-negative-soft px-4 py-3 text-sm font-medium text-negative"
           >
             {error}
           </div>
@@ -312,13 +311,13 @@ export function SetupPage() {
       </form>
 
       <div className="mt-6 flex items-center justify-center gap-4 text-sm font-semibold text-muted-foreground">
-        <Link to="/history" className="inline-flex items-center gap-1 hover:text-primary">
-          <MaterialIcon name="history" size={18} />
+        <Link to="/history" className="inline-flex items-center gap-1 rounded-full px-2 py-1 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
+          <History aria-hidden="true" size={18} />
           <span>Lịch sử chuyến đi</span>
         </Link>
         <span aria-hidden="true">·</span>
-        <Link to="/restore" className="inline-flex items-center gap-1 hover:text-primary">
-          <MaterialIcon name="cloud_download" size={18} />
+        <Link to="/restore" className="inline-flex items-center gap-1 rounded-full px-2 py-1 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
+          <CloudDownload aria-hidden="true" size={18} />
           <span>Khôi phục dữ liệu</span>
         </Link>
       </div>

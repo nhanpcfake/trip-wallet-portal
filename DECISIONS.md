@@ -18,3 +18,5 @@ Tài liệu này ghi nhận các lựa chọn đơn giản nhất cho những đ
    - Recovery key (`#k=`) và share token (`#t=`) đều sinh 32 byte ngẫu nhiên qua `crypto.getRandomValues` rồi mã hóa base64url (43 ký tự không padding).
 8. **Ảnh bìa nhúng trong JSON sao lưu:**
    - File JSON xuất toàn bộ `AppData` kèm trường tùy chọn `coverDataUrls: Record<string, string>` (base64 data URL cho `coverLocalId`) để khi nhập lại khôi phục cả ảnh bìa cục bộ vào IndexedDB mà không phá vỡ `schemaVersion: 1`.
+9. **Biểu tượng giao diện (`lucide-react`):**
+   - Dùng `lucide-react` cho toàn bộ icon giao diện để tree-shake gọn nhẹ (tránh tải font `material-symbols` ~4.75 MB khi offline). Trường `Category.icon` vẫn giữ nguyên khóa định danh dữ liệu (`restaurant`, `directions_bus`, `bed`, `local_activity`, `shopping_bag`, `more_horiz`, `label`) và ánh xạ sang icon `lucide-react` qua `CategoryIcon`.

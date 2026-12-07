@@ -1,94 +1,141 @@
-import { motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { useState, type ComponentType } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  BottomNavigation,
+  BottomNavigationAccessory,
+  BottomNavigationHighlight,
+  BottomNavigationHighlightItem,
+  BottomNavigationItem,
+  BottomNavigationLabel,
+} from '@animate-ui/react/primitives/bottom-navigation';
+import { ChartColumn } from '@/components/animate-ui/icons/chart-column';
+import { Clock } from '@/components/animate-ui/icons/clock';
+import { House } from '@/components/animate-ui/icons/house';
+import { Plus } from '@/components/animate-ui/icons/plus';
+import { Settings } from '@/components/animate-ui/icons/settings';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { MaterialIcon } from './MaterialIcon';
 
 interface BottomNavProps {
   hasActiveTrip: boolean;
   onAddExpense: () => void;
 }
 
+function getActiveTab(pathname: string): string {
+  if (pathname === '/' || pathname.startsWith('/expenses')) return 'home';
+  if (pathname.startsWith('/report')) return 'report';
+  if (pathname.startsWith('/history')) return 'history';
+  if (pathname.startsWith('/settings')) return 'settings';
+  return '';
+}
+
+type NavIconComponent = ComponentType<{
+  animate?: boolean;
+  size?: number;
+  className?: string;
+  'aria-hidden'?: boolean | 'true' | 'false';
+}>;
+
+const NAV_ITEMS = [
+  { value: 'home', to: '/', label: 'Home', Icon: House },
+  { value: 'report', to: '/report', label: 'Báo cáo', Icon: ChartColumn },
+] as const;
+
+const NAV_ITEMS_RIGHT = [
+  { value: 'history', to: '/history', label: 'Lịch sử', Icon: Clock },
+  { value: 'settings', to: '/settings', label: 'Cài đặt', Icon: Settings },
+] as const;
+
 export function BottomNav({ hasActiveTrip, onAddExpense }: BottomNavProps) {
-  const [visible, setVisible] = useState(true);
-  const lastYRef = useRef(0);
+  const location = useLocation();
   const navigate = useNavigate();
+  const activeTab = getActiveTab(location.pathname);
+  const [tabPresses, setTabPresses] = useState<Record<string, number>>({});
+  const [plusPresses, setPlusPresses] = useState(0);
 
-  useEffect(() => {
-    lastYRef.current = window.scrollY;
-    const onScroll = () => {
-      const currentY = window.scrollY;
-      const delta = currentY - lastYRef.current;
+  const renderTab = (item: {
+    value: string;
+    to: string;
+    label: string;
+    Icon: NavIconComponent;
+  }) => {
+    const isActive = activeTab === item.value;
+    const ItemIcon = item.Icon;
+    const presses = tabPresses[item.value] ?? 0;
 
-      if (currentY < 32) {
-        setVisible(true);
-      } else if (delta > 8) {
-        setVisible(false);
-      } else if (delta < -8) {
-        setVisible(true);
-      }
-
-      lastYRef.current = currentY;
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold transition-colors',
-      isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+    return (
+      <BottomNavigationHighlightItem key={item.value} value={item.value}>
+        <BottomNavigationItem value={item.value} asChild>
+          <Link
+            to={item.to}
+            onClick={() =>
+              setTabPresses((prev) => ({
+                ...prev,
+                [item.value]: (prev[item.value] ?? 0) + 1,
+              }))
+            }
+            className={cn(
+              'flex w-16 flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] leading-4 font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-[4.75rem] data-[minimized]:w-10 data-[minimized]:gap-0 data-[minimized]:py-2.5 sm:data-[minimized]:w-10',
+              isActive
+                ? 'text-primary'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <ItemIcon
+              key={presses}
+              animate={presses > 0}
+              aria-hidden="true"
+              size={20}
+              className="shrink-0"
+            />
+            <BottomNavigationLabel show="always">
+              {item.label}
+            </BottomNavigationLabel>
+          </Link>
+        </BottomNavigationItem>
+      </BottomNavigationHighlightItem>
     );
+  };
 
   return (
-    <motion.nav
+    <BottomNavigation
+      value={activeTab}
+      scrollBehavior="minimize"
       aria-label="Điều hướng chính"
-      initial={false}
-      animate={{ y: visible ? 0 : 96, opacity: visible ? 1 : 0 }}
-      transition={{ duration: 0.2, ease: 'easeOut' }}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      className="group/nav pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <div className="pointer-events-auto mx-auto flex max-w-[540px] items-center justify-between px-3">
-        <div className="flex w-full items-center rounded-full border bg-card/95 px-2 py-1.5 shadow-lg backdrop-blur-md">
-          <NavLink to="/" end className={navLinkClass}>
-            <MaterialIcon name="home" size={22} />
-            <span>Home</span>
-          </NavLink>
-
-          <NavLink to="/report" className={navLinkClass}>
-            <MaterialIcon name="pie_chart" size={22} />
-            <span>Báo cáo</span>
-          </NavLink>
-
-          <div className="flex flex-1 justify-center">
-            <button
-              type="button"
-              aria-label="Thêm chi tiêu"
-              onClick={() => {
-                if (hasActiveTrip) {
-                  onAddExpense();
-                } else {
-                  navigate('/setup');
-                }
-              }}
-              className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform active:scale-95 cursor-pointer"
-            >
-              <MaterialIcon name="add" size={26} />
-            </button>
+      <div className="pointer-events-auto mx-auto flex max-w-app items-center justify-center gap-2 px-3">
+        <BottomNavigationHighlight className="inset-0 rounded-full bg-primary/12">
+          <div className="inline-flex items-center gap-0.5 rounded-full bg-card/95 p-1 shadow-floating ring-1 ring-border backdrop-blur-md">
+            {NAV_ITEMS.map(renderTab)}
+            {NAV_ITEMS_RIGHT.map(renderTab)}
           </div>
+        </BottomNavigationHighlight>
 
-          <NavLink to="/history" className={navLinkClass}>
-            <MaterialIcon name="history" size={22} />
-            <span>Lịch sử</span>
-          </NavLink>
-
-          <NavLink to="/settings" className={navLinkClass}>
-            <MaterialIcon name="settings" size={22} />
-            <span>Cài đặt</span>
-          </NavLink>
-        </div>
+        <BottomNavigationAccessory className="flex size-[3.875rem] shrink-0 items-center justify-center rounded-full bg-card/95 p-1 shadow-floating ring-1 ring-border backdrop-blur-md data-[minimized]:size-12">
+          <Button
+            size="icon"
+            aria-label="Thêm chi tiêu"
+            onClick={() => {
+              setPlusPresses((n) => n + 1);
+              if (hasActiveTrip) {
+                onAddExpense();
+              } else {
+                navigate('/setup');
+              }
+            }}
+            className="size-full shadow-surface"
+          >
+            <Plus
+              key={plusPresses}
+              animate={plusPresses > 0}
+              aria-hidden="true"
+              size={26}
+              className="transition-transform duration-200 group-data-[minimized]/nav:scale-85"
+            />
+          </Button>
+        </BottomNavigationAccessory>
       </div>
-    </motion.nav>
+    </BottomNavigation>
   );
 }

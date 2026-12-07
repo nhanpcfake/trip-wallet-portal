@@ -1,3 +1,4 @@
+import { Archive, ArrowDown, ArrowUp, CheckCircle2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -7,7 +8,6 @@ import {
 } from '@/domain';
 import { CategoryChart } from '@/components/CategoryChart';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { MaterialIcon } from '@/components/MaterialIcon';
 import { MemberSummaryCard } from '@/components/MemberSummaryCard';
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/button';
@@ -37,7 +37,7 @@ export function ReportPage() {
   const hostName = summary.memberSummaries[trip.hostId]?.name ?? 'Chủ xị';
 
   return (
-    <div className="mx-auto max-w-[560px] space-y-4 px-4 pt-4 pb-28">
+    <div className="mx-auto max-w-app space-y-4 px-4 pt-4 pb-nav-clearance">
       <header>
         <h1 className="text-2xl font-bold tracking-tight">Báo cáo & Quyết toán</h1>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -47,13 +47,13 @@ export function ReportPage() {
 
       {/* Summary metrics */}
       <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-[28px] border bg-card p-4 shadow-2xs">
+        <div className="rounded-card border bg-card p-4 shadow-card">
           <div className="text-xs font-semibold text-muted-foreground">Tổng đã đóng</div>
           <div className="mt-1 text-xl font-bold tabular-nums">
             {formatVnd(summary.collected)}
           </div>
         </div>
-        <div className="rounded-[28px] border bg-card p-4 shadow-2xs">
+        <div className="rounded-card border bg-card p-4 shadow-card">
           <div className="text-xs font-semibold text-muted-foreground">Quỹ còn lại</div>
           <div
             data-testid="report-remaining-amount"
@@ -68,7 +68,7 @@ export function ReportPage() {
       </section>
 
       {/* Category breakdown chart */}
-      <section className="rounded-[28px] border bg-card p-5 shadow-2xs">
+      <section className="rounded-card border bg-card p-5 shadow-card">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-base font-bold">Chi tiêu theo hạng mục</h2>
           <span className="text-xs text-muted-foreground">
@@ -79,7 +79,7 @@ export function ReportPage() {
       </section>
 
       {/* Settlement list via host */}
-      <section className="rounded-[28px] border bg-card p-5 shadow-2xs">
+      <section className="rounded-card border bg-card p-5 shadow-card">
         <h2 className="text-base font-bold">Quyết toán qua chủ xị ({hostName})</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Sau khi hoàn tất các khoản thu/hoàn, chủ xị giữ đúng số dư của mình (
@@ -91,7 +91,7 @@ export function ReportPage() {
 
         <div className="mt-3 space-y-2">
           {summary.settlements.length === 0 ? (
-            <div className="rounded-2xl bg-background px-4 py-3 text-sm text-muted-foreground">
+            <div className="rounded-tile bg-surface-subtle px-4 py-3 text-sm text-muted-foreground">
               Chuyến chỉ có mình chủ xị.
             </div>
           ) : (
@@ -99,26 +99,16 @@ export function ReportPage() {
               <div
                 key={item.memberId}
                 data-testid={`settlement-${item.memberName}`}
-                className="flex items-center justify-between gap-3 rounded-2xl bg-background px-4 py-3 text-sm"
+                className="flex items-center justify-between gap-3 rounded-tile bg-surface-subtle px-4 py-3 text-sm"
               >
                 <div className="flex items-center gap-2.5">
-                  <MaterialIcon
-                    name={
-                      item.direction === 'pay_host'
-                        ? 'arrow_upward'
-                        : item.direction === 'host_refund'
-                          ? 'arrow_downward'
-                          : 'check_circle'
-                    }
-                    size={18}
-                    className={
-                      item.direction === 'pay_host'
-                        ? 'text-negative'
-                        : item.direction === 'host_refund'
-                          ? 'text-positive'
-                          : 'text-muted-foreground'
-                    }
-                  />
+                  {item.direction === 'pay_host' ? (
+                    <ArrowUp aria-hidden="true" size={18} className="text-negative" />
+                  ) : item.direction === 'host_refund' ? (
+                    <ArrowDown aria-hidden="true" size={18} className="text-positive" />
+                  ) : (
+                    <CheckCircle2 aria-hidden="true" size={18} className="text-muted-foreground" />
+                  )}
                   <span className="font-semibold">
                     {item.direction === 'pay_host'
                       ? `${item.memberName} trả chủ xị`
@@ -159,7 +149,7 @@ export function ReportPage() {
         className="w-full"
         onClick={() => setConfirmFinish(true)}
       >
-        <MaterialIcon name="inventory_2" size={18} />
+        <Archive aria-hidden="true" size={18} />
         <span>KẾT THÚC & LƯU</span>
       </Button>
 

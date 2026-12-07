@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LearnHub — Playful Claymorphism Educational Platform</title>
+    <meta
+      name="description"
+      content="Learn anything, anytime, anywhere. Explore top-rated interactive courses, live progress tracking, student stories, and start your 7-day free trial."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- Floating Clay Navbar -->
+    <header class="site-header" id="top">
+      <div class="container">
+        <nav class="clay-card clay-navbar" aria-label="Primary navigation">
+          <a class="brand" href="#top" aria-label="LearnHub home">
+            <span class="brand__badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+            </span>
+            <span class="brand__name">LearnHub</span>
+          </a>
+
+          <button
+            type="button"
+            class="nav-toggle clay-icon-btn"
+            id="navToggle"
+            aria-expanded="false"
+            aria-controls="primaryNavMenu"
+            aria-label="Toggle navigation menu"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+
+          <div class="nav-links" id="primaryNavMenu">
+            <div class="nav-links__center">
+              <a class="nav-link" href="#courses">Courses</a>
+              <a class="nav-link" href="#progress-demo">Progress Demo</a>
+              <a class="nav-link" href="#why-us">Why Us</a>
+              <a class="nav-link" href="#testimonials">Stories</a>
+            </div>
+            <div class="nav-links__actions">
+              <button type="button" class="nav-login-btn" data-open-enroll>Log In</button>
+              <button type="button" class="clay-btn clay-btn--emerald clay-btn--sm" data-open-enroll>
+                Start Free
+              </button>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <!-- HERO SECTION (Warm Peach Cream #FFF9F5) -->
+      <section class="section section--peach-cream hero">
+        <div class="container hero__grid">
+          <div class="hero__copy">
+            <div class="clay-badge clay-badge--mint">
+              <span class="badge-dot" aria-hidden="true"></span>
+              <span>New: Interactive Quest Learning</span>
+            </div>
+
+            <h1 class="hero__title">
+              Learn Anything,<br />
+              <span class="hero__accent">Anytime,</span><br />
+              Anywhere!
+            </h1>
+
+            <p class="hero__subtitle">
+              Join curious learners worldwide. Access hands-on coding, design, and STEM courses
+              taught by expert instructors with live progress tracking.
+            </p>
+
+            <div class="hero__actions">
+              <button type="button" class="clay-btn clay-btn--emerald clay-btn--lg" data-open-enroll>
+                Start Learning Free
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+              <a class="clay-btn clay-btn--blue clay-btn--lg" href="#courses">
+                Browse Courses
+              </a>
+            </div>
+
+            <dl class="hero__stats" aria-label="Platform highlights">
+              <div class="hero-stat">
+                <dt>Courses</dt>
+                <dd>10K+</dd>
+              </div>
+              <div class="hero-stat">
+                <dt>Students</dt>
+                <dd>2M+</dd>
+              </div>
+              <div class="hero-stat">
+                <dt>Instructors</dt>
+                <dd>500+</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Hero Right: Claymorphism Progress Card + Floating Accents -->
+          <div class="hero__stage">
+            <!-- Floating Top-Right Target Icon Box -->
+            <div class="hero-float hero-float--target" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="5" />
+                <circle cx="12" cy="12" r="1.5" fill="#DC2626" />
+              </svg>
+            </div>
+
+            <!-- Floating Right-Edge Star Circle -->
+            <div class="hero-float hero-float--star" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="#FBBF24" stroke="#2D3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </div>
+
+            <!-- Floating Bottom-Left Books Icon Box -->
+            <div class="hero-float hero-float--books" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2D3748" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+              </svg>
+            </div>
+
+            <div class="clay-card hero-progress-card">
+              <div class="hero-progress-card__head">
+                <div class="hero-course-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 id="heroCourseTitle">Web Development</h2>
+                  <p id="heroCourseMeta">12 lessons &bull; 4h 30m</p>
+                </div>
+              </div>
+
+              <div class="hero-progress-meta">
+                <span>Progress</span>
+                <strong class="hero-progress-pct" id="heroProgressPct" aria-live="polite">65%</strong>
+              </div>
+
+              <div
+                class="clay-progress-track"
+                role="progressbar"
+                aria-label="Current course progress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="65"
+                id="heroProgressTrack"
+              >
+                <div class="clay-progress-fill" id="heroProgressFill" style="width: 65%"></div>
+              </div>
+
+              <button type="button" class="clay-btn clay-btn--emerald hero-continue-btn" id="heroContinueBtn">
+                Continue Learning
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COURSE CATALOG PREVIEW (White #FFFFFF) -->
+      <section class="section section--white" id="courses">
+        <div class="container">
+          <div class="section-header">
+            <span class="clay-badge clay-badge--blue">Popular Courses</span>
+            <h2 class="section-title">Explore Top-Rated Courses</h2>
+            <p class="section-desc">
+              Learn from industry experts and gain real-world skills through hands-on projects.
+            </p>
+          </div>
+
+          <div class="catalog-filters" role="group" aria-label="Filter courses by category">
+            <button type="button" class="filter-chip is-active" data-category="all" aria-pressed="true">
+              All Courses
+            </button>
+            <button type="button" class="filter-chip" data-category="web" aria-pressed="false">
+              Web &amp; Code
+            </button>
+            <button type="button" class="filter-chip" data-category="design" aria-pressed="false">
+              UI/UX Design
+            </button>
+            <button type="button" class="filter-chip" data-category="data" aria-pressed="false">
+              Data &amp; AI
+            </button>
+            <button type="button" class="filter-chip" data-category="mobile" aria-pressed="false">
+              Mobile Apps
+            </button>
+          </div>
+
+          <p class="sr-only" id="catalogStatus" aria-live="polite">Showing 4 featured courses.</p>
+
+          <div class="courses-grid" id="coursesGrid">
+            <!-- Course 1 -->
+            <article class="clay-card course-card" data-course-id="web-dev" data-category="web">
+              <div class="course-card__icon course-card__icon--peach" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                  <line x1="14" y1="4" x2="10" y2="20" />
+                </svg>
+              </div>
+              <div class="course-card__body">
+                <div class="course-card__top">
+                  <div>
+                    <h3>Web Development Bootcamp</h3>
+                    <p class="course-author">by Sarah Chen</p>
+                  </div>
+                  <span class="rating-pill" aria-label="Rated 4.9 out of 5">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="#FBBF24" stroke="#2D3748" stroke-width="1.8" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    4.9
+                  </span>
+                </div>
+                <div class="course-stats">
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    48 lessons
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    24h
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    12.5K
+                  </span>
+                </div>
+                <div class="course-card__footer">
+                  <button type="button" class="course-link-btn" data-preview-course="web-dev">
+                    Preview Syllabus
+                  </button>
+                  <button type="button" class="course-link-btn course-link-btn--accent" data-load-hero="web-dev">
+                    Load in Demo
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Course 2 -->
+            <article class="clay-card course-card" data-course-id="ui-ux" data-category="design">
+              <div class="course-card__icon course-card__icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                  <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                  <path d="M2 2l7.586 7.586" />
+                </svg>
+              </div>
+              <div class="course-card__body">
+                <div class="course-card__top">
+                  <div>
+                    <h3>UI/UX Design Mastery</h3>
+                    <p class="course-author">by Mike Johnson</p>
+                  </div>
+                  <span class="rating-pill" aria-label="Rated 4.8 out of 5">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="#FBBF24" stroke="#2D3748" stroke-width="1.8" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    4.8
+                  </span>
+                </div>
+                <div class="course-stats">
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    36 lessons
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    18h
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    8.2K
+                  </span>
+                </div>
+                <div class="course-card__footer">
+                  <button type="button" class="course-link-btn" data-preview-course="ui-ux">
+                    Preview Syllabus
+                  </button>
+                  <button type="button" class="course-link-btn course-link-btn--accent" data-load-hero="ui-ux">
+                    Load in Demo
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Course 3 -->
+            <article class="clay-card course-card" data-course-id="python-data" data-category="data">
+              <div class="course-card__icon course-card__icon--lilac" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+              </div>
+              <div class="course-card__body">
+                <div class="course-card__top">
+                  <div>
+                    <h3>Data Science with Python</h3>
+                    <p class="course-author">by Emily Davis</p>
+                  </div>
+                  <span class="rating-pill" aria-label="Rated 4.9 out of 5">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="#FBBF24" stroke="#2D3748" stroke-width="1.8" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    4.9
+                  </span>
+                </div>
+                <div class="course-stats">
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    52 lessons
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    30h
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    15.3K
+                  </span>
+                </div>
+                <div class="course-card__footer">
+                  <button type="button" class="course-link-btn" data-preview-course="python-data">
+                    Preview Syllabus
+                  </button>
+                  <button type="button" class="course-link-btn course-link-btn--accent" data-load-hero="python-data">
+                    Load in Demo
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Course 4 -->
+            <article class="clay-card course-card" data-course-id="mobile-apps" data-category="mobile">
+              <div class="course-card__icon course-card__icon--mint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="2" width="12" height="20" rx="3" />
+                  <line x1="12" y1="18" x2="12.01" y2="18" />
+                </svg>
+              </div>
+              <div class="course-card__body">
+                <div class="course-card__top">
+                  <div>
+                    <h3>Mobile App Development</h3>
+                    <p class="course-author">by Alex Kim</p>
+                  </div>
+                  <span class="rating-pill" aria-label="Rated 4.7 out of 5">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="#FBBF24" stroke="#2D3748" stroke-width="1.8" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    4.7
+                  </span>
+                </div>
+                <div class="course-stats">
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    42 lessons
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    22h
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    9.8K
+                  </span>
+                </div>
+                <div class="course-card__footer">
+                  <button type="button" class="course-link-btn" data-preview-course="mobile-apps">
+                    Preview Syllabus
+                  </button>
+                  <button type="button" class="course-link-btn course-link-btn--accent" data-load-hero="mobile-apps">
+                    Load in Demo
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Course 5 (Expanded when View All Courses is clicked or category filtered) -->
+            <article class="clay-card course-card is-extra-course" data-course-id="ai-studio" data-category="data" hidden>
+              <div class="course-card__icon course-card__icon--peach" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a4 4 0 0 1 4 4v2h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4h2V6a4 4 0 0 1 4-4z" />
+                  <circle cx="9" cy="14" r="1.3" fill="currentColor" />
+                  <circle cx="15" cy="14" r="1.3" fill="currentColor" />
+                </svg>
+              </div>
+              <div class="course-card__body">
+                <div class="course-card__top">
+                  <div>
+                    <h3>AI &amp; Prompt Engineering</h3>
+                    <p class="course-author">by Priya Nair</p>
+                  </div>
+                  <span class="rating-pill" aria-label="Rated 4.9 out of 5">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="#FBBF24" stroke="#2D3748" stroke-width="1.8" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    4.9
+                  </span>
+                </div>
+                <div class="course-stats">
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    32 lessons
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    16h
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    11.1K
+                  </span>
+                </div>
+                <div class="course-card__footer">
+                  <button type="button" class="course-link-btn" data-preview-course="ai-studio">
+                    Preview Syllabus
+                  </button>
+                  <button type="button" class="course-link-btn course-link-btn--accent" data-load-hero="ai-studio">
+                    Load in Demo
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Course 6 -->
+            <article class="clay-card course-card is-extra-course" data-course-id="motion-3d" data-category="design" hidden>
+              <div class="course-card__icon course-card__icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+                  <path d="m2 17 10 5 10-5" />
+                  <path d="m2 12 10 5 10-5" />
+                </svg>
+              </div>
+              <div class="course-card__body">
+                <div class="course-card__top">
+                  <div>
+                    <h3>3D Clay &amp; Motion Design</h3>
+                    <p class="course-author">by Leo Rivera</p>
+                  </div>
+                  <span class="rating-pill" aria-label="Rated 4.8 out of 5">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="#FBBF24" stroke="#2D3748" stroke-width="1.8" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    4.8
+                  </span>
+                </div>
+                <div class="course-stats">
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    28 lessons
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    14h
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    6.4K
+                  </span>
+                </div>
+                <div class="course-card__footer">
+                  <button type="button" class="course-link-btn" data-preview-course="motion-3d">
+                    Preview Syllabus
+                  </button>
+                  <button type="button" class="course-link-btn course-link-btn--accent" data-load-hero="motion-3d">
+                    Load in Demo
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="catalog-cta-wrap">
+            <button type="button" class="clay-btn clay-btn--blue clay-btn--lg" id="viewAllCoursesBtn" aria-expanded="false">
+              <span id="viewAllCoursesLabel">View All Courses</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHY CHOOSE US (Warm Peach Cream #FFF9F5, soft-clay 4 cards) -->
+      <section class="section section--peach-cream" id="why-us">
+        <div class="container">
+          <div class="section-header">
+            <span class="clay-badge clay-badge--peach">Why Choose Us</span>
+            <h2 class="section-title">Everything You Need to Succeed</h2>
+          </div>
+
+          <div class="features-grid">
+            <article class="soft-clay feature-card">
+              <div class="feature-icon feature-icon--peach" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15.5 14" />
+                </svg>
+              </div>
+              <h3>Learn at Your Pace</h3>
+              <p>Access courses anytime, anywhere. Pause, rewind, and replay lessons as needed.</p>
+            </article>
+
+            <article class="soft-clay feature-card">
+              <div class="feature-icon feature-icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+              </div>
+              <h3>Expert Instructors</h3>
+              <p>Learn from industry professionals with real-world experience and feedback.</p>
+            </article>
+
+            <article class="soft-clay feature-card">
+              <div class="feature-icon feature-icon--lilac" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="6" />
+                  <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                </svg>
+              </div>
+              <h3>Certificates</h3>
+              <p>Earn recognized certificates and skill badges to showcase your new skills.</p>
+            </article>
+
+            <article class="soft-clay feature-card">
+              <div class="feature-icon feature-icon--mint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <h3>Community Support</h3>
+              <p>Join a community of learners. Ask questions and share knowledge together.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE PROGRESS TRACKING DEMO (White #FFFFFF) -->
+      <section class="section section--white" id="progress-demo">
+        <div class="container">
+          <div class="section-header">
+            <span class="clay-badge clay-badge--lilac">Interactive Progress Demo</span>
+            <h2 class="section-title">Track Every Lesson &amp; Milestone Live</h2>
+            <p class="section-desc">
+              Check off modules below to see XP, weekly streak momentum, and unlockable badges react instantly.
+            </p>
+          </div>
+
+          <div class="progress-demo-grid">
+            <div class="clay-card progress-checklist-card">
+              <div class="progress-card-head">
+                <div>
+                  <span class="mini-eyebrow">Module Checklist</span>
+                  <h3>Web Development Bootcamp</h3>
+                </div>
+                <div class="preset-group" role="group" aria-label="Progress presets">
+                  <button type="button" class="preset-chip is-active" data-preset="mid" aria-pressed="true">60%</button>
+                  <button type="button" class="preset-chip" data-preset="all" aria-pressed="false">100%</button>
+                  <button type="button" class="preset-chip" data-preset="none" aria-pressed="false">Reset</button>
+                </div>
+              </div>
+
+              <ul class="lesson-list" id="lessonList">
+                <li>
+                  <button type="button" class="lesson-row is-done" data-lesson-id="l1" aria-pressed="true">
+                    <span class="lesson-box" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    </span>
+                    <span class="lesson-info">
+                      <strong>1. HTML &amp; Semantic Layout</strong>
+                      <small>45m &bull; Foundations</small>
+                    </span>
+                    <span class="lesson-xp">+120 XP</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="lesson-row is-done" data-lesson-id="l2" aria-pressed="true">
+                    <span class="lesson-box" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    </span>
+                    <span class="lesson-info">
+                      <strong>2. Claymorphism CSS &amp; Grid</strong>
+                      <small>60m &bull; Styling</small>
+                    </span>
+                    <span class="lesson-xp">+160 XP</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="lesson-row is-done" data-lesson-id="l3" aria-pressed="true">
+                    <span class="lesson-box" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    </span>
+                    <span class="lesson-info">
+                      <strong>3. Interactive DOM &amp; Events</strong>
+                      <small>55m &bull; JavaScript</small>
+                    </span>
+                    <span class="lesson-xp">+180 XP</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="lesson-row" data-lesson-id="l4" aria-pressed="false">
+                    <span class="lesson-box" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    </span>
+                    <span class="lesson-info">
+                      <strong>4. API Data &amp; State Sync</strong>
+                      <small>70m &bull; App Logic</small>
+                    </span>
+                    <span class="lesson-xp">+200 XP</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="lesson-row" data-lesson-id="l5" aria-pressed="false">
+                    <span class="lesson-box" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    </span>
+                    <span class="lesson-info">
+                      <strong>5. Ship Portfolio Capstone</strong>
+                      <small>90m &bull; Certificate</small>
+                    </span>
+                    <span class="lesson-xp">+240 XP</span>
+                  </button>
+                </li>
+              </ul>
+
+              <div class="progress-checklist-foot">
+                <button type="button" class="clay-btn clay-btn--emerald" id="completeNextBtn">
+                  <span id="completeNextLabel">Complete Next Lesson</span>
+                </button>
+                <span class="progress-summary-text" id="progressSummaryText" aria-live="polite">
+                  3 of 5 modules &bull; 460 XP
+                </span>
+              </div>
+            </div>
+
+            <div class="clay-card progress-telemetry-card">
+              <div class="telemetry-top">
+                <div class="telemetry-ring-box">
+                  <svg class="telemetry-ring" viewBox="0 0 112 112" width="112" height="112" aria-hidden="true">
+                    <circle class="telemetry-ring__track" cx="56" cy="56" r="44" />
+                    <circle class="telemetry-ring__fill" id="demoRingFill" cx="56" cy="56" r="44" />
+                  </svg>
+                  <div class="telemetry-ring__center">
+                    <strong id="demoPercentText">60%</strong>
+                    <span>Done</span>
+                  </div>
+                </div>
+                <div class="telemetry-stats">
+                  <span class="clay-badge clay-badge--mint" id="demoRankPill">Level 3 &bull; Builder</span>
+                  <p class="telemetry-xp"><strong id="demoXpText">460</strong> / 900 XP</p>
+                  <p class="telemetry-streak-note" id="demoStreakNote">5-day learning streak active</p>
+                </div>
+              </div>
+
+              <div class="telemetry-streak-grid" aria-label="7-day study streak">
+                <div class="streak-pip is-lit"><span>M</span><i></i></div>
+                <div class="streak-pip is-lit"><span>T</span><i></i></div>
+                <div class="streak-pip is-lit"><span>W</span><i></i></div>
+                <div class="streak-pip is-lit"><span>T</span><i></i></div>
+                <div class="streak-pip is-lit" id="todayStreakPip"><span>F</span><i></i></div>
+                <div class="streak-pip"><span>S</span><i></i></div>
+                <div class="streak-pip"><span>S</span><i></i></div>
+              </div>
+
+              <div class="telemetry-skills">
+                <div class="skill-row">
+                  <div class="skill-row__head">
+                    <span>Frontend Structure</span>
+                    <strong id="skillHtmlVal">75%</strong>
+                  </div>
+                  <div class="clay-progress-track clay-progress-track--sm">
+                    <div class="clay-progress-fill clay-progress-fill--blue" id="skillHtmlBar" style="width: 75%"></div>
+                  </div>
+                </div>
+                <div class="skill-row">
+                  <div class="skill-row__head">
+                    <span>Interactive Logic</span>
+                    <strong id="skillJsVal">60%</strong>
+                  </div>
+                  <div class="clay-progress-track clay-progress-track--sm">
+                    <div class="clay-progress-fill clay-progress-fill--emerald" id="skillJsBar" style="width: 60%"></div>
+                  </div>
+                </div>
+                <div class="skill-row">
+                  <div class="skill-row__head">
+                    <span>Deployment Readiness</span>
+                    <strong id="skillShipVal">35%</strong>
+                  </div>
+                  <div class="clay-progress-track clay-progress-track--sm">
+                    <div class="clay-progress-fill clay-progress-fill--peach" id="skillShipBar" style="width: 35%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="telemetry-badges">
+                <div class="badge-tile is-unlocked" id="trophyFirst">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+                  <span>Fast Starter</span>
+                </div>
+                <div class="badge-tile is-unlocked" id="trophyStreak">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                  <span>Streak Keeper</span>
+                </div>
+                <div class="badge-tile" id="trophyCert">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                  <span>Certified Grad</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENT TESTIMONIALS (Warm Peach Cream #FFF9F5 or Crisp White — let's keep alternating!) -->
+      <section class="section section--peach-cream" id="testimonials">
+        <div class="container">
+          <div class="section-header">
+            <span class="clay-badge clay-badge--mint">Student Stories</span>
+            <h2 class="section-title">What Our Students Say</h2>
+          </div>
+
+          <div class="testimonials-grid">
+            <article class="clay-card testimonial-card">
+              <div class="stars" aria-label="5 out of 5 stars">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+              </div>
+              <blockquote>
+                &ldquo;LearnHub helped me transition from marketing to tech. The courses are
+                well-structured and the community is incredibly supportive!&rdquo;
+              </blockquote>
+              <div class="testimonial-person">
+                <span class="avatar-square avatar-square--peach" aria-hidden="true">J</span>
+                <div>
+                  <strong>Jessica Wang</strong>
+                  <span>Software Developer</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="clay-card testimonial-card">
+              <div class="stars" aria-label="5 out of 5 stars">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+              </div>
+              <blockquote>
+                &ldquo;The UI/UX course was exactly what I needed. I landed my dream job just 3
+                months after completing my portfolio project!&rdquo;
+              </blockquote>
+              <div class="testimonial-person">
+                <span class="avatar-square avatar-square--blue" aria-hidden="true">D</span>
+                <div>
+                  <strong>David Miller</strong>
+                  <span>UX Designer</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="clay-card testimonial-card">
+              <div class="stars" aria-label="5 out of 5 stars">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+              </div>
+              <blockquote>
+                &ldquo;Best investment I&apos;ve made in my career. The Python course gave me
+                practical skills and real confidence I use every day at work.&rdquo;
+              </blockquote>
+              <div class="testimonial-person">
+                <span class="avatar-square avatar-square--lilac" aria-hidden="true">M</span>
+                <div>
+                  <strong>Maria Garcia</strong>
+                  <span>Data Analyst</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENROLLMENT CTA BAND (Baby Blue #ADD8E6 + Centered White .clay-card) -->
+      <section class="section section--blue-band" id="enroll">
+        <div class="container">
+          <div class="clay-card enroll-banner-card">
+            <h2 class="enroll-banner-card__title">Ready to Start Learning?</h2>
+            <p class="enroll-banner-card__desc">
+              Join over 2 million students and start your learning journey today. First 7 days are
+              completely free!
+            </p>
+
+            <div class="enroll-banner-card__actions">
+              <button type="button" class="clay-btn clay-btn--emerald clay-btn--lg" id="openEnrollModalBtn" data-open-enroll>
+                Start Free Trial
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+              <a class="clay-btn clay-btn--blue clay-btn--lg" href="#courses">
+                View Courses
+              </a>
+            </div>
+
+            <ul class="enroll-trust-row">
+              <li>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#15803D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>No credit card required</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#15803D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Cancel anytime</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER (Warm Peach Cream #FFF9F5) -->
+    <footer class="site-footer section--peach-cream">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="#top" aria-label="LearnHub back to top">
+              <span class="brand__badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+              </span>
+              <span class="brand__name">LearnHub</span>
+            </a>
+            <p>Empowering millions of learners worldwide with quality education accessible to everyone.</p>
+            <div class="social-row" aria-label="Social links">
+              <a class="social-square" href="#top" aria-label="LearnHub on X">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M20 4 4 20"/></svg>
+              </a>
+              <a class="social-square" href="#top" aria-label="LearnHub community">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              </a>
+              <a class="social-square" href="#top" aria-label="LearnHub Instagram">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              </a>
+              <a class="social-square" href="#top" aria-label="LearnHub YouTube">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h3>Courses</h3>
+            <a href="#courses">Web Development</a>
+            <a href="#courses">Design</a>
+            <a href="#courses">Data Science</a>
+            <a href="#courses">Mobile Apps</a>
+          </div>
+
+          <div class="footer-col">
+            <h3>Platform</h3>
+            <a href="#progress-demo">Progress Demo</a>
+            <a href="#why-us">Why Choose Us</a>
+            <a href="#testimonials">Student Stories</a>
+            <a href="#enroll">Free Trial</a>
+          </div>
+
+          <div class="footer-col">
+            <h3>Support</h3>
+            <a href="#enroll">Help Center</a>
+            <a href="#enroll">Contact</a>
+            <a href="#testimonials">Community</a>
+            <a href="#courses">Syllabus Preview</a>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>&copy; 2026 LearnHub. Playful claymorphism education demo.</p>
+          <div class="footer-legal">
+            <a href="#top">Privacy</a>
+            <a href="#top">Terms</a>
+            <a href="#top">Cookies</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- COURSE SYLLABUS MODAL -->
+    <div
+      class="clay-modal-backdrop"
+      id="syllabusModalBackdrop"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalCourseTitle"
+    >
+      <div class="clay-card clay-modal" id="syllabusModal">
+        <div class="clay-modal__head">
+          <div>
+            <span class="clay-badge clay-badge--blue" id="modalCourseTag">Web &amp; Code</span>
+            <h2 id="modalCourseTitle">Web Development Bootcamp</h2>
+          </div>
+          <button
+            type="button"
+            class="clay-icon-btn"
+            id="modalCloseBtn"
+            aria-label="Close course syllabus preview"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <p class="clay-modal__summary" id="modalCourseSummary"></p>
+        <ol class="syllabus-steps" id="modalSyllabusList"></ol>
+        <div class="clay-modal__foot">
+          <button type="button" class="clay-btn clay-btn--blue" id="modalDismissBtn">
+            Keep Browsing
+          </button>
+          <button type="button" class="clay-btn clay-btn--emerald" id="modalEnrollBtn">
+            Start Free Trial
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENROLLMENT FREE TRIAL MODAL -->
+    <div
+      class="clay-modal-backdrop"
+      id="enrollModalBackdrop"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="enrollModalTitle"
+    >
+      <div class="clay-card clay-modal" id="enrollModal">
+        <div class="clay-modal__head">
+          <div>
+            <span class="clay-badge clay-badge--mint">7-Day Free Trial</span>
+            <h2 id="enrollModalTitle">Claim Your Free Learning Pass</h2>
+          </div>
+          <button
+            type="button"
+            class="clay-icon-btn"
+            id="enrollCloseBtn"
+            aria-label="Close free trial signup"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="enrollForm" novalidate>
+          <div class="form-error-summary" id="formErrorSummary" role="alert" tabindex="-1" hidden>
+            <h3>Please fix the following:</h3>
+            <ul id="errorSummaryList"></ul>
+          </div>
+
+          <div class="form-field">
+            <label for="enrollName">Full Name <span class="req" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="enrollName"
+              name="enrollName"
+              autocomplete="name"
+              placeholder="Alex Rivera"
+              aria-describedby="enrollNameError"
+              required
+            />
+            <p class="field-error" id="enrollNameError" aria-live="polite" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="enrollEmail">Email Address <span class="req" aria-hidden="true">*</span></label>
+            <input
+              type="email"
+              id="enrollEmail"
+              name="enrollEmail"
+              autocomplete="email"
+              placeholder="alex@example.com"
+              aria-describedby="enrollEmailError"
+              required
+            />
+            <p class="field-error" id="enrollEmailError" aria-live="polite" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="enrollCourseSelect">Starter Course</label>
+            <select id="enrollCourseSelect" name="enrollCourseSelect">
+              <option value="web-dev">Web Development Bootcamp</option>
+              <option value="ui-ux">UI/UX Design Mastery</option>
+              <option value="python-data">Data Science with Python</option>
+              <option value="mobile-apps">Mobile App Development</option>
+              <option value="ai-studio">AI &amp; Prompt Engineering</option>
+              <option value="motion-3d">3D Clay &amp; Motion Design</option>
+            </select>
+          </div>
+
+          <button type="submit" class="clay-btn clay-btn--emerald clay-btn--lg enroll-submit-btn" id="enrollSubmitBtn">
+            Activate 7-Day Free Trial
+          </button>
+        </form>
+
+        <div class="enroll-success" id="enrollSuccess" hidden tabindex="-1">
+          <div class="feature-icon feature-icon--mint" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <h3>Free Trial Unlocked!</h3>
+          <p id="enrollSuccessText"></p>
+          <div class="enroll-ticket" id="enrollTicket"></div>
+          <button type="button" class="clay-btn clay-btn--blue" id="enrollDoneBtn">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

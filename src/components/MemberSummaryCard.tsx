@@ -1,6 +1,6 @@
+import { Crown } from 'lucide-react';
 import { type MemberSummary, formatVnd } from '@/domain';
 import { cn } from '@/lib/utils';
-import { MaterialIcon } from './MaterialIcon';
 
 interface MemberSummaryCardProps {
   member: MemberSummary;
@@ -31,7 +31,7 @@ export function MemberSummaryCard({
     <div
       data-testid={`member-card-${member.name}`}
       className={cn(
-        'rounded-[28px] border bg-card p-4 shadow-2xs',
+        'rounded-card border bg-card p-4 shadow-card',
         !member.active && 'opacity-80',
       )}
     >
@@ -41,7 +41,7 @@ export function MemberSummaryCard({
             <h3 className="text-base font-bold">{member.name}</h3>
             {member.isHost && (
               <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-bold text-warning">
-                <MaterialIcon name="crown" size={12} />
+                <Crown aria-hidden="true" size={12} />
                 <span>Chủ xị</span>
               </span>
             )}
@@ -78,7 +78,7 @@ export function MemberSummaryCard({
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-        <div className="rounded-2xl bg-background px-3 py-2">
+        <div className="rounded-tile bg-surface-subtle px-3 py-2">
           <div className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
             ĐÃ ĐÓNG
           </div>
@@ -86,7 +86,7 @@ export function MemberSummaryCard({
             {formatVnd(member.deposited)}
           </div>
         </div>
-        <div className="rounded-2xl bg-background px-3 py-2">
+        <div className="rounded-tile bg-surface-subtle px-3 py-2">
           <div className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
             TIÊU CHUNG
           </div>
@@ -94,7 +94,7 @@ export function MemberSummaryCard({
             {formatVnd(member.shared)}
           </div>
         </div>
-        <div className="rounded-2xl bg-background px-3 py-2">
+        <div className="rounded-tile bg-surface-subtle px-3 py-2">
           <div className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
             SÀI RIÊNG
           </div>

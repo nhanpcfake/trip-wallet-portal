@@ -1,3 +1,11 @@
+import {
+  ArrowLeft,
+  FileSpreadsheet,
+  PiggyBank,
+  Share2,
+  Trash2,
+  User,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -11,9 +19,9 @@ import {
   getTripCsvFilename,
 } from '@/domain';
 import { CategoryChart } from '@/components/CategoryChart';
+import { CategoryIcon, resolveCategoryColor, resolveCategoryForeground } from '@/components/CategoryIcon';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { CoverBanner } from '@/components/CoverBanner';
-import { MaterialIcon, resolveCategoryColor } from '@/components/MaterialIcon';
 import { MemberSummaryCard } from '@/components/MemberSummaryCard';
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/button';
@@ -87,8 +95,8 @@ export function HistoryDetailPage() {
 
   if (!trip || !summary) {
     return (
-      <div className="mx-auto max-w-[560px] space-y-4 px-4 py-8">
-        <div className="rounded-[28px] border bg-card p-6 text-center">
+      <div className="mx-auto max-w-app space-y-4 px-4 py-8">
+        <div className="rounded-card border bg-card p-6 text-center shadow-card">
           <h1 className="text-lg font-bold">Không tìm thấy chuyến đi</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Chuyến đi này có thể đã bị xóa khỏi thiết bị.
@@ -129,15 +137,15 @@ export function HistoryDetailPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[560px] space-y-4 px-4 pt-4 pb-16">
+    <div className="mx-auto max-w-app space-y-4 px-4 pt-4 pb-16">
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Link
             to="/history"
             aria-label="Quay lại lịch sử"
-            className="flex size-10 items-center justify-center rounded-full border bg-card hover:bg-accent/60"
+            className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <MaterialIcon name="arrow_back" size={20} />
+            <ArrowLeft aria-hidden="true" size={20} />
           </Link>
           <div>
             <h1 className="text-xl font-bold">Chi tiết lịch sử</h1>
@@ -149,14 +157,15 @@ export function HistoryDetailPage() {
           </div>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="icon"
           aria-label="Xóa chuyến đi"
           onClick={() => setConfirmDelete(true)}
-          className="flex size-10 items-center justify-center rounded-full border bg-card text-destructive hover:bg-negative-soft cursor-pointer"
+          className="text-negative hover:bg-negative-soft"
         >
-          <MaterialIcon name="delete" size={20} />
-        </button>
+          <Trash2 aria-hidden="true" size={20} />
+        </Button>
       </header>
 
       <CoverBanner
@@ -165,11 +174,11 @@ export function HistoryDetailPage() {
         alt={trip.name}
       >
         <div className="relative flex h-full flex-col justify-end p-4">
-          <span className="mb-1 inline-flex w-fit rounded-full bg-black/50 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-xs">
+          <span className="mb-1 inline-flex w-fit rounded-full bg-cover-scrim px-2.5 py-0.5 text-[11px] font-bold text-cover-foreground backdrop-blur-xs">
             ĐÃ KẾT THÚC
           </span>
-          <h2 className="text-2xl font-bold text-white">{trip.name}</h2>
-          <p className="text-xs text-white/85">
+          <h2 className="text-2xl font-bold text-cover-foreground">{trip.name}</h2>
+          <p className="text-xs text-cover-foreground-muted">
             Chủ xị: {hostName}
             {trip.startDate !== null
               ? ` · Bắt đầu ${formatDateDDMMYYYY(trip.startDate)}`
@@ -181,30 +190,30 @@ export function HistoryDetailPage() {
       {/* Export buttons */}
       <div className="grid grid-cols-2 gap-2.5">
         <Button variant="secondary" onClick={handleExportText}>
-          <MaterialIcon name="ios_share" size={18} />
+          <Share2 aria-hidden="true" size={18} />
           <span>Xuất văn bản</span>
         </Button>
         <Button variant="secondary" onClick={handleExportCsv}>
-          <MaterialIcon name="table_view" size={18} />
+          <FileSpreadsheet aria-hidden="true" size={18} />
           <span>Xuất CSV</span>
         </Button>
       </div>
 
       {/* Overview metrics */}
       <div className="grid grid-cols-3 gap-2 text-xs">
-        <div className="rounded-2xl border bg-card p-3">
+        <div className="rounded-tile border bg-card p-3 shadow-surface">
           <div className="text-muted-foreground">Đã đóng</div>
           <div className="mt-0.5 text-sm font-bold tabular-nums">
             {formatVnd(summary.collected)}
           </div>
         </div>
-        <div className="rounded-2xl border bg-card p-3">
+        <div className="rounded-tile border bg-card p-3 shadow-surface">
           <div className="text-muted-foreground">Đã chi</div>
           <div className="mt-0.5 text-sm font-bold tabular-nums">
             {formatVnd(summary.totalSpent)}
           </div>
         </div>
-        <div className="rounded-2xl border bg-card p-3">
+        <div className="rounded-tile border bg-card p-3 shadow-surface">
           <div className="text-muted-foreground">Quỹ còn</div>
           <div
             className={cn(
@@ -228,13 +237,13 @@ export function HistoryDetailPage() {
         </TabsList>
 
         <TabsContent value="settlement" className="space-y-4">
-          <section className="rounded-[28px] border bg-card p-4 shadow-2xs">
+          <section className="rounded-card border bg-card p-4 shadow-card">
             <h3 className="mb-3 text-sm font-bold">Quyết toán qua chủ xị ({hostName})</h3>
             <div className="space-y-2">
               {summary.settlements.map((item) => (
                 <div
                   key={item.memberId}
-                  className="flex items-center justify-between rounded-2xl bg-background px-3.5 py-2.5 text-sm"
+                  className="flex items-center justify-between rounded-tile bg-surface-subtle px-3.5 py-2.5 text-sm"
                 >
                   <span className="font-semibold">
                     {item.direction === 'pay_host'
@@ -260,7 +269,7 @@ export function HistoryDetailPage() {
             </div>
           </section>
 
-          <section className="rounded-[28px] border bg-card p-4 shadow-2xs">
+          <section className="rounded-card border bg-card p-4 shadow-card">
             <h3 className="mb-3 text-sm font-bold">Biểu đồ hạng mục</h3>
             <CategoryChart data={categorySpending} />
           </section>
@@ -276,14 +285,23 @@ export function HistoryDetailPage() {
           {timelineItems.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-3 rounded-[24px] border bg-card p-3.5"
+              className="flex items-center justify-between gap-3 rounded-panel border bg-card p-3.5 shadow-surface"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <div
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-white"
-                  style={{ backgroundColor: resolveCategoryColor(item.color) }}
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                  style={{
+                    backgroundColor: resolveCategoryColor(item.color),
+                    color: resolveCategoryForeground(item.color),
+                  }}
                 >
-                  <MaterialIcon name={item.icon} size={18} />
+                  {item.kind === 'expense' ? (
+                    <CategoryIcon name={item.icon} size={18} />
+                  ) : item.kind === 'deposit' ? (
+                    <PiggyBank aria-hidden="true" size={18} />
+                  ) : (
+                    <User aria-hidden="true" size={18} />
+                  )}
                 </div>
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold">{item.title}</div>

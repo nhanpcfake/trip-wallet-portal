@@ -1,3 +1,12 @@
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Pencil,
+  Plus,
+  ReceiptText,
+  Trash2,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -8,10 +17,10 @@ import {
   getCategoryById,
   getLocalDayKey,
 } from '@/domain';
+import { CategoryIcon, resolveCategoryColor, resolveCategoryForeground } from '@/components/CategoryIcon';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { MaterialIcon, resolveCategoryColor } from '@/components/MaterialIcon';
 import { useToast } from '@/components/ToastProvider';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonPrimitive } from '@/components/ui/button';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
 
 interface ExpensesPageProps {
@@ -78,15 +87,15 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
   const memberById = new Map(trip.members.map((m) => [m.id, m.name]));
 
   return (
-    <div className="mx-auto max-w-[560px] space-y-4 px-4 pt-4 pb-28">
+    <div className="mx-auto max-w-app space-y-4 px-4 pt-4 pb-nav-clearance">
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Link
             to="/"
             aria-label="Quay lại trang chủ"
-            className="flex size-10 items-center justify-center rounded-full border bg-card hover:bg-accent/60"
+            className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <MaterialIcon name="arrow_back" size={20} />
+            <ArrowLeft aria-hidden="true" size={20} />
           </Link>
           <div>
             <h1 className="text-xl font-bold">Danh sách hóa đơn</h1>
@@ -97,14 +106,14 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
         </div>
 
         <Button size="sm" onClick={onCreateExpense}>
-          <MaterialIcon name="add" size={18} />
+          <Plus aria-hidden="true" size={18} />
           <span>Thêm</span>
         </Button>
       </header>
 
       {groupedByDay.length === 0 ? (
-        <div className="rounded-[28px] border bg-card px-6 py-10 text-center shadow-xs">
-          <MaterialIcon name="receipt_long" size={36} className="text-muted-foreground" />
+        <div className="rounded-card border bg-card px-6 py-10 text-center shadow-card">
+          <ReceiptText aria-hidden="true" size={36} className="mx-auto text-muted-foreground" />
           <h2 className="mt-2 text-base font-bold">Chưa có hóa đơn nào</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Nhấn nút + bên dưới để ghi lại khoản chi đầu tiên của chuyến đi.
@@ -132,23 +141,26 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
                   return (
                     <div
                       key={expense.id}
-                      className="overflow-hidden rounded-[24px] border bg-card shadow-2xs"
+                      className="overflow-hidden rounded-panel border bg-card shadow-surface"
                     >
-                      <button
+                      <ButtonPrimitive
                         type="button"
                         onClick={() =>
                           setExpandedId((prev) =>
                             prev === expense.id ? null : expense.id,
                           )
                         }
-                        className="flex w-full items-center justify-between gap-3 p-4 text-left transition hover:bg-accent/35 cursor-pointer"
+                        className="flex w-full items-center justify-between gap-3 p-4 text-left outline-none transition-colors hover:bg-accent/35 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <div
-                            className="flex size-10 shrink-0 items-center justify-center rounded-full text-white"
-                            style={{ backgroundColor: resolveCategoryColor(category.color) }}
+                            className="flex size-10 shrink-0 items-center justify-center rounded-full"
+                            style={{
+                              backgroundColor: resolveCategoryColor(category.color),
+                              color: resolveCategoryForeground(category.color),
+                            }}
                           >
-                            <MaterialIcon name={category.icon} size={20} />
+                            <CategoryIcon name={category.icon} size={20} />
                           </div>
                           <div className="min-w-0">
                             <div className="truncate text-sm font-bold">{title}</div>
@@ -162,16 +174,16 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
                           <span className="text-sm font-bold tabular-nums">
                             {formatVnd(expense.amount)}
                           </span>
-                          <MaterialIcon
-                            name={isExpanded ? 'expand_less' : 'expand_more'}
-                            size={18}
-                            className="text-muted-foreground"
-                          />
+                          {isExpanded ? (
+                            <ChevronUp aria-hidden="true" size={18} className="text-muted-foreground" />
+                          ) : (
+                            <ChevronDown aria-hidden="true" size={18} className="text-muted-foreground" />
+                          )}
                         </div>
-                      </button>
+                      </ButtonPrimitive>
 
                       {isExpanded && (
-                        <div className="border-t bg-background/60 px-4 py-3">
+                        <div className="border-t bg-surface-subtle px-4 py-3">
                           <div className="mb-2 text-xs font-semibold text-muted-foreground">
                             Chi tiết chia tiền
                           </div>
@@ -197,7 +209,7 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
                               size="sm"
                               onClick={() => onEditExpense(expense)}
                             >
-                              <MaterialIcon name="edit" size={16} />
+                              <Pencil aria-hidden="true" size={16} />
                               <span>Sửa</span>
                             </Button>
                             <Button
@@ -205,7 +217,7 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
                               size="sm"
                               onClick={() => setExpenseToDelete(expense)}
                             >
-                              <MaterialIcon name="delete" size={16} />
+                              <Trash2 aria-hidden="true" size={16} />
                               <span>Xóa</span>
                             </Button>
                           </div>

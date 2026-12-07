@@ -1,10 +1,10 @@
+import { ArrowLeft, Ban, Copy, Link2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDateTimeDDMMYYYY } from '@/domain';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { MaterialIcon } from '@/components/MaterialIcon';
 import { useToast } from '@/components/ToastProvider';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonPrimitive } from '@/components/ui/button';
 import {
   type StoredShareToken,
   deleteShareToken,
@@ -142,18 +142,18 @@ export function SharePage() {
 
   if (!enabled) {
     return (
-      <div className="mx-auto max-w-[560px] space-y-4 px-4 pt-4">
+      <div className="mx-auto max-w-app space-y-4 px-4 pt-4">
         <header className="flex items-center gap-2">
           <Link
             to="/"
             aria-label="Quay lại trang chủ"
-            className="flex size-10 items-center justify-center rounded-full border bg-card"
+            className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <MaterialIcon name="arrow_back" size={20} />
+            <ArrowLeft aria-hidden="true" size={20} />
           </Link>
           <h1 className="text-xl font-bold">Chia sẻ chỉ xem</h1>
         </header>
-        <div className="rounded-[28px] border bg-card p-5 text-sm text-muted-foreground">
+        <div className="rounded-card border bg-card p-5 text-sm text-muted-foreground shadow-card">
           Chức năng chia sẻ qua link đang ẩn vì chưa cấu hình biến môi trường Supabase.
         </div>
       </div>
@@ -161,14 +161,14 @@ export function SharePage() {
   }
 
   return (
-    <div className="mx-auto max-w-[560px] space-y-4 px-4 pt-4 pb-16">
+    <div className="mx-auto max-w-app space-y-4 px-4 pt-4 pb-16">
       <header className="flex items-center gap-2">
         <Link
           to="/"
           aria-label="Quay lại trang chủ"
-          className="flex size-10 items-center justify-center rounded-full border bg-card hover:bg-accent/60"
+          className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <MaterialIcon name="arrow_back" size={20} />
+          <ArrowLeft aria-hidden="true" size={20} />
         </Link>
         <div>
           <h1 className="text-xl font-bold">Chia sẻ link chỉ xem</h1>
@@ -179,7 +179,7 @@ export function SharePage() {
       </header>
 
       {/* Create Share Card */}
-      <section className="space-y-4 rounded-[28px] border bg-card p-5 shadow-2xs">
+      <section className="space-y-4 rounded-card border bg-card p-5 shadow-card">
         <div>
           <label htmlFor="share-trip-select" className="mb-1.5 block text-xs font-bold text-muted-foreground uppercase">
             Chuyến đi được chia sẻ
@@ -188,7 +188,7 @@ export function SharePage() {
             id="share-trip-select"
             value={selectedTripId}
             onChange={(e) => setSelectedTripId(e.target.value)}
-            className="h-11 w-full rounded-full border bg-background px-4 text-sm font-semibold outline-none focus:ring-2 focus:ring-ring"
+            className="h-11 w-full rounded-full border border-input bg-surface-subtle px-4 text-sm font-semibold outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
           >
             {allTrips.map((t) => (
               <option key={t.id} value={t.id}>
@@ -204,19 +204,19 @@ export function SharePage() {
           </div>
           <div className="grid grid-cols-3 gap-2">
             {TTL_OPTIONS.map((opt) => (
-              <button
+              <ButtonPrimitive
                 key={opt.value}
                 type="button"
                 onClick={() => setTtl(opt.value)}
                 className={cn(
-                  'rounded-full border py-2.5 text-xs font-semibold transition cursor-pointer',
+                  'rounded-full border py-2.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                   ttl === opt.value
                     ? 'border-primary bg-primary text-primary-foreground'
-                    : 'bg-background text-foreground hover:bg-accent/50',
+                    : 'bg-surface-subtle text-foreground hover:bg-accent/50',
                 )}
               >
                 {opt.label}
-              </button>
+              </ButtonPrimitive>
             ))}
           </div>
         </div>
@@ -227,27 +227,27 @@ export function SharePage() {
           disabled={creating || !selectedTripId}
           onClick={handleCreateShare}
         >
-          <MaterialIcon name="link" size={18} />
+          <Link2 aria-hidden="true" size={18} />
           <span>{creating ? 'Đang đồng bộ & tạo link...' : 'Tạo link chia sẻ'}</span>
         </Button>
       </section>
 
       {/* List of existing shares */}
-      <section className="space-y-3 rounded-[28px] border bg-card p-5 shadow-2xs">
+      <section className="space-y-3 rounded-card border bg-card p-5 shadow-card">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold">Các link đã tạo ({shares.length})</h2>
-          <button
+          <ButtonPrimitive
             type="button"
             onClick={() => void loadShares()}
             disabled={loadingList}
-            className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="rounded-full px-1 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
           >
             {loadingList ? 'Đang tải...' : 'Làm mới'}
-          </button>
+          </ButtonPrimitive>
         </div>
 
         {shares.length === 0 ? (
-          <p className="rounded-2xl bg-background px-4 py-4 text-center text-xs text-muted-foreground">
+          <p className="rounded-tile bg-surface-subtle px-4 py-4 text-center text-xs text-muted-foreground">
             Chưa có link chia sẻ nào.
           </p>
         ) : (
@@ -262,7 +262,7 @@ export function SharePage() {
               return (
                 <div
                   key={share.id}
-                  className="space-y-2 rounded-2xl border bg-background p-3.5 text-xs"
+                  className="space-y-2 rounded-tile border bg-surface-subtle p-3.5 text-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -299,7 +299,7 @@ export function SharePage() {
                           variant="secondary"
                           onClick={() => void handleCopyShare(share.id)}
                         >
-                          <MaterialIcon name="content_copy" size={14} />
+                          <Copy aria-hidden="true" size={14} />
                           <span>Sao chép link</span>
                         </Button>
                       )}
@@ -308,7 +308,7 @@ export function SharePage() {
                         variant="destructive"
                         onClick={() => setRevokeTarget(share)}
                       >
-                        <MaterialIcon name="block" size={14} />
+                        <Ban aria-hidden="true" size={14} />
                         <span>Thu hồi</span>
                       </Button>
                     </div>

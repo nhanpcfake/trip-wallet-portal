@@ -47,7 +47,7 @@ export function CoverBanner({
   return (
     <div
       className={cn(
-        'relative aspect-video w-full overflow-hidden rounded-[28px] border bg-gradient-to-br from-primary/90 via-primary to-[#173a52] text-white shadow-sm',
+        'relative aspect-video w-full overflow-hidden rounded-card border bg-linear-to-br from-(--cover-from) via-(--cover-via) to-(--cover-to) text-cover-foreground shadow-card',
         className,
       )}
     >
@@ -58,15 +58,22 @@ export function CoverBanner({
             alt={alt}
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/15" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                'linear-gradient(to top, var(--cover-gradient-bottom), var(--cover-gradient-mid), var(--cover-gradient-top))',
+            }}
+          />
         </>
       ) : (
         <div
           aria-hidden="true"
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-0 opacity-25"
           style={{
             backgroundImage:
-              'radial-gradient(circle at 20% 20%, rgba(240,238,233,0.6) 0, transparent 45%), radial-gradient(circle at 85% 75%, rgba(240,238,233,0.4) 0, transparent 40%)',
+              'radial-gradient(circle at 20% 20%, var(--cover-glow-primary) 0, transparent 45%), radial-gradient(circle at 85% 75%, var(--cover-glow-secondary) 0, transparent 40%)',
           }}
         />
       )}

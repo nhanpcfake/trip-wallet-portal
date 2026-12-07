@@ -1,3 +1,12 @@
+import {
+  ArrowLeft,
+  Pencil,
+  PiggyBank,
+  ShoppingBag,
+  Trash2,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -11,10 +20,9 @@ import {
   parseStrictDateDDMMYYYY,
 } from '@/domain';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { MaterialIcon } from '@/components/MaterialIcon';
 import { MemberSummaryCard } from '@/components/MemberSummaryCard';
 import { useToast } from '@/components/ToastProvider';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonPrimitive } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -23,6 +31,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
@@ -153,15 +162,15 @@ export function MembersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[560px] space-y-4 px-4 pt-4 pb-16">
+    <div className="mx-auto max-w-app space-y-4 px-4 pt-4 pb-16">
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Link
             to="/"
             aria-label="Quay lại trang chủ"
-            className="flex size-10 items-center justify-center rounded-full border bg-card hover:bg-accent/60"
+            className="flex size-10 items-center justify-center rounded-full border bg-card shadow-surface outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <MaterialIcon name="arrow_back" size={20} />
+            <ArrowLeft aria-hidden="true" size={20} />
           </Link>
           <div>
             <h1 className="text-xl font-bold">Thành viên & Quỹ</h1>
@@ -172,7 +181,7 @@ export function MembersPage() {
         </div>
 
         <Button size="sm" onClick={openAddMember}>
-          <MaterialIcon name="person_add" size={18} />
+          <UserPlus aria-hidden="true" size={18} />
           <span>Thêm</span>
         </Button>
       </header>
@@ -195,7 +204,7 @@ export function MembersPage() {
                     variant="secondary"
                     onClick={() => openFundDialog(member, 'deposit')}
                   >
-                    <MaterialIcon name="add_card" size={16} />
+                    <PiggyBank aria-hidden="true" size={16} />
                     <span>Đóng thêm</span>
                   </Button>
                   <Button
@@ -203,7 +212,7 @@ export function MembersPage() {
                     variant="secondary"
                     onClick={() => openFundDialog(member, 'personal')}
                   >
-                    <MaterialIcon name="shopping_bag" size={16} />
+                    <ShoppingBag aria-hidden="true" size={16} />
                     <span>Sài riêng</span>
                   </Button>
                   <Button
@@ -214,7 +223,7 @@ export function MembersPage() {
                       setRenameValue(member.name);
                     }}
                   >
-                    <MaterialIcon name="edit" size={16} />
+                    <Pencil aria-hidden="true" size={16} />
                     <span>Đổi tên</span>
                   </Button>
                 </>
@@ -231,21 +240,21 @@ export function MembersPage() {
                   <span>{member.active ? 'THAM GIA' : 'RÚT LUI'}</span>
                 </label>
 
-                <button
+                <ButtonPrimitive
                   type="button"
                   disabled={!deleteCheck.ok}
                   title={deleteCheck.reason ?? 'Xóa thành viên'}
                   onClick={() => setDeleteMemberTarget(member)}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer',
+                    'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                     deleteCheck.ok
-                      ? 'text-destructive hover:bg-negative-soft'
+                      ? 'text-negative hover:bg-negative-soft'
                       : 'text-muted-foreground/45 cursor-not-allowed',
                   )}
                 >
-                  <MaterialIcon name="delete" size={15} />
+                  <Trash2 aria-hidden="true" size={15} />
                   <span>Xóa</span>
-                </button>
+                </ButtonPrimitive>
               </div>
 
               {/* Member's fund entries */}
@@ -259,7 +268,7 @@ export function MembersPage() {
                     return (
                       <div
                         key={entry.id}
-                        className="flex items-center justify-between gap-2 rounded-2xl bg-background px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-tile bg-surface-subtle px-3 py-2 text-xs"
                       >
                         <div className="min-w-0">
                           <div className="truncate font-semibold">
@@ -282,22 +291,22 @@ export function MembersPage() {
                             {isDeposit ? '+' : '-'}
                             {formatVnd(entry.amount)}
                           </span>
-                          <button
+                          <ButtonPrimitive
                             type="button"
                             aria-label={`Sửa khoản ${entry.description || entry.type}`}
                             onClick={() => openFundDialog(member, entry.type, entry)}
-                            className="flex size-7 items-center justify-center rounded-full hover:bg-accent cursor-pointer"
+                            className="flex size-7 items-center justify-center rounded-full outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                           >
-                            <MaterialIcon name="edit" size={15} />
-                          </button>
-                          <button
+                            <Pencil aria-hidden="true" size={15} />
+                          </ButtonPrimitive>
+                          <ButtonPrimitive
                             type="button"
                             aria-label={`Xóa khoản ${entry.description || entry.type}`}
                             onClick={() => setDeleteEntryTarget(entry)}
-                            className="flex size-7 items-center justify-center rounded-full text-destructive hover:bg-negative-soft cursor-pointer"
+                            className="flex size-7 items-center justify-center rounded-full text-negative outline-none hover:bg-negative-soft focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                           >
-                            <MaterialIcon name="close" size={15} />
-                          </button>
+                            <X aria-hidden="true" size={15} />
+                          </ButtonPrimitive>
                         </div>
                       </div>
                     );
@@ -323,21 +332,20 @@ export function MembersPage() {
               <label htmlFor="new-member-name" className="mb-1 block text-xs font-semibold">
                 Tên thành viên *
               </label>
-              <input
+              <Input
                 id="new-member-name"
                 type="text"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Ví dụ: Dũng"
                 required
-                className="h-11 w-full rounded-full border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
             <div>
               <label htmlFor="new-member-deposit" className="mb-1 block text-xs font-semibold">
                 Số tiền đóng ban đầu (cho phép 0 nếu chưa đóng)
               </label>
-              <input
+              <Input
                 id="new-member-deposit"
                 type="text"
                 inputMode="numeric"
@@ -346,7 +354,7 @@ export function MembersPage() {
                   setNewDepositRaw(e.target.value.replace(/\D/g, '').slice(0, 12))
                 }
                 placeholder="0"
-                className="h-11 w-full rounded-full border bg-background px-4 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ring"
+                className="font-semibold tabular-nums"
               />
               <div className="mt-1 text-xs text-muted-foreground">
                 Mặc định mức quỹ: {formatVnd(trip.contributionPerPerson)}
@@ -390,13 +398,12 @@ export function MembersPage() {
             }}
             className="space-y-3"
           >
-            <input
+            <Input
               type="text"
               aria-label="Tên mới"
               value={renameValue}
               onChange={(e) => setRenameValue(e.target.value)}
               required
-              className="h-11 w-full rounded-full border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
             <DialogFooter>
               <Button type="button" variant="secondary" onClick={() => setRenamingMember(null)}>
@@ -437,7 +444,7 @@ export function MembersPage() {
               <label htmlFor="fund-amount" className="mb-1 block text-xs font-semibold">
                 Số tiền (VNĐ) *
               </label>
-              <input
+              <Input
                 id="fund-amount"
                 type="text"
                 inputMode="numeric"
@@ -447,14 +454,14 @@ export function MembersPage() {
                 }
                 placeholder="Ví dụ: 500000"
                 required
-                className="h-11 w-full rounded-full border bg-background px-4 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ring"
+                className="font-semibold tabular-nums"
               />
             </div>
             <div>
               <label htmlFor="fund-desc" className="mb-1 block text-xs font-semibold">
                 Ghi chú
               </label>
-              <input
+              <Input
                 id="fund-desc"
                 type="text"
                 maxLength={50}
@@ -463,20 +470,19 @@ export function MembersPage() {
                 placeholder={
                   fundModal?.type === 'deposit' ? 'Ví dụ: Đóng thêm đợt 2' : 'Ví dụ: Mua đồ cá nhân'
                 }
-                className="h-11 w-full rounded-full border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
             <div>
               <label htmlFor="fund-date" className="mb-1 block text-xs font-semibold">
                 Ngày (DD/MM/YYYY)
               </label>
-              <input
+              <Input
                 id="fund-date"
                 type="text"
                 inputMode="numeric"
                 value={fundDateStr}
                 onChange={(e) => setFundDateStr(formatDateInputMasked(e.target.value))}
-                className="h-11 w-full rounded-full border bg-background px-4 text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring"
+                className="tabular-nums"
               />
             </div>
             <DialogFooter className="pt-2">

@@ -1,4 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+async function dismissRecoveryDialogIfVisible(page: Page) {
+  const btn = page.getByRole('button', { name: 'Tôi đã lưu link an toàn' });
+  try {
+    await btn.waitFor({ state: 'visible', timeout: 1500 });
+    await btn.click();
+    await btn.waitFor({ state: 'hidden', timeout: 2000 });
+  } catch {
+    // Dialog only appears when Supabase env vars are configured
+  }
+}
 
 test('main flow: setup 3-person trip, add expense, join 4th member, check report & reload persistence', async ({
   page,
@@ -13,6 +24,7 @@ test('main flow: setup 3-person trip, add expense, join 4th member, check report
   await page.getByLabel(/Mức đóng mỗi người/i).fill('1000000');
   await page.getByRole('button', { name: 'BẮT ĐẦU NGAY' }).click();
 
+  await dismissRecoveryDialogIfVisible(page);
   await expect(page.getByTestId('home-remaining-amount')).toContainText('3.000.000');
 
   // Add 900.000 expense using NumPad
@@ -67,6 +79,8 @@ test('offline PWA: works completely offline including reload and adding expenses
   await page.getByLabel(/Thành viên/i).fill('An, Bình');
   await page.getByLabel(/Mức đóng mỗi người/i).fill('500000');
   await page.getByRole('button', { name: 'BẮT ĐẦU NGAY' }).click();
+
+  await dismissRecoveryDialogIfVisible(page);
   await expect(page.getByTestId('home-remaining-amount')).toContainText('1.000.000');
 
   // Switch browser offline

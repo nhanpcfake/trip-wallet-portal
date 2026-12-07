@@ -1,4 +1,4 @@
-import { MaterialIcon } from '@/components/MaterialIcon';
+import { Copy, KeyRound, Share2 } from 'lucide-react';
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/button';
 import {
@@ -66,7 +66,7 @@ export function RecoveryKeyDialog() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-            <MaterialIcon name="vpn_key" size={20} className="text-primary" />
+            <KeyRound aria-hidden="true" size={20} className="text-primary" />
             <span>Lưu link khôi phục dữ liệu</span>
           </DialogTitle>
           <DialogDescription>
@@ -75,21 +75,21 @@ export function RecoveryKeyDialog() {
         </DialogHeader>
 
         <div className="space-y-3">
-          <div className="rounded-2xl border border-warning/40 bg-warning-soft p-3 text-xs font-semibold text-warning">
+          <div className="rounded-tile border border-warning/40 bg-warning-soft p-3 text-xs font-semibold text-warning">
             Cảnh báo bảo mật: Ai có link này đều đọc và ghi được toàn bộ dữ liệu của bạn. Tuyệt đối không chia sẻ cho người khác.
           </div>
 
-          <div className="rounded-2xl border bg-background p-3 font-mono text-xs break-all select-all">
+          <div className="rounded-tile border bg-surface-subtle p-3 font-mono text-xs break-all select-all">
             {link}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <Button variant="secondary" onClick={handleCopy}>
-              <MaterialIcon name="content_copy" size={16} />
+              <Copy aria-hidden="true" size={16} />
               <span>Sao chép link</span>
             </Button>
             <Button variant="outline" onClick={handleShare}>
-              <MaterialIcon name="ios_share" size={16} />
+              <Share2 aria-hidden="true" size={16} />
               <span>Gửi lưu trữ</span>
             </Button>
           </div>
