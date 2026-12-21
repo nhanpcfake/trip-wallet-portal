@@ -1,20 +1,23 @@
-import { Copy, KeyRound, Share2 } from 'lucide-react';
+import { CheckCircle2, Copy, KeyRound } from 'lucide-react';
+import { PhoneRecoveryForm } from '@/components/PhoneRecoveryForm';
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { buildRestoreLink } from '@/sync/keys';
 import { useSync } from '@/sync/SyncContext';
 import { useTripStore } from '@/store/useTripStore';
 
 export function RecoveryKeyDialog() {
-  const { recoveryDialogOpen, setRecoveryDialogOpen } = useSync();
+  const { recoveryDialogSource, setRecoveryDialogSource } = useSync();
+  const showToken = recoveryDialogSource === 'token';
+  const phoneHint = useTripStore((s) => s.sync.recoveryPhoneHint);
+  const showStatus = recoveryDialogSource === 'phone-status';
+  const editing = recoveryDialogSource === 'settings' && Boolean(phoneHint);
   const recoveryKey = useTripStore((s) => s.sync.recoveryKey);
   const markRecoveryPromptDismissed = useTripStore(
     (s) => s.markRecoveryPromptDismissed,
@@ -23,83 +26,84 @@ export function RecoveryKeyDialog() {
 
   if (!recoveryKey) return null;
 
-  const link = buildRestoreLink(recoveryKey);
-
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(link);
-      showToast('Đã sao chép link khôi phục!', 'success');
+      await navigator.clipboard.writeText(recoveryKey);
+      showToast('Đã sao chép mã khôi phục!', 'success');
     } catch {
       showToast('Không thể sao chép vào bộ nhớ tạm.', 'error');
     }
   };
 
-  const handleShare = async () => {
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({
-          title: 'Link khôi phục Trip Wallet',
-          text: 'Lưu riêng link này để khôi phục dữ liệu Trip Wallet:',
-          url: link,
-        });
-        return;
-      } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') return;
-      }
-    }
-    await handleCopy();
-  };
-
   const closeAndRemember = () => {
     markRecoveryPromptDismissed();
-    setRecoveryDialogOpen(false);
+    setRecoveryDialogSource(null);
   };
 
   return (
     <Dialog
-      open={recoveryDialogOpen}
+      open={recoveryDialogSource !== null}
       onOpenChange={(open) => {
         if (!open) closeAndRemember();
-        else setRecoveryDialogOpen(true);
       }}
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-            <KeyRound aria-hidden="true" size={20} className="text-primary" />
-            <span>Lưu link khôi phục dữ liệu</span>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogHeader className="text-left">
+          <DialogTitle className="flex items-center gap-2 pr-8 text-lg leading-tight font-bold">
+            <KeyRound aria-hidden="true" size={20} className="shrink-0 text-primary" />
+            {showToken ? 'Mã khôi phục' : editing ? 'Đổi SĐT hoặc PIN' : 'SĐT và PIN'}
           </DialogTitle>
-          <DialogDescription>
-            Trình duyệt có thể xóa dữ liệu khi đầy bộ nhớ. Hãy lưu link này ra ngoài trình duyệt (gửi Zalo cho chính mình, ghi chú cá nhân…).
+          <DialogDescription className="leading-relaxed">
+            {showToken
+              ? 'Hãy lưu riêng. Ai có mã này đều có thể xem và sửa toàn bộ ví.'
+              : showStatus
+                ? 'Bạn có thể dùng số điện thoại và PIN để lấy lại ví khi đổi máy.'
+                : editing
+                  ? 'Nhập số hiện tại hoặc số mới và đặt lại PIN. Không xác minh qua SMS.'
+                  : 'Dùng số điện thoại và PIN để lấy lại ví khi đổi máy. Không cần SMS.'}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3">
-          <div className="rounded-tile border-2 border-border bg-warning-soft p-3 text-xs font-bold text-warning">
-            Cảnh báo bảo mật: Ai có link này đều đọc và ghi được toàn bộ dữ liệu của bạn. Tuyệt đối không chia sẻ cho người khác.
-          </div>
-
-          <div className="rounded-tile border-2 border-border bg-surface-subtle p-3 font-mono text-xs break-all select-all">
-            {link}
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="secondary" onClick={handleCopy}>
+        {showStatus ? (
+          <>
+            <div className="flex items-center gap-3 rounded-tile bg-surface-subtle p-3">
+              <CheckCircle2 aria-hidden="true" size={22} className="text-positive" />
+              <div>
+                <p className="text-sm font-bold">{phoneHint === '•••• *** •••' ? 'Số điện thoại khôi phục' : phoneHint}</p>
+                <p className="text-xs font-semibold text-positive">Đã thiết lập</p>
+              </div>
+            </div>
+            <Button variant="outline" onClick={() => setRecoveryDialogSource('settings')}>
+              Đổi SĐT hoặc PIN
+            </Button>
+          </>
+        ) : !showToken ? (
+          <PhoneRecoveryForm
+            mode="setup"
+            vaultKey={recoveryKey}
+            editing={editing}
+            onSaved={() => {
+              showToast('Đã lưu SĐT và PIN khôi phục cho ví này.', 'success');
+              closeAndRemember();
+            }}
+          />
+        ) : (
+          <div className="grid min-w-0 gap-3">
+            <code className="rounded-tile bg-surface-subtle p-3 font-mono text-sm break-all select-all">
+              {recoveryKey}
+            </code>
+            <Button onClick={handleCopy}>
               <Copy aria-hidden="true" size={16} />
-              <span>Sao chép link</span>
-            </Button>
-            <Button variant="outline" onClick={handleShare}>
-              <Share2 aria-hidden="true" size={16} />
-              <span>Gửi lưu trữ</span>
+              Sao chép mã
             </Button>
           </div>
-        </div>
+        )}
 
-        <DialogFooter>
-          <Button onClick={closeAndRemember} className="w-full">
-            Tôi đã lưu link an toàn
+        {recoveryDialogSource === 'first-trip' && (
+          <Button variant="ghost" className="text-muted-foreground" onClick={closeAndRemember}>
+            Để sau
           </Button>
-        </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );

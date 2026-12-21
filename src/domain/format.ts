@@ -1,8 +1,24 @@
+import type { SettlementItem } from './types';
+
+export function formatSettlementLabel(item: SettlementItem, hostName: string): string {
+  if (item.direction === 'pay_host') return `${item.memberName} trả cho ${hostName}`;
+  if (item.direction === 'host_refund') return `${hostName} hoàn cho ${item.memberName}`;
+  return `${item.memberName} đã cân`;
+}
+
 const vndFormatter = new Intl.NumberFormat('vi-VN', {
   style: 'currency',
   currency: 'VND',
   maximumFractionDigits: 0,
 });
+
+export function formatAmountInput(digits: string): string {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+export function formatEntryVnd(amount: number): string {
+  return `${formatAmountInput(String(amount))}\u00a0đ`;
+}
 
 export function formatVnd(amount: number): string {
   return vndFormatter.format(amount).replace('₫', 'đ');

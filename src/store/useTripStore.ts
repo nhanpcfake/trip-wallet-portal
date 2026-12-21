@@ -36,6 +36,7 @@ export interface ConflictSnapshot {
 
 export interface SyncMeta {
   recoveryKey: string | null;
+  recoveryPhoneHint?: string | null;
   revision: number;
   dirty: boolean;
   lastSyncedAt: number | null;
@@ -99,6 +100,7 @@ interface TripStoreState {
   replaceAppData: (
     nextData: AppData,
     coverDataUrls?: Record<string, string>,
+    restoredVault?: { key: string; revision: number; phoneHint?: string },
   ) => Promise<void>;
   setRecoveryKey: (key: string | null) => void;
   markRecoveryPromptDismissed: () => void;
@@ -411,10 +413,12 @@ export const useTripStore = create<TripStoreState>()(
         );
       },
 
-      replaceAppData: async (nextData, coverDataUrls) => {
+      replaceAppData: async (nextData, coverDataUrls, restoredVault) => {
+        // A cloud snapshot can still reference the only local copy of an older cover.
+        const retainedCovers = new Set(Object.values(nextData.trips).map((trip) => trip.coverLocalId));
         const previousCovers = Object.values(get().appData.trips)
           .map((t) => t.coverLocalId)
-          .filter((id): id is string => Boolean(id));
+          .filter((id): id is string => Boolean(id) && !retainedCovers.has(id));
 
         await Promise.all(previousCovers.map((id) => deleteLocalCover(id)));
 
@@ -434,11 +438,19 @@ export const useTripStore = create<TripStoreState>()(
                 ? nextData.categories
                 : cloneDefaultCategories(),
           },
-          sync: {
-            ...state.sync,
-            dirty: true,
-            conflict: null,
-          },
+          // Publish restored trips and their key together so first-trip setup never runs.
+          sync: restoredVault
+            ? {
+                ...createInitialSyncMeta(),
+                recoveryKey: restoredVault.key,
+                recoveryPhoneHint: restoredVault.phoneHint ??
+                  (restoredVault.key === state.sync.recoveryKey ? state.sync.recoveryPhoneHint : undefined),
+                recoveryPromptDismissed: true,
+                revision: restoredVault.revision,
+                lastSyncedAt: Date.now(),
+                status: 'synced',
+              }
+            : { ...state.sync, dirty: true, conflict: null },
         }));
       },
 
@@ -447,6 +459,7 @@ export const useTripStore = create<TripStoreState>()(
           sync: {
             ...state.sync,
             recoveryKey: key,
+            recoveryPhoneHint: key === state.sync.recoveryKey ? state.sync.recoveryPhoneHint : undefined,
           },
         })),
 
@@ -490,6 +503,7 @@ export const useTripStore = create<TripStoreState>()(
         snowEnabled: state.snowEnabled,
         sync: {
           recoveryKey: state.sync.recoveryKey,
+          recoveryPhoneHint: state.sync.recoveryPhoneHint,
           revision: state.sync.revision,
           dirty: state.sync.dirty,
           lastSyncedAt: state.sync.lastSyncedAt,

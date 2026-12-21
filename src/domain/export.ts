@@ -1,5 +1,5 @@
 import { getCategoryById } from './categories';
-import { formatDateDDMMYYYY, formatVnd, normalizeVietnameseSearch } from './format';
+import { formatDateDDMMYYYY, formatSettlementLabel, formatVnd, normalizeVietnameseSearch } from './format';
 import { calculateTripSummary } from './money';
 import type { AppData, Category, Trip } from './types';
 
@@ -20,12 +20,12 @@ export function formatTripShareText(trip: Trip): string {
   ];
 
   for (const item of summary.settlements) {
-    if (item.direction === 'pay_host') {
-      lines.push(`🔴 ${item.memberName} trả chủ xị ${formatVnd(item.amount)}`);
-    } else if (item.direction === 'host_refund') {
-      lines.push(`🟢 Chủ xị hoàn ${item.memberName} ${formatVnd(item.amount)}`);
+    const label = formatSettlementLabel(item, hostName);
+    if (item.direction === 'settled') {
+      lines.push(`⚪ ${label}`);
     } else {
-      lines.push(`⚪ ${item.memberName} đã cân`);
+      const marker = item.direction === 'pay_host' ? '🔴' : '🟢';
+      lines.push(`${marker} ${label} ${formatVnd(item.amount)}`);
     }
   }
 

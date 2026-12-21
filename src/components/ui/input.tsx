@@ -20,3 +20,36 @@ export function Input({ className, type = 'text', ...props }: InputProps) {
     />
   );
 }
+
+type InputFieldProps = InputProps & {
+  id: string;
+  label: string;
+  error?: string;
+};
+
+export function InputField({ id, label, error, ...props }: InputFieldProps) {
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className={cn(
+          'mb-1.5 block text-sm font-semibold',
+          props.required && "after:ml-1 after:text-negative after:content-['*']",
+        )}
+      >
+        {label}
+      </label>
+      <Input
+        {...props}
+        id={id}
+        aria-invalid={error ? true : props['aria-invalid']}
+        aria-describedby={error ? `${id}-error` : props['aria-describedby']}
+      />
+      {error && (
+        <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs font-semibold text-negative">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

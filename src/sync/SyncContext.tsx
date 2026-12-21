@@ -12,12 +12,14 @@ import { dataUrlToJpegBlob } from '@/lib/coverImage';
 import { getLocalCover } from '@/storage/idb';
 import { useTripStore } from '@/store/useTripStore';
 import {
+  COVER_SYNC_ERROR,
   type SyncAdapter,
   SyncConflictError,
-  SyncNetworkError,
 } from './SyncAdapter';
 import { defaultSupabaseAdapter } from './SupabaseSyncAdapter';
 import { generateRandomSecretBase64Url } from './keys';
+
+type RecoveryDialogSource = 'first-trip' | 'settings' | 'phone-status' | 'token' | null;
 
 interface SyncContextValue {
   enabled: boolean;
@@ -25,9 +27,8 @@ interface SyncContextValue {
   syncNow: () => Promise<boolean>;
   resolveKeepLocal: () => Promise<void>;
   resolveKeepCloud: () => void;
-  openRecoveryDialog: () => void;
-  recoveryDialogOpen: boolean;
-  setRecoveryDialogOpen: (open: boolean) => void;
+  recoveryDialogSource: RecoveryDialogSource;
+  setRecoveryDialogSource: (source: RecoveryDialogSource) => void;
 }
 
 const SyncContext = createContext<SyncContextValue | null>(null);
@@ -54,7 +55,7 @@ export function SyncProvider({
   const updateSyncMeta = useTripStore((s) => s.updateSyncMeta);
   const applyCloudData = useTripStore((s) => s.applyCloudData);
 
-  const [recoveryDialogOpen, setRecoveryDialogOpen] = useState(false);
+  const [recoveryDialogSource, setRecoveryDialogSource] = useState<RecoveryDialogSource>(null);
   const syncingRef = useRef(false);
 
   // Auto-generate recovery key when first trip is created and sync is enabled
@@ -65,7 +66,7 @@ export function SyncProvider({
       const key = generateRandomSecretBase64Url();
       setRecoveryKey(key);
       if (!sync.recoveryPromptDismissed) {
-        setRecoveryDialogOpen(true);
+        setRecoveryDialogSource('first-trip');
       }
     }
   }, [
@@ -77,51 +78,55 @@ export function SyncProvider({
     setRecoveryKey,
   ]);
 
-  const uploadMissingCoversIfNeeded = useCallback(
-    async (key: string) => {
-      const currentData = useTripStore.getState().appData;
-      let changed = false;
-      const updatedTrips = { ...currentData.trips };
-
-      for (const trip of Object.values(currentData.trips)) {
-        if (trip.coverLocalId && !trip.coverUrl) {
-          const dataUrl = await getLocalCover(trip.coverLocalId);
-          if (!dataUrl) continue;
-          const blob = dataUrlToJpegBlob(dataUrl);
-          try {
-            const signed = await adapter.requestCoverUploadUrl(
-              key,
-              trip.id,
-              'image/jpeg',
-              blob.size,
-            );
-            await adapter.uploadCoverFile(signed.uploadUrl, blob, 'image/jpeg');
-            updatedTrips[trip.id] = {
-              ...trip,
-              coverUrl: signed.publicUrl,
-            };
-            changed = true;
-          } catch (err) {
-            // Do not fail entire vault sync if cover upload endpoint is unavailable offline;
-            // rethrow network error if totally offline so sync stays dirty.
-            if (err instanceof SyncNetworkError) {
-              throw err;
-            }
-          }
+  // Repair old snapshots that were marked synced before their cover was uploaded.
+  useEffect(() => {
+    if (!enabled || !hasHydrated || !sync.recoveryKey || sync.dirty || sync.status !== 'synced') return;
+    let active = true;
+    const checkLocalCovers = async () => {
+      for (const trip of Object.values(appData.trips)) {
+        if (trip.coverLocalId && !trip.coverUrl && (await getLocalCover(trip.coverLocalId))) {
+          if (active) updateSyncMeta({ dirty: true });
+          return;
         }
       }
+    };
+    void checkLocalCovers().catch(() => {
+      if (active) updateSyncMeta({ status: 'error', lastError: 'Không đọc được ảnh bìa trên máy.' });
+    });
+    return () => { active = false; };
+  }, [enabled, hasHydrated, sync.recoveryKey, sync.dirty, sync.status, appData, updateSyncMeta]);
 
-      if (changed) {
-        useTripStore.setState((prev) => ({
-          appData: {
-            ...prev.appData,
-            trips: updatedTrips,
-          },
-        }));
+  const uploadMissingCovers = useCallback(async (key: string) => {
+    let failed = false;
+    for (const trip of Object.values(useTripStore.getState().appData.trips)) {
+      if (!trip.coverLocalId || trip.coverUrl) continue;
+      try {
+        const dataUrl = await getLocalCover(trip.coverLocalId);
+        if (!dataUrl) continue;
+        const blob = dataUrlToJpegBlob(dataUrl);
+        const signed = await adapter.requestCoverUploadUrl(key, trip.id, 'image/jpeg', blob.size);
+        await adapter.uploadCoverFile(signed.uploadUrl, blob, 'image/jpeg');
+        // Edits, cover replacements and vault restores can happen during upload.
+        useTripStore.setState((state) => {
+          const current = state.appData.trips[trip.id];
+          if (state.sync.recoveryKey !== key || current?.coverLocalId !== trip.coverLocalId) return state;
+          return {
+            appData: {
+              ...state.appData,
+              trips: {
+                ...state.appData.trips,
+                [trip.id]: { ...current, coverUrl: signed.publicUrl },
+              },
+            },
+            sync: { ...state.sync, dirty: true },
+          };
+        });
+      } catch {
+        failed = true;
       }
-    },
-    [adapter],
-  );
+    }
+    return failed;
+  }, [adapter]);
 
   const syncNow = useCallback(async (): Promise<boolean> => {
     if (!enabled) return false;
@@ -135,28 +140,40 @@ export function SyncProvider({
     updateSyncMeta({ status: 'syncing', lastError: null });
 
     try {
-      await uploadMissingCoversIfNeeded(key);
+      // The signing function requires an existing vault. Save the first snapshot
+      // before requesting upload URLs, then persist the returned public URLs.
+      const bootstrap = state.sync.revision === 0 &&
+        Object.values(state.appData.trips).some((trip) => trip.coverLocalId && !trip.coverUrl);
+      if (bootstrap) {
+        const created = await adapter.pushVault(key, state.appData, 0);
+        if (useTripStore.getState().sync.recoveryKey !== key) return false;
+        updateSyncMeta({ revision: created.revision });
+      }
 
+      const coverFailed = await uploadMissingCovers(key);
       const latest = useTripStore.getState();
-      const result = await adapter.pushVault(
-        key,
-        latest.appData,
-        latest.sync.revision,
-      );
+      if (latest.sync.recoveryKey !== key) return false;
+      const revision = bootstrap && latest.appData === state.appData
+        ? latest.sync.revision
+        : (await adapter.pushVault(key, latest.appData, latest.sync.revision)).revision;
 
+      const current = useTripStore.getState();
+      if (current.sync.recoveryKey !== key) return false;
       updateSyncMeta({
-        revision: result.revision,
-        dirty: false,
+        revision,
+        dirty: current.appData !== latest.appData,
         lastSyncedAt: Date.now(),
-        status: 'synced',
-        lastError: null,
+        status: coverFailed ? 'error' : 'synced',
+        lastError: coverFailed ? COVER_SYNC_ERROR : null,
         conflict: null,
       });
-      return true;
+      return !coverFailed;
     } catch (err) {
+      if (useTripStore.getState().sync.recoveryKey !== key) return false;
       if (err instanceof SyncConflictError) {
         try {
           const cloud = await adapter.pullVault(key);
+          if (useTripStore.getState().sync.recoveryKey !== key) return false;
           if (cloud) {
             updateSyncMeta({
               status: 'conflict',
@@ -189,7 +206,7 @@ export function SyncProvider({
     } finally {
       syncingRef.current = false;
     }
-  }, [adapter, enabled, updateSyncMeta, uploadMissingCoversIfNeeded]);
+  }, [adapter, enabled, updateSyncMeta, uploadMissingCovers]);
 
   // Debounced auto-sync (~3s after any change)
   useEffect(() => {
@@ -217,7 +234,7 @@ export function SyncProvider({
     if (!enabled) return;
     const handleOnline = () => {
       const st = useTripStore.getState().sync;
-      if (st.dirty && st.recoveryKey && st.status !== 'conflict') {
+      if ((st.dirty || st.status === 'error') && st.recoveryKey && st.status !== 'conflict') {
         void syncNow();
       }
     };
@@ -271,9 +288,8 @@ export function SyncProvider({
       syncNow,
       resolveKeepLocal,
       resolveKeepCloud,
-      openRecoveryDialog: () => setRecoveryDialogOpen(true),
-      recoveryDialogOpen,
-      setRecoveryDialogOpen,
+      recoveryDialogSource,
+      setRecoveryDialogSource,
     }),
     [
       enabled,
@@ -281,7 +297,7 @@ export function SyncProvider({
       syncNow,
       resolveKeepLocal,
       resolveKeepCloud,
-      recoveryDialogOpen,
+      recoveryDialogSource,
     ],
   );
 

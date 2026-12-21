@@ -1,16 +1,17 @@
+import { amountInputProps } from '@/components/ui/amountInput';
 import { CloudDownload, Crown, History, ImagePlus, Wallet } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   formatDateDDMMYYYY,
   formatDateInputMasked,
-  formatVnd,
+  formatEntryVnd,
   parseMemberNamesInput,
   parseStrictDateDDMMYYYY,
 } from '@/domain';
 import { useToast } from '@/components/ToastProvider';
 import { Button, ButtonPrimitive } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Input, InputField } from '@/components/ui/input';
 import { compressCoverToJpeg16x9 } from '@/lib/coverImage';
 import { cn } from '@/lib/utils';
 import { useTripStore } from '@/store/useTripStore';
@@ -170,31 +171,18 @@ export function SetupPage() {
 
         {/* Basic info */}
         <div className="space-y-4 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
+          <InputField
+            label="Tên chuyến"
+            id="trip-name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Ví dụ: Đà Lạt 3N2Đ"
+            required
+          />
           <div>
-            <label
-              htmlFor="trip-name"
-              className="mb-1.5 block text-sm font-semibold"
-            >
-              Tên chuyến <span className="text-negative">*</span>
-            </label>
-            <Input
-              id="trip-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ví dụ: Đà Lạt 3N2Đ"
-              required
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="trip-members"
-              className="mb-1.5 block text-sm font-semibold"
-            >
-              Thành viên <span className="text-negative">*</span>
-            </label>
-            <Input
+            <InputField
+              label="Thành viên"
               id="trip-members"
               type="text"
               value={membersInput}
@@ -257,33 +245,22 @@ export function SetupPage() {
           </div>
 
           <div>
-            <label
-              htmlFor="trip-contribution"
-              className="mb-1.5 block text-sm font-semibold"
-            >
-              Mức đóng mỗi người (VNĐ) <span className="text-negative">*</span>
-            </label>
-            <Input
+            <InputField
+              label="Mức đóng mỗi người (VNĐ)"
               id="trip-contribution"
-              type="text"
-              inputMode="numeric"
-              value={contributionRaw}
-              onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, '').slice(0, 12);
-                setContributionRaw(digits);
-              }}
-              placeholder="Ví dụ: 1000000"
+              {...amountInputProps(contributionRaw, setContributionRaw)}
+              placeholder="Ví dụ: 1,000,000"
               required
               className="font-semibold tabular-nums"
             />
             {contributionAmount > 0 && (
               <div className="mt-2 flex items-center justify-between rounded-tile border-2 border-border bg-pastel-mint/45 px-3.5 py-2 text-xs shadow-surface">
                 <span className="font-semibold text-foreground">
-                  Mức mỗi người: <strong>{formatVnd(contributionAmount)}</strong>
+                  Mức mỗi người: <strong>{formatEntryVnd(contributionAmount)}</strong>
                 </span>
                 {expectedTotalFund > 0 && (
                   <span className="font-bold text-primary">
-                    Tổng quỹ dự kiến: {formatVnd(expectedTotalFund)}
+                    Tổng quỹ dự kiến: {formatEntryVnd(expectedTotalFund)}
                   </span>
                 )}
               </div>

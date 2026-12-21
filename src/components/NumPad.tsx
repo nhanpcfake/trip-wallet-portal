@@ -81,7 +81,7 @@ export function NumPad({
 
   return (
     <div
-      className="grid w-full min-w-0 grid-cols-3 gap-2 select-none"
+      className="expense-keypad grid w-full min-w-0 grid-cols-3 gap-2 select-none"
       role="group"
       aria-label="Bàn phím số"
     >

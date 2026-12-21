@@ -29,6 +29,9 @@ import { SyncProvider } from '@/sync/SyncContext';
 import { generateRandomSecretBase64Url } from '@/sync/keys';
 
 class ShareTestSyncAdapter implements SyncAdapter {
+  recoveryPhoneHint = vi.fn<SyncAdapter['recoveryPhoneHint']>().mockResolvedValue(null);
+  setPhoneRecovery = vi.fn<SyncAdapter['setPhoneRecovery']>();
+  recoverByPhone = vi.fn<SyncAdapter['recoverByPhone']>();
   vaults = new Map<
     string,
     { data: AppData; revision: number; updatedAt: string }

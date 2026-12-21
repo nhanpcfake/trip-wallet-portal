@@ -1,11 +1,11 @@
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { formatDateTimeDDMMYYYY } from '@/domain';
-import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { PhoneRecoveryForm } from '@/components/PhoneRecoveryForm';
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { InputField } from '@/components/ui/input';
 import { clearAllShareTokens } from '@/storage/idb';
 import { useTripStore } from '@/store/useTripStore';
 import type { PullVaultResult } from '@/sync/SyncAdapter';
@@ -18,30 +18,38 @@ export function RestorePage() {
   const { enabled, adapter } = useSync();
   const localTrips = useTripStore((s) => s.appData.trips);
   const replaceAppData = useTripStore((s) => s.replaceAppData);
-  const setRecoveryKey = useTripStore((s) => s.setRecoveryKey);
-  const updateSyncMeta = useTripStore((s) => s.updateSyncMeta);
-  const markRecoveryPromptDismissed = useTripStore(
-    (s) => s.markRecoveryPromptDismissed,
-  );
   const { showToast } = useToast();
+
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const [inputValue, setInputValue] = useState('');
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [activePhoneHint, setActivePhoneHint] = useState<string>();
+  const [phonePending, setPhonePending] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<PullVaultResult | null>(null);
-  const [confirmOverwrite, setConfirmOverwrite] = useState(false);
 
-  const loadFromKey = async (key: string) => {
+  const loadFromKey = async (key: string, phoneHint?: string) => {
     setLoading(true);
     setError(null);
     setPreview(null);
     try {
       const result = await adapter.pullVault(key);
+      if (!mounted.current) return;
       if (!result) {
-        setError('Không tìm thấy dữ liệu sao lưu tương ứng với khóa này.');
+        setError('Không tìm thấy dữ liệu sao lưu tương ứng với mã này.');
         return;
       }
+      if (phoneHint && !Object.keys(useTripStore.getState().appData.trips).length) {
+        await applyRestoredVault(key, result, phoneHint);
+        return;
+      }
+      setActivePhoneHint(phoneHint);
       setActiveKey(key);
       setPreview(result);
     } catch (err) {
@@ -61,7 +69,7 @@ export function RestorePage() {
       setInputValue(token);
       const valid = parseRestoreInput(token);
       if (!valid) {
-        setError('Khóa khôi phục trong liên kết không hợp lệ (cần tối thiểu 43 ký tự).');
+        setError('Mã khôi phục không hợp lệ.');
         return;
       }
       void loadFromKey(valid);
@@ -72,28 +80,18 @@ export function RestorePage() {
     e.preventDefault();
     const parsed = parseRestoreInput(inputValue);
     if (!parsed) {
-      setError('Link hoặc khóa khôi phục không hợp lệ (tối thiểu 43 ký tự base64url).');
+      setError('Mã khôi phục không hợp lệ. Hãy dán đầy đủ mã đã lưu.');
       return;
     }
     void loadFromKey(parsed);
   };
 
-  const applyRestoredVault = async () => {
-    if (!preview || !activeKey) return;
+  const applyRestoredVault = async (key: string, result: PullVaultResult, phoneHint?: string) => {
     await clearAllShareTokens();
-    await replaceAppData(preview.data);
-    setRecoveryKey(activeKey);
-    markRecoveryPromptDismissed();
-    updateSyncMeta({
-      revision: preview.revision,
-      dirty: false,
-      lastSyncedAt: Date.now(),
-      status: 'synced',
-      lastError: null,
-      conflict: null,
-    });
+    if (!mounted.current) return;
+    await replaceAppData(result.data, undefined, { key, revision: result.revision, phoneHint });
     showToast('Đã khôi phục toàn bộ dữ liệu thành công!', 'success');
-    navigate(preview.data.activeTripId ? '/' : '/history', { replace: true });
+    navigate(result.data.activeTripId ? '/' : '/history', { replace: true });
   };
 
   const hasLocalData = Object.keys(localTrips).length > 0;
@@ -115,9 +113,6 @@ export function RestorePage() {
         </Link>
         <div>
           <h1 className="text-xl font-bold">Khôi phục dữ liệu</h1>
-          <p className="text-xs text-muted-foreground">
-            Khôi phục quỹ chuyến đi từ liên kết hoặc khóa sao lưu
-          </p>
         </div>
       </header>
 
@@ -127,26 +122,37 @@ export function RestorePage() {
         </div>
       ) : (
         <>
-          <form
-            onSubmit={handleSubmitKey}
-            className="space-y-3 rounded-card border-[3px] border-border bg-card p-5 shadow-card"
-          >
-            <label htmlFor="restore-key-input" className="block text-sm font-semibold">
-              Dán link khôi phục (`/restore#k=...`) hoặc mã khóa
-            </label>
-            <Input
-              id="restore-key-input"
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="https://.../restore#k=..."
-              className="font-mono text-xs"
-            />
-            <Button type="submit" disabled={loading} className="w-full">
-              {loading ? 'Đang kiểm tra...' : 'Kiểm tra bản sao lưu'}
-            </Button>
-          </form>
-
+          {!preview && (
+            <section className="space-y-4 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
+              <PhoneRecoveryForm
+                mode="restore"
+                busy={loading}
+                onPending={setPhonePending}
+                onStart={() => setError(null)}
+                onFound={loadFromKey}
+              />
+              <details className="border-t border-border-subtle">
+                <summary className="cursor-pointer py-3 text-sm font-semibold">
+                  Dùng mã khôi phục
+                </summary>
+                <form onSubmit={handleSubmitKey} className="space-y-4">
+                  <InputField
+                    label="Mã khôi phục"
+                    id="restore-key-input"
+                    type="password"
+                    autoComplete="off"
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    placeholder="Dán mã khôi phục"
+                    required
+                  />
+                  <Button type="submit" disabled={loading || phonePending} className="w-full">
+                    {loading ? 'Đang kiểm tra...' : 'Kiểm tra bản sao lưu'}
+                  </Button>
+                </form>
+              </details>
+            </section>
+          )}
           {error && (
             <div
               role="alert"
@@ -157,10 +163,10 @@ export function RestorePage() {
           )}
 
           {preview && (
-            <div className="space-y-3 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
+            <div className="space-y-4 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
               <div className="flex items-center gap-2 text-positive">
                 <CheckCircle2 aria-hidden="true" size={20} />
-                <span className="text-sm font-bold">Đã tìm thấy dữ liệu trên Cloud</span>
+                <span className="text-sm font-bold">Đã tìm thấy bản sao lưu</span>
               </div>
 
               <div className="space-y-1 rounded-tile border-2 border-border bg-surface-subtle p-3.5 text-xs shadow-surface">
@@ -173,42 +179,44 @@ export function RestorePage() {
                   </div>
                 )}
                 <div className="text-muted-foreground">
-                  Phiên bản cloud: rev {preview.revision} ·{' '}
+                  Cập nhật lần cuối{' '}
                   {formatDateTimeDDMMYYYY(Date.parse(preview.updatedAt))}
                 </div>
               </div>
 
-              <p className="text-xs text-muted-foreground">
-                Lưu ý: Sau khi khôi phục sang trình duyệt mới, các link chia sẻ cũ không hiển thị token gốc; bạn có thể thu hồi và tạo link mới ở mục Chia sẻ.
-              </p>
-
+              {hasLocalData && (
+                <p className="text-sm font-semibold text-negative">
+                  Khôi phục sẽ thay thế toàn bộ dữ liệu chuyến đi trên máy này.
+                </p>
+              )}
               <Button
-                size="lg"
                 className="w-full"
-                onClick={() => {
-                  if (hasLocalData) {
-                    setConfirmOverwrite(true);
-                  } else {
-                    void applyRestoredVault();
+                variant={hasLocalData ? 'destructive' : 'default'}
+                disabled={!activeKey || loading}
+                onClick={async () => {
+                  if (!activeKey) return;
+                  setLoading(true);
+                  try {
+                    await applyRestoredVault(activeKey, preview, activePhoneHint);
+                  } catch {
+                    setError('Chưa thể khôi phục dữ liệu. Vui lòng thử lại.');
+                  } finally {
+                    setLoading(false);
                   }
                 }}
               >
-                Khôi phục ngay
+                {hasLocalData ? 'Xác nhận ghi đè' : 'Khôi phục ngay'}
+              </Button>
+              <Button variant="outline" disabled={loading} className="w-full" onClick={() => {
+                setPreview(null);
+                setActiveKey(null);
+              }}>
+                Quay lại
               </Button>
             </div>
           )}
         </>
       )}
-
-      <ConfirmDialog
-        open={confirmOverwrite}
-        onOpenChange={setConfirmOverwrite}
-        title="Ghi đè dữ liệu trên máy này?"
-        description="Thiết bị này đang có dữ liệu chuyến đi. Khôi phục từ Cloud sẽ thay thế toàn bộ dữ liệu hiện tại."
-        confirmLabel="Xác nhận khôi phục"
-        destructive
-        onConfirm={applyRestoredVault}
-      />
     </div>
   );
 }

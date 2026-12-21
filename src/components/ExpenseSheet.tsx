@@ -5,7 +5,7 @@ import {
   type Expense,
   formatDateDDMMYYYY,
   formatDateInputMasked,
-  formatVnd,
+  formatEntryVnd,
   parseStrictDateDDMMYYYY,
 } from '@/domain';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
@@ -218,9 +218,9 @@ export function ExpenseSheet({
         <DialogContent
           showCloseButton
           data-side={isMobileSheet ? 'bottom' : undefined}
-          className="max-h-[94dvh] gap-3 overflow-y-auto p-4 sm:gap-4 sm:p-5 max-sm:top-auto max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-card max-sm:border-x-0 max-sm:border-b-0"
+          className="expense-sheet max-h-[94dvh] grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-hidden p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:gap-4 sm:p-5 max-sm:top-auto max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-card max-sm:border-x-0 max-sm:border-b-0"
         >
-          <DialogHeader className="min-w-0 pr-8 text-left">
+          <DialogHeader className="min-h-8 min-w-0 justify-center pr-10 text-left">
             <DialogTitle className="text-lg font-bold">
               {editingExpense ? 'Sửa hóa đơn' : 'Chi tiêu mới'}
             </DialogTitle>
@@ -229,9 +229,9 @@ export function ExpenseSheet({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="expense-scroll no-scrollbar -mx-2 min-h-0 min-w-0 space-y-3 overflow-y-auto overscroll-contain px-2 pt-1 pb-2 sm:space-y-4">
             {/* Amount Display */}
-            <div className="min-w-0 rounded-panel border-2 border-tile-border bg-surface-subtle px-4 py-2.5 text-center shadow-inset-tile sm:py-3">
+            <div className="expense-total min-w-0 rounded-panel border-2 border-tile-border bg-surface-subtle px-4 py-2.5 text-center shadow-inset-tile sm:py-3">
               <div className="text-xs font-medium text-muted-foreground">Số tiền chi</div>
               <div
                 data-testid="expense-amount-display"
@@ -240,11 +240,11 @@ export function ExpenseSheet({
                   amount > 0 ? 'text-foreground' : 'text-muted-foreground/50',
                 )}
               >
-                {formatVnd(amount)}
+                {formatEntryVnd(amount)}
               </div>
               {perPersonApprox > 0 && (
                 <div className="mt-0.5 truncate text-xs text-muted-foreground">
-                  {splitBetween.length} người · khoảng {formatVnd(perPersonApprox)}/người
+                  {splitBetween.length} người · khoảng {formatEntryVnd(perPersonApprox)}/người
                 </div>
               )}
             </div>
@@ -412,16 +412,16 @@ export function ExpenseSheet({
               onEscape={() => onOpenChange(false)}
               enableKeyboard={open && !categoryToDelete}
             />
-
-            <Button
-              size="lg"
-              className="w-full"
-              disabled={amount <= 0}
-              onClick={handleSave}
-            >
-              {editingExpense ? 'Cập nhật hóa đơn' : 'Lưu hóa đơn'}
-            </Button>
           </div>
+
+          <Button
+            size="lg"
+            className="expense-save w-full"
+            disabled={amount <= 0}
+            onClick={handleSave}
+          >
+            {editingExpense ? 'Cập nhật hóa đơn' : 'Lưu hóa đơn'}
+          </Button>
         </DialogContent>
       </Dialog>
 

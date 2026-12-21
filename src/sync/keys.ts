@@ -34,13 +34,6 @@ export function parseRestoreInput(raw: string): string | null {
   return isValidSecretBase64Url(trimmed) ? trimmed : null;
 }
 
-export function buildRestoreLink(recoveryKey: string, origin?: string): string {
-  const base =
-    origin ??
-    (typeof window !== 'undefined' ? window.location.origin : '');
-  return `${base}/restore#k=${recoveryKey}`;
-}
-
 export function buildShareLink(token: string, origin?: string): string {
   const base =
     origin ??

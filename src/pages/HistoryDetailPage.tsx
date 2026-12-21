@@ -13,6 +13,7 @@ import {
   calculateTripSummary,
   formatDateDDMMYYYY,
   formatTripShareText,
+  formatSettlementLabel,
   formatVnd,
   generateTripCsv,
   getCategoryById,
@@ -249,24 +250,18 @@ export function HistoryDetailPage() {
 
         <TabsContent value="settlement" className="space-y-4">
           <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
-            <h3 className="mb-3 text-sm font-bold">Quyết toán qua chủ xị ({hostName})</h3>
+            <h3 className="mb-3 text-sm font-bold">Quyết toán · Chủ xị: {hostName}</h3>
             <div className="space-y-2">
               {summary.settlements.map((item) => (
                 <div
                   key={item.memberId}
-                  className="flex items-center justify-between rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-inset-tile"
+                  className="flex items-center justify-between gap-3 rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-inset-tile"
                 >
-                  <span className="font-semibold">
-                    {item.direction === 'pay_host'
-                      ? `${item.memberName} trả chủ xị`
-                      : item.direction === 'host_refund'
-                        ? `Chủ xị hoàn ${item.memberName}`
-                        : `${item.memberName} đã cân`}
-                  </span>
+                  <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{formatSettlementLabel(item, hostName)}</span>
                   {item.direction !== 'settled' && (
                     <span
                       className={cn(
-                        'font-bold tabular-nums',
+                        'shrink-0 whitespace-nowrap font-bold tabular-nums',
                         item.direction === 'pay_host'
                           ? 'text-negative'
                           : 'text-positive',

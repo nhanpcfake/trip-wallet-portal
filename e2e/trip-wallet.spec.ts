@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function dismissRecoveryDialogIfVisible(page: Page) {
-  const btn = page.getByRole('button', { name: 'Tôi đã lưu link an toàn' });
+  const btn = page.getByRole('button', { name: 'Để sau' });
   try {
     await btn.waitFor({ state: 'visible', timeout: 1500 });
     await btn.click();

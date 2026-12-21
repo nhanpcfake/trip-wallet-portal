@@ -31,6 +31,7 @@ import { Button, ButtonPrimitive } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
+import { COVER_SYNC_ERROR } from '@/sync/SyncAdapter';
 import { useSync } from '@/sync/SyncContext';
 
 interface HomePageProps {
@@ -256,7 +257,7 @@ export function HomePage({ onEditExpense, onCreateExpense }: HomePageProps) {
                 {sync.status === 'conflict'
                   ? 'Xung đột dữ liệu — cần chọn bản giữ'
                   : sync.status === 'error'
-                    ? 'Không kết nối được máy chủ'
+                    ? (sync.lastError === COVER_SYNC_ERROR ? COVER_SYNC_ERROR : 'Đồng bộ chưa thành công')
                     : sync.status === 'syncing'
                       ? 'Đang đồng bộ...'
                       : sync.dirty

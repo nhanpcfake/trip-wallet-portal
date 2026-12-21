@@ -1,9 +1,12 @@
 import {
+  CheckCircle2,
+  ChevronDown,
   ChevronRight,
   CloudDownload,
   Contrast,
   Download,
   KeyRound,
+  KeySquare,
   Moon,
   Pencil,
   RefreshCw,
@@ -14,9 +17,9 @@ import {
   Upload,
   Users,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { AppData } from '@/domain';
+import { type AppData, formatDateTimeDDMMYYYY } from '@/domain';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useToast } from '@/components/ToastProvider';
 import { Button, ButtonPrimitive } from '@/components/ui/button';
@@ -25,9 +28,11 @@ import { buildBackupJson, downloadTextFile, parseBackupJson } from '@/lib/backup
 import { cn } from '@/lib/utils';
 import {
   type ThemePreference,
+  type SyncMeta,
   selectActiveTrip,
   useTripStore,
 } from '@/store/useTripStore';
+import { COVER_SYNC_ERROR } from '@/sync/SyncAdapter';
 import { useSync } from '@/sync/SyncContext';
 
 const APP_VERSION = '1.0.0';
@@ -40,6 +45,15 @@ function isIosSafariNotStandalone(): boolean {
     'standalone' in navigator &&
     Boolean((navigator as unknown as { standalone?: boolean }).standalone);
   return isIos && !isStandalone;
+}
+
+function syncLabel(sync: SyncMeta) {
+  if (sync.status === 'conflict') return 'Cần chọn bản dữ liệu để đồng bộ';
+  if (sync.status === 'error') return sync.lastError === COVER_SYNC_ERROR ? COVER_SYNC_ERROR : 'Đồng bộ chưa thành công';
+  if (sync.status === 'syncing') return 'Đang đồng bộ…';
+  if (sync.dirty) return 'Đang chờ đồng bộ';
+  if (!sync.lastSyncedAt) return 'Chưa đồng bộ';
+  return `Đã đồng bộ · ${formatDateTimeDDMMYYYY(sync.lastSyncedAt)}`;
 }
 
 export function SettingsPage() {
@@ -58,8 +72,35 @@ export function SettingsPage() {
     coverDataUrls: Record<string, string>;
   } | null>(null);
 
-  const { enabled: supabaseEnabled, syncNow, openRecoveryDialog } = useSync();
+  const {
+    enabled: supabaseEnabled, adapter, syncNow, recoveryDialogSource, setRecoveryDialogSource,
+  } = useSync();
   const sync = useTripStore((s) => s.sync);
+  const phoneHint = sync.recoveryPhoneHint;
+  const [legacyServer, setLegacyServer] = useState(false);
+  const [hintError, setHintError] = useState(false);
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    const key = sync.recoveryKey;
+    if (!supabaseEnabled || !key || recoveryDialogSource) return;
+    let active = true;
+    setHintError(false);
+    adapter.recoveryPhoneHint(key).then(
+      (hint) => {
+        const { sync: current, updateSyncMeta } = useTripStore.getState();
+        if (!active || current.recoveryKey !== key) return;
+        setLegacyServer(hint === undefined);
+        if (hint === '•••• *** •••' && current.recoveryPhoneHint) return;
+        if (hint !== undefined && current.recoveryPhoneHint !== hint) {
+          updateSyncMeta({ recoveryPhoneHint: hint });
+        }
+      },
+      () => { if (active) setHintError(true); },
+    );
+    return () => { active = false; };
+  }, [adapter, supabaseEnabled, sync.recoveryKey, recoveryDialogSource, retry]);
+
   const showIosInstallHint = isIosSafariNotStandalone();
 
   const handleExportJson = async () => {
@@ -229,90 +270,104 @@ export function SettingsPage() {
         </section>
       )}
 
-      {/* Backup & Restore */}
       <section className="space-y-3 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <div>
           <h2 className="text-sm font-bold">Sao lưu & Khôi phục</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Xuất file JSON (bao gồm ảnh bìa cục bộ) để lưu dự phòng hoặc chuyển máy.
-          </p>
-        </div>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/json,.json"
-          onChange={handleFileChosen}
-          className="hidden"
-          data-testid="json-import-input"
-        />
-
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Button variant="secondary" onClick={handleExportJson}>
-            <Download aria-hidden="true" size={18} />
-            <span>Xuất JSON</span>
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Upload aria-hidden="true" size={18} />
-            <span>Nhập JSON</span>
-          </Button>
+          {supabaseEnabled && sync.recoveryKey && (
+            <p role="status" className={cn(
+              'mt-1 text-xs font-medium text-muted-foreground',
+              sync.status === 'synced' && !sync.dirty && 'text-positive',
+              (sync.status === 'error' || sync.status === 'conflict') && 'text-negative',
+            )}>
+              {syncLabel(sync)}
+            </p>
+          )}
         </div>
 
         {supabaseEnabled && (
-          <div className="space-y-2 border-t border-border-subtle pt-3">
+          <div className="space-y-2">
             {sync.recoveryKey && (
-              <>
-                <ButtonPrimitive
-                  type="button"
-                  hoverScale={1}
-                  tapScale={1}
-                  onClick={openRecoveryDialog}
-                  className="flex w-full items-center justify-between rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 text-left text-sm font-bold shadow-surface clay-press-surface outline-none hover:bg-pastel-lilac/35 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <KeyRound aria-hidden="true" size={18} className="text-primary" />
-                    <span>Xem link khôi phục cá nhân</span>
+              <Button
+                variant="outline"
+                className="h-auto min-h-11 w-full justify-start px-3 py-2 text-left whitespace-normal"
+                disabled={phoneHint === undefined && !hintError && !legacyServer}
+                onClick={() => {
+                  if (hintError && !phoneHint) setRetry((n) => n + 1);
+                  else setRecoveryDialogSource(phoneHint ? 'phone-status' : 'settings');
+                }}
+              >
+                <KeyRound aria-hidden="true" size={18} className="text-primary" />
+                {phoneHint ? (
+                  <span className="grid gap-1">
+                    <span>SĐT và PIN{phoneHint === '•••• *** •••' ? '' : ` · ${phoneHint}`}</span>
+                    <span className="flex items-center gap-1 text-xs text-positive">
+                      <CheckCircle2 aria-hidden="true" size={14} />
+                      {hintError ? 'Đã thiết lập trên máy này' : 'Đã thiết lập'}
+                    </span>
                   </span>
-                  <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
-                </ButtonPrimitive>
-                <ButtonPrimitive
-                  type="button"
-                  hoverScale={1}
-                  tapScale={1}
-                  onClick={async () => {
-                    const ok = await syncNow();
-                    showToast(
-                      ok ? 'Đã đồng bộ lên Cloud!' : 'Đồng bộ chưa thành công.',
-                      ok ? 'success' : 'error',
-                    );
-                  }}
-                  className="flex w-full items-center justify-between rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 text-left text-sm font-bold shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/35 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <RefreshCw aria-hidden="true" size={18} className="text-primary" />
-                    <span>Đồng bộ đám mây ngay</span>
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    rev {sync.revision}
-                  </span>
-                </ButtonPrimitive>
-              </>
+                ) : hintError ? 'Chưa kiểm tra được SĐT · Thử lại'
+                  : legacyServer ? 'Quản lý SĐT và PIN'
+                  : phoneHint === undefined ? 'Đang kiểm tra SĐT…' : 'Thiết lập SĐT và PIN'}
+                <ChevronRight aria-hidden="true" size={18} className="ml-auto" />
+              </Button>
             )}
-            <Link
-              to="/restore"
-              className="flex items-center justify-between rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 text-sm font-bold shadow-surface clay-press-surface outline-none hover:bg-pastel-mint/35 focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className="flex items-center gap-2.5">
+            <Button asChild variant="outline" className="w-full justify-start px-3">
+              <Link to="/restore">
                 <CloudDownload aria-hidden="true" size={18} className="text-primary" />
-                <span>Khôi phục từ Cloud / Recovery Link</span>
-              </span>
-              <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
-            </Link>
+                Khôi phục dữ liệu
+                <ChevronRight aria-hidden="true" size={18} className="ml-auto" />
+              </Link>
+            </Button>
           </div>
         )}
+
+        <details className="group border-t border-border-subtle" open={!supabaseEnabled || undefined}>
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-semibold">
+            {supabaseEnabled ? 'Tùy chọn nâng cao' : 'Sao lưu bằng tệp'}
+            <ChevronDown aria-hidden="true" size={16} className="group-open:rotate-180" />
+          </summary>
+          <div className="space-y-3">
+            {supabaseEnabled && sync.recoveryKey && (
+              <>
+                <Button variant="secondary" className="w-full" disabled={sync.status === 'syncing'}
+                  onClick={async () => {
+                    const ok = await syncNow();
+                    showToast(ok ? 'Đã đồng bộ!' : 'Đồng bộ chưa thành công.', ok ? 'success' : 'error');
+                  }}>
+                  <RefreshCw aria-hidden="true" size={16} />
+                  Đồng bộ ngay
+                </Button>
+                <Button variant="outline" className="w-full" onClick={() => setRecoveryDialogSource('token')}>
+                  <KeySquare aria-hidden="true" size={16} />
+                  Mã khôi phục
+                </Button>
+              </>
+            )}
+            <p className="text-xs text-muted-foreground">Tệp JSON bao gồm cả ảnh bìa trên máy.</p>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={handleFileChosen}
+              className="hidden"
+              data-testid="json-import-input"
+            />
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <Button variant="secondary" onClick={handleExportJson}>
+                <Download aria-hidden="true" size={18} />
+                <span>Xuất JSON</span>
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload aria-hidden="true" size={18} />
+                <span>Nhập JSON</span>
+              </Button>
+            </div>
+          </div>
+        </details>
       </section>
 
       {/* Version */}

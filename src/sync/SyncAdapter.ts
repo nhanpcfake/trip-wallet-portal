@@ -1,5 +1,7 @@
 import type { AppData, Category, Trip } from '@/domain';
 
+export const COVER_SYNC_ERROR = 'Ảnh bìa chưa được sao lưu.';
+
 export type ShareTtl = '24h' | '7d' | '30d';
 
 export interface PushVaultResult {
@@ -49,6 +51,10 @@ export class SyncNetworkError extends Error {
 }
 
 export interface SyncAdapter {
+  // undefined: older server without status support. null: no phone linked.
+  recoveryPhoneHint(vaultKey: string): Promise<string | null | undefined>;
+  setPhoneRecovery(vaultKey: string, phone: string, pin: string): Promise<boolean>;
+  recoverByPhone(phone: string, pin: string): Promise<string | null>;
   pushVault(
     key: string,
     data: AppData,

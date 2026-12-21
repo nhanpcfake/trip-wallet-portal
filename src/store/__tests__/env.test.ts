@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { resolveSupabaseConfig } from '@/lib/env';
-import { buildEdgeFunctionHeaders } from '@/sync/SupabaseSyncAdapter';
+import { buildEdgeFunctionHeaders, SupabaseSyncAdapter } from '@/sync/SupabaseSyncAdapter';
 
 describe('Supabase env config & publishable key header adaptation', () => {
   it('prefers VITE_SUPABASE_PUBLISHABLE_KEY and strips trailing slash on URL', () => {
@@ -48,4 +48,26 @@ describe('Supabase env config & publishable key header adaptation', () => {
     expect(resolveSupabaseConfig({ VITE_SUPABASE_URL: 'https://a.supabase.co' })).toBeNull();
     expect(resolveSupabaseConfig({ VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_x' })).toBeNull();
   });
+});
+
+
+it('skips phone hints on older servers and reads them after migration', async () => {
+  const request = vi.fn()
+    .mockResolvedValueOnce(Response.json({ ok: true }))
+    .mockResolvedValueOnce(Response.json({ ok: true, recovery_phone_hint: true }))
+    .mockResolvedValueOnce(Response.json('0912 *** 678'));
+  vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
+  vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_demo');
+  vi.stubGlobal('fetch', request);
+  try {
+    const adapter = new SupabaseSyncAdapter();
+    expect(await adapter.recoveryPhoneHint('test')).toBeUndefined();
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(String(request.mock.calls[0][0])).toMatch(/rpc\/ping$/);
+    expect(await adapter.recoveryPhoneHint('test')).toBe('0912 *** 678');
+    expect(String(request.mock.calls[2][0])).toMatch(/rpc\/recovery_phone_hint$/);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
 });

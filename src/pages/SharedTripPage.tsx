@@ -7,6 +7,7 @@ import {
   calculateTripSummary,
   formatDateDDMMYYYY,
   formatDateTimeDDMMYYYY,
+  formatSettlementLabel,
   formatVnd,
   getCategoryById,
   getLocalDayKey,
@@ -261,24 +262,18 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
 
       {/* Settlement via host */}
       <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
-        <h2 className="mb-3 text-base font-bold">Quyết toán qua chủ xị ({hostName})</h2>
+        <h2 className="mb-3 text-base font-bold">Quyết toán · Chủ xị: {hostName}</h2>
         <div className="space-y-2">
           {summary.settlements.map((item) => (
             <div
               key={item.memberId}
-              className="flex items-center justify-between rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-inset-tile"
+              className="flex items-center justify-between gap-3 rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-inset-tile"
             >
-              <span className="font-semibold">
-                {item.direction === 'pay_host'
-                  ? `${item.memberName} trả chủ xị`
-                  : item.direction === 'host_refund'
-                    ? `Chủ xị hoàn ${item.memberName}`
-                    : `${item.memberName} đã cân`}
-              </span>
+              <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{formatSettlementLabel(item, hostName)}</span>
               {item.direction !== 'settled' && (
                 <span
                   className={cn(
-                    'font-bold tabular-nums',
+                    'shrink-0 whitespace-nowrap font-bold tabular-nums',
                     item.direction === 'pay_host'
                       ? 'text-negative'
                       : 'text-positive',

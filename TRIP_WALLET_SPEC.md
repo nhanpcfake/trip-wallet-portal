@@ -216,7 +216,8 @@ Chủ xị không có giao dịch với chính mình. Số tiền chủ xị cò
 
 - Nguồn dữ liệu gốc: `AppData` trong IndexedDB trên máy chủ xị.
 - Gọi `navigator.storage.persist()`; gợi ý "Thêm vào màn hình chính" trên iOS. Không coi đây là bảo đảm an toàn dữ liệu.
-- **Link khôi phục:** `/restore#k=<recoveryKey>`, khóa 32 byte ngẫu nhiên, base64url. Sau khi tạo chuyến đầu tiên, nhắc lưu link ra ngoài trình duyệt (gửi Zalo cho chính mình...). Cảnh báo: ai có link này đọc và ghi được toàn bộ dữ liệu.
+- **Khôi phục bằng SĐT và PIN 4 số** là tùy chọn cho cả ví. Khi chủ ví thiết lập bằng khóa gốc, server lưu số đã che ba chữ số giữa, HMAC của số, hash bcrypt của thông tin xác thực có pepper và bản mã khóa khôi phục trong schema riêng. Không lưu PIN trong AppData.
+- **Mã khôi phục** gồm 32 byte ngẫu nhiên mã hóa base64url. Chỉ hiển thị và sao chép mã. Vẫn nhận link cũ dạng `/restore#k=<recoveryKey>`. Sau khi tạo chuyến đầu tiên, chỉ mời thiết lập SĐT và PIN. Mã dự phòng có trong Cài đặt → Tùy chọn nâng cao → Mã khôi phục. Ai có mã này đọc và ghi được toàn bộ dữ liệu.
 - **Đồng bộ:** sau mỗi thay đổi, debounce khoảng 3 giây rồi đẩy `AppData`. Lỗi hoặc offline thì giữ cờ `dirty`, thử lại khi có mạng hoặc mở app.
 - **Xung đột:** gửi kèm `revision`. Máy chủ từ chối nếu lệch; app hỏi người dùng giữ bản trên máy hay bản trên cloud. Không tự ghi đè.
 - Hiển thị `Đã sao lưu lúc …`, `Chưa đồng bộ` hoặc `Không kết nối được máy chủ`.

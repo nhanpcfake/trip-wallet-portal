@@ -58,6 +58,7 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
     await user.type(screen.getByLabelText(/Tên chuyến/i), 'Đà Nẵng');
     await user.type(screen.getByLabelText(/Thành viên/i), 'A, B, C');
     await user.type(screen.getByLabelText(/Mức đóng mỗi người/i), '1000000');
+    expect(screen.getByLabelText(/Mức đóng mỗi người/i)).toHaveValue('1,000,000');
     await user.click(screen.getByRole('button', { name: 'BẮT ĐẦU NGAY' }));
 
     expect(await screen.findByText('Đà Nẵng')).toBeInTheDocument();
@@ -69,6 +70,7 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
     await user.click(screen.getByRole('button', { name: '0' }));
     await user.click(screen.getByRole('button', { name: '0' }));
     await user.click(screen.getByRole('button', { name: '000' }));
+    expect(screen.getByTestId('expense-amount-display')).toHaveTextContent('900,000');
     await user.click(screen.getByRole('button', { name: 'Lưu hóa đơn' }));
 
     await waitFor(() => {
@@ -82,6 +84,7 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
 
     await user.click(screen.getByRole('button', { name: 'Thêm' }));
     await user.type(screen.getByLabelText(/Tên thành viên/i), 'D');
+    expect(screen.getByLabelText(/Số tiền đóng ban đầu/i)).toHaveValue('1,000,000');
     await user.click(screen.getByRole('button', { name: 'Thêm thành viên' }));
 
     await waitFor(() => {
@@ -115,7 +118,8 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
     expect(screen.getByTestId('report-remaining-amount').textContent).toContain('2.700.000');
     expect(screen.getByTestId('chart-donut')).toBeInTheDocument();
 
-    expect(screen.getByTestId('settlement-B').textContent).toContain('Chủ xị hoàn B');
+    expect(screen.queryByTestId('settlement-A')).not.toBeInTheDocument();
+    expect(screen.getByTestId('settlement-B').textContent).toContain('A hoàn cho B');
     expect(screen.getByTestId('settlement-B').textContent).toContain('600.000');
     expect(screen.getByTestId('settlement-C').textContent).toContain('600.000');
     expect(screen.getByTestId('settlement-D').textContent).toContain('900.000');

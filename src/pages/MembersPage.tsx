@@ -1,3 +1,4 @@
+import { amountInputProps } from '@/components/ui/amountInput';
 import {
   ArrowLeft,
   Pencil,
@@ -16,6 +17,7 @@ import {
   canDeleteMemberFromTrip,
   formatDateDDMMYYYY,
   formatDateInputMasked,
+  formatEntryVnd,
   formatVnd,
   parseStrictDateDDMMYYYY,
 } from '@/domain';
@@ -347,17 +349,12 @@ export function MembersPage() {
               </label>
               <Input
                 id="new-member-deposit"
-                type="text"
-                inputMode="numeric"
-                value={newDepositRaw}
-                onChange={(e) =>
-                  setNewDepositRaw(e.target.value.replace(/\D/g, '').slice(0, 12))
-                }
+                {...amountInputProps(newDepositRaw, setNewDepositRaw)}
                 placeholder="0"
                 className="font-semibold tabular-nums"
               />
               <div className="mt-1 text-xs text-muted-foreground">
-                Mặc định mức quỹ: {formatVnd(trip.contributionPerPerson)}
+                Mặc định mức quỹ: {formatEntryVnd(trip.contributionPerPerson)}
               </div>
             </div>
             <DialogFooter className="pt-2">
@@ -446,13 +443,8 @@ export function MembersPage() {
               </label>
               <Input
                 id="fund-amount"
-                type="text"
-                inputMode="numeric"
-                value={fundAmountRaw}
-                onChange={(e) =>
-                  setFundAmountRaw(e.target.value.replace(/\D/g, '').slice(0, 12))
-                }
-                placeholder="Ví dụ: 500000"
+                {...amountInputProps(fundAmountRaw, setFundAmountRaw)}
+                placeholder="Ví dụ: 500,000"
                 required
                 className="font-semibold tabular-nums"
               />

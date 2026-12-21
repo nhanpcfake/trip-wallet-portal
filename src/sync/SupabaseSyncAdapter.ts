@@ -75,6 +75,31 @@ export class SupabaseSyncAdapter implements SyncAdapter {
     return this.client;
   }
 
+  async recoveryPhoneHint(vaultKey: string): Promise<string | null | undefined> {
+    const client = this.getClient();
+    const capabilities = await client.rpc('ping');
+    if (capabilities.error) throwMappedRpcError(capabilities.error);
+    if (!capabilities.data?.recovery_phone_hint) return undefined;
+    const result = await client.rpc('recovery_phone_hint', { vault_key: vaultKey });
+    if (result.error?.code === 'PGRST202') return undefined;
+    if (result.error) throwMappedRpcError(result.error);
+    return typeof result.data === 'string' ? result.data : null;
+  }
+
+  async setPhoneRecovery(vaultKey: string, phone: string, pin: string) {
+    const result = await this.getClient().rpc('set_phone_recovery', {
+      vault_key: vaultKey, phone, pin,
+    });
+    if (result.error) throwMappedRpcError(result.error);
+    return result.data === true;
+  }
+
+  async recoverByPhone(phone: string, pin: string): Promise<string | null> {
+    const result = await this.getClient().rpc('recover_by_phone', { phone, pin });
+    if (result.error) throwMappedRpcError(result.error);
+    return typeof result.data === 'string' ? result.data : null;
+  }
+
   async pushVault(
     key: string,
     data: AppData,

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   calculateCategorySpending,
   calculateTripSummary,
+  formatSettlementLabel,
   formatVnd,
 } from '@/domain';
 import { CategoryChart } from '@/components/CategoryChart';
@@ -96,13 +97,13 @@ export function ReportPage() {
 
       {/* Settlement list via host */}
       <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
-        <h2 className="text-base font-bold">Quyết toán qua chủ xị ({hostName})</h2>
+        <h2 className="text-base font-bold">Quyết toán · Chủ xị: {hostName}</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          Sau khi hoàn tất các khoản thu/hoàn, chủ xị giữ đúng số dư của mình (
+          Số dư của {hostName} sau quyết toán là{' '}
           <span className="font-semibold text-foreground">
             {formatVnd(summary.hostKeptAfterSettlement)}
           </span>
-          ).
+          .
         </p>
 
         <div className="mt-3 space-y-2">
@@ -117,7 +118,7 @@ export function ReportPage() {
                 data-testid={`settlement-${item.memberName}`}
                 className="flex items-center justify-between gap-3 rounded-tile border-2 border-tile-border bg-surface-subtle px-4 py-3 text-sm shadow-inset-tile"
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex min-w-0 items-center gap-2.5">
                   {item.direction === 'pay_host' ? (
                     <ArrowUp aria-hidden="true" size={18} className="text-negative" />
                   ) : item.direction === 'host_refund' ? (
@@ -125,18 +126,12 @@ export function ReportPage() {
                   ) : (
                     <CheckCircle2 aria-hidden="true" size={18} className="text-muted-foreground" />
                   )}
-                  <span className="font-semibold">
-                    {item.direction === 'pay_host'
-                      ? `${item.memberName} trả chủ xị`
-                      : item.direction === 'host_refund'
-                        ? `Chủ xị hoàn ${item.memberName}`
-                        : `${item.memberName} đã cân`}
-                  </span>
+                  <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{formatSettlementLabel(item, hostName)}</span>
                 </div>
                 {item.direction !== 'settled' && (
                   <span
                     className={cn(
-                      'font-bold tabular-nums',
+                      'shrink-0 whitespace-nowrap font-bold tabular-nums',
                       item.direction === 'pay_host'
                         ? 'text-negative'
                         : 'text-positive',
