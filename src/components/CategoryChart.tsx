@@ -37,7 +37,7 @@ export function CategoryChart({ data }: CategoryChartProps) {
   }));
 
   return (
-    <div data-testid={useDonut ? 'chart-donut' : 'chart-bar'} className="space-y-4">
+    <div data-testid={useDonut ? 'chart-donut' : 'chart-bar'} className="@container space-y-4">
       <div className="h-[230px] w-full">
         <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={200}>
           {useDonut ? (
@@ -106,7 +106,7 @@ export function CategoryChart({ data }: CategoryChartProps) {
         </ResponsiveContainer>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 @min-[30rem]:grid-cols-2">
         {chartData.map((item) => (
           <div
             key={item.categoryId}

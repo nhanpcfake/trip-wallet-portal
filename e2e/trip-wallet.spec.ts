@@ -66,6 +66,11 @@ test('main flow: setup 3-person trip, add expense, join 4th member, check report
   await expect(page.getByTestId('report-remaining-amount')).toContainText('2.700.000');
   await expect(page.getByTestId('settlement-B')).toContainText('600.000');
   await expect(page.getByTestId('settlement-D')).toContainText('900.000');
+  await expect(page.getByTestId('chart-donut')).toBeVisible();
+  await expect(page.getByTestId('member-card-D')).toBeVisible();
+  const settlement = (await page.getByTestId('settlement-D').boundingBox())!;
+  const chart = (await page.getByTestId('chart-donut').boundingBox())!;
+  expect(chart.x).toBeGreaterThan(settlement.x + settlement.width);
 
   await page.setViewportSize({ width: 375, height: 667 });
   await page.evaluate(() => {

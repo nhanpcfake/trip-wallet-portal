@@ -5,6 +5,7 @@ import {
   CloudOff,
   CloudUpload,
   Pencil,
+  Crown,
   PiggyBank,
   RefreshCw,
   Share2,
@@ -111,14 +112,15 @@ export function HomePage({ onEditExpense }: HomePageProps) {
   const coverAction = 'grid size-11 place-items-center rounded-full border-2 border-border bg-cover-scrim text-(--cover-scrim-foreground) shadow-surface clay-press-surface hover:bg-cover-scrim-hover focus-visible:ring-2';
 
   return (
-    <div className="mx-auto max-w-app space-y-3 px-4 pt-4 pb-nav-clearance">
+    <div className="mx-auto max-w-app space-y-3 px-4 pt-4 pb-nav-clearance lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-5 lg:space-y-0 lg:px-8 lg:pt-5 lg:[@media(min-height:840px)]:pt-8">
       <CoverBanner
         coverLocalId={trip.coverLocalId}
         coverUrl={trip.coverUrl}
         alt={trip.name}
+        desktopFlightPath
         className="aspect-auto"
       >
-        <div className="relative flex min-h-28 flex-col justify-between gap-2 p-3 sm:min-h-40">
+        <div className="relative flex min-h-28 flex-col justify-between gap-2 p-3 sm:min-h-40 lg:h-full lg:min-h-48 lg:p-5 lg:[@media(min-height:840px)]:min-h-56">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center rounded-full border-2 border-border bg-cover-scrim px-3 py-1 text-xs font-bold tracking-wide text-(--cover-scrim-foreground) shadow-surface backdrop-blur-sm">
               {getTripDayLabel(trip.startDate)}
@@ -154,9 +156,9 @@ export function HomePage({ onEditExpense }: HomePageProps) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
+          <div className="relative flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
             <div className="min-w-0">
-              <h1 className="wrap-anywhere text-xl font-extrabold tracking-tight text-cover-foreground">
+              <h1 className="wrap-anywhere text-xl font-extrabold tracking-tight text-cover-foreground lg:text-3xl">
                 {trip.name}
               </h1>
               <p className="mt-0.5 text-xs font-semibold text-cover-foreground-muted">
@@ -171,7 +173,7 @@ export function HomePage({ onEditExpense }: HomePageProps) {
       </CoverBanner>
 
       {/* Remaining fund card */}
-      <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
+      <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card lg:flex lg:flex-col lg:justify-center lg:[@media(min-height:840px)]:gap-1 lg:[@media(min-height:840px)]:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
@@ -191,7 +193,7 @@ export function HomePage({ onEditExpense }: HomePageProps) {
         <div
           data-testid="home-remaining-amount"
           className={cn(
-            'mt-1 wrap-anywhere text-3xl font-extrabold tracking-tight tabular-nums',
+            'mt-1 wrap-anywhere text-3xl lg:text-4xl font-extrabold tracking-tight tabular-nums',
             isNegativeFund ? 'text-negative' : 'text-foreground',
           )}
         >
@@ -241,9 +243,9 @@ export function HomePage({ onEditExpense }: HomePageProps) {
       </section>
 
       {/* Recent transactions */}
-      <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
+      <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card lg:self-start">
         <div className="-mt-2 flex items-center justify-between gap-1">
-          <h2 className="text-sm font-bold">Giao dịch gần đây</h2>
+          <h2 className="text-sm font-bold lg:text-base">Giao dịch gần đây</h2>
           <Link
             to="/expenses"
             className="inline-flex min-h-11 shrink-0 items-center rounded-full px-1 text-xs font-bold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
@@ -257,7 +259,7 @@ export function HomePage({ onEditExpense }: HomePageProps) {
             <p className="text-sm font-medium text-muted-foreground">Chưa có hóa đơn chi tiêu nào.</p>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 lg:[@media(max-height:839px)]:space-y-2">
             {recentTransactions.map((item) => {
               if (item.kind === 'expense') {
                 const category = getCategoryById(categories, item.expense.categoryId);
@@ -269,7 +271,7 @@ export function HomePage({ onEditExpense }: HomePageProps) {
                     hoverScale={1}
                     tapScale={1}
                     onClick={() => onEditExpense(item.expense)}
-                    className="flex w-full items-center justify-between gap-3 rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 text-left shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/25 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 lg:[@media(max-height:839px)]:py-1.5 text-left shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/25 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div
@@ -300,7 +302,7 @@ export function HomePage({ onEditExpense }: HomePageProps) {
                 <Link
                   key={item.id}
                   to={`/members?member=${encodeURIComponent(item.memberId)}&entry=${encodeURIComponent(item.id)}`}
-                  className="flex w-full items-center justify-between gap-3 rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 text-left shadow-surface clay-press-surface outline-none hover:bg-pastel-mint/30 focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex w-full items-center justify-between gap-3 rounded-tile border-2 border-border bg-surface-subtle px-3.5 py-2.5 lg:[@media(max-height:839px)]:py-1.5 text-left shadow-surface clay-press-surface outline-none hover:bg-pastel-mint/30 focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div
@@ -342,42 +344,68 @@ export function HomePage({ onEditExpense }: HomePageProps) {
         )}
       </section>
 
-      {/* Top 2 categories */}
-      {topCategories.length > 0 && (
-        <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold">Chi nhiều nhất</h2>
-            <Link to="/report" className="rounded-full px-1 text-xs font-bold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-              Xem báo cáo
+      <div className={cn('lg:flex lg:flex-col lg:gap-5', !topCategories.length && 'hidden')}>
+        {/* Top 2 categories */}
+        {topCategories.length > 0 && (
+          <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
+            <div className="mb-3 flex items-center justify-between lg:mb-2">
+              <h2 className="text-sm font-bold lg:text-base">Chi nhiều nhất</h2>
+              <Link to="/report" className="rounded-full px-1 text-xs font-bold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+                Xem báo cáo
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 lg:has-[:only-child]:grid-cols-1">
+              {topCategories.map((cat) => (
+                <div
+                  key={cat.categoryId}
+                  className="flex items-center gap-2.5 rounded-tile border-2 border-tile-border bg-surface-subtle p-3 shadow-inset-tile lg:py-2"
+                >
+                  <div
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border"
+                    style={{
+                      backgroundColor: resolveCategoryColor(cat.color),
+                      color: resolveCategoryForeground(cat.color),
+                    }}
+                  >
+                    <CategoryIcon name={cat.icon} size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-bold">{cat.name}</div>
+                    <div className="text-sm font-extrabold tabular-nums">
+                      {formatCompactVnd(cat.amount)}
+                    </div>
+                    <div className="text-[11px] font-semibold text-muted-foreground">{cat.percentage}%</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+        <section className="hidden rounded-card border-[3px] border-border bg-card p-4 shadow-card lg:block">
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <h2 className="font-bold">Đóng quỹ theo thành viên</h2>
+            <Link to="/members" className="shrink-0 rounded-full px-1 text-xs font-bold text-primary hover:underline">
+              Xem tất cả ({summary.orderedMembers.length})
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            {topCategories.map((cat) => (
-              <div
-                key={cat.categoryId}
-                className="flex items-center gap-2.5 rounded-tile border-2 border-tile-border bg-surface-subtle p-3 shadow-inset-tile"
-              >
-                <div
-                  className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border"
-                  style={{
-                    backgroundColor: resolveCategoryColor(cat.color),
-                    color: resolveCategoryForeground(cat.color),
-                  }}
-                >
-                  <CategoryIcon name={cat.icon} size={18} />
-                </div>
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-bold">{cat.name}</div>
-                  <div className="text-sm font-extrabold tabular-nums">
-                    {formatCompactVnd(cat.amount)}
-                  </div>
-                  <div className="text-[11px] font-semibold text-muted-foreground">{cat.percentage}%</div>
-                </div>
-              </div>
-            ))}
-          </div>
+          {summary.orderedMembers.slice(0, 5).map((member) => (
+            <Link
+              key={member.memberId}
+              to={`/members?member=${encodeURIComponent(member.memberId)}`}
+              className="flex min-h-11 items-center gap-3 rounded-tile px-2 text-sm font-bold hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span aria-hidden="true" className={cn(
+                'grid size-8 shrink-0 place-items-center rounded-full border-2 border-border text-pastel-ink',
+                member.isHost ? 'bg-pastel-peach' : member.active ? 'bg-pastel-blue' : 'bg-pastel-lilac',
+              )}>
+                {member.isHost ? <Crown size={16} /> : Array.from(member.name)[0]?.toLocaleUpperCase('vi')}
+              </span>
+              <span className="flex-1 truncate">{member.name}</span>
+              <span className="max-w-1/2 text-right tabular-nums wrap-anywhere">{formatVnd(member.deposited)}</span>
+            </Link>
+          ))}
         </section>
-      )}
+      </div>
     </div>
   );
 }

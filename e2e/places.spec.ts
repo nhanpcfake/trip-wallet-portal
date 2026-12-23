@@ -46,6 +46,20 @@ test('archived map groups expenses and keeps free visits', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Hồ Xuân Hương/ }).last()).toContainText('0 đ');
   await page.getByRole('button', { name: /Chợ Đà Lạt/ }).last().click();
   await expect(page.locator('.leaflet-popup-content')).toContainText('9.000');
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.getByRole('heading', { name: /Timeline chi tiêu/ })).toBeVisible();
+  const map = (await page.getByLabel('Bản đồ các nơi đã ghé').boundingBox())!;
+  const places = (await page.getByText(/Nơi đã ghé ·/).boundingBox())!;
+  expect(places.x).toBeGreaterThan(map.x + map.width);
+  const back = page.getByRole('link', { name: 'Quay lại lịch sử' });
+  await back.click();
+  const search = page.getByLabel('Tìm kiếm lịch sử chuyến đi');
+  await search.fill('da lat');
+  await page.getByRole('link', { name: 'Xem chi tiết Đà Lạt' }).click();
+  await expect(page.getByRole('button', { name: 'Xuất CSV' })).toBeVisible();
+  await back.click();
+  await expect(search).toHaveValue('da lat');
 });
 
 test('location permission fallback, pin and reuse a nearby place', async ({ page, context }) => {

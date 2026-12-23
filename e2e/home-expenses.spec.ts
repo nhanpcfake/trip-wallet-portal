@@ -76,3 +76,32 @@ test('switching avatar tooltips keeps the page within the viewport', async ({ pa
   await expect(page.getByRole('tooltip')).toContainText('Huấn');
   expect(await measure.evaluate(stop => stop())).toBe(0);
 });
+
+test('desktop Home places the fund beside the cover and centers the add button', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.route('**/rest/v1/**', route => route.abort());
+  await page.goto('/setup');
+  await page.getByLabel(/Tên chuyến/i).fill('Đà Lạt');
+  await page.getByLabel(/Thành viên/i).fill('An, Bình, Chi');
+  await page.getByRole('button', { name: '500k' }).click();
+  await page.getByRole('button', { name: 'BẮT ĐẦU NGAY' }).click();
+  const later = page.getByRole('button', { name: 'Để sau' });
+  if (await later.isVisible()) await later.click();
+
+  const cover = page.locator('[data-cover-mode]');
+  const fund = page.getByTestId('home-remaining-amount');
+  const members = page.getByRole('heading', { name: 'Đóng quỹ theo thành viên' });
+  await expect(members).toBeVisible();
+  const banner = (await cover.boundingBox())!;
+  expect((await fund.boundingBox())!.x).toBeGreaterThan(banner.x + banner.width);
+  const add = page.getByRole('button', { name: 'Thêm chi tiêu' });
+  const box = (await add.boundingBox())!;
+  expect(Math.abs(box.x + box.width / 2 - 512)).toBeLessThan(2);
+  await add.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(members).toBeHidden();
+  const mobileBanner = (await cover.boundingBox())!;
+  expect((await fund.boundingBox())!.y).toBeGreaterThan(mobileBanner.y + mobileBanner.height);
+});

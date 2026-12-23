@@ -10,13 +10,15 @@ export function VisitSummary({ trip }: { trip: Trip }) {
   if (!rows.length) return null;
 
   return (
-    <section className="space-y-3 rounded-card border-[3px] border-border bg-card p-4 shadow-card">
+    <section className="space-y-3 rounded-card border-[3px] border-border bg-card p-4 shadow-card lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-x-6 lg:gap-y-3 lg:space-y-0">
       <h2 className="font-bold">Bản đồ kỷ niệm</h2>
-      <Suspense fallback={<div className="h-60">Đang tải bản đồ…</div>}>
-        <VisitMap rows={rows} selected={selected} select={select} />
-      </Suspense>
-      <h3 className="text-sm font-bold">Nơi đã ghé · {rows.length}</h3>
-      <div className="space-y-2">
+      <div className="lg:col-start-1 lg:row-start-2">
+        <Suspense fallback={<div className="h-60">Đang tải bản đồ…</div>}>
+          <VisitMap rows={rows} selected={selected} select={select} />
+        </Suspense>
+      </div>
+      <h3 className="text-sm font-bold lg:col-start-2 lg:row-start-1">Nơi đã ghé · {rows.length}</h3>
+      <div className="space-y-2 lg:max-h-60 lg:overflow-y-auto">
         {rows.map(({ place, amount }, index) => {
           const [name, ...address] = place.name.split(', ');
           return (
@@ -33,7 +35,7 @@ export function VisitSummary({ trip }: { trip: Trip }) {
         })}
       </div>
       {trip.expenses.some(e => !e.place) && (
-        <p className="text-xs text-muted-foreground">Chỉ cộng các hóa đơn đã gắn địa điểm.</p>
+        <p className="text-xs text-muted-foreground lg:col-span-2">Chỉ cộng các hóa đơn đã gắn địa điểm.</p>
       )}
     </section>
   );
