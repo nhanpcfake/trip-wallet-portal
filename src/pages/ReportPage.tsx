@@ -1,8 +1,11 @@
 import { SettlementList } from '@/components/SettlementList';
 import { ChevronDown } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import { ExpandPanel } from '@/components/ui/expand-panel';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  type Trip,
   calculateCategorySpending,
   calculateTripSummary,
   formatVnd,
@@ -14,14 +17,46 @@ import { SlideCommit } from '@/components/SlideCommit';
 import { cn } from '@/lib/utils';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
 
+function SpendingChart({ trip }: { trip: Trip }) {
+  const categories = useTripStore((s) => s.appData.categories);
+  const data = useMemo(() => calculateCategorySpending(trip, categories), [trip, categories]);
+  return <CategoryChart data={data} />;
+}
+
+function ReportSection({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <section className="rounded-panel border-2 border-border bg-card shadow-surface">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(value => !value)}
+        className="flex min-h-12 w-full items-center justify-between gap-2 rounded-panel px-4 text-left text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {title}
+        <ChevronDown
+          aria-hidden="true"
+          size={18}
+          className={cn('shrink-0 transition-transform duration-200 ease-out', open && 'rotate-180')}
+        />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <ExpandPanel>
+            <div className="px-4">{children}</div>
+          </ExpandPanel>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
+
 export function ReportPage() {
   const navigate = useNavigate();
   const trip = useTripStore(selectActiveTrip);
-  const categories = useTripStore((s) => s.appData.categories);
   const sliderBoxRef = useRef<HTMLDivElement>(null);
   const finishTimerRef = useRef<number | undefined>(undefined);
-  const [chartOpen, setChartOpen] = useState(false);
-  const [membersOpen, setMembersOpen] = useState(false);
   const [sliderWidth, setSliderWidth] = useState(340);
 
   useEffect(() => {
@@ -46,11 +81,6 @@ export function ReportPage() {
     if (!trip) return null;
     return calculateTripSummary(trip);
   }, [trip]);
-
-  const categorySpending = useMemo(() => {
-    if (!trip || !chartOpen) return [];
-    return calculateCategorySpending(trip, categories);
-  }, [trip, categories, chartOpen]);
 
   if (!trip || !summary) return null;
 
@@ -89,21 +119,15 @@ export function ReportPage() {
         <SettlementShare trip={trip} />
       </section>
 
-      <details onToggle={event => setChartOpen(event.currentTarget.open)} className="group rounded-panel border-2 border-border bg-card px-4 shadow-surface open:pb-4">
-        <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 text-sm font-bold">
-          Chi tiêu theo hạng mục
-          <ChevronDown size={18} className="group-open:rotate-180" />
-        </summary>
-        {chartOpen && <CategoryChart data={categorySpending} />}
-      </details>
+      <ReportSection title="Chi tiêu theo hạng mục">
+        <div className="pb-4">
+          <SpendingChart trip={trip} />
+        </div>
+      </ReportSection>
 
-      <details onToggle={event => setMembersOpen(event.currentTarget.open)} className="group rounded-panel border-2 border-border bg-card px-4 shadow-surface">
-        <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 text-sm font-bold">
-          Chi tiết từng thành viên ({summary.orderedMembers.length})
-          <ChevronDown size={18} className="group-open:rotate-180" />
-        </summary>
-        {membersOpen && <MemberSummaryList members={summary.orderedMembers} />}
-      </details>
+      <ReportSection title={`Chi tiết từng thành viên (${summary.orderedMembers.length})`}>
+        <MemberSummaryList members={summary.orderedMembers} />
+      </ReportSection>
 
       {/* Finish & archive */}
       <div ref={sliderBoxRef} className="w-full pt-1">

@@ -1,3 +1,5 @@
+import { AnimatePresence } from 'motion/react';
+import { ExpandPanel } from './ui/expand-panel';
 import { Chip } from './ui/chip';
 import { ChevronDown, Crown, Ellipsis, History, PiggyBank, ShoppingBag } from 'lucide-react';
 import { type FundEntry, type MemberSummary, formatDateDDMMYYYY, formatVnd } from '@/domain';
@@ -50,61 +52,73 @@ export function MemberFundRow({
         )}>
           {balance > 0 && '+'}{formatVnd(balance)}
         </span>
-        <ChevronDown size={17} className={cn('shrink-0', expanded && 'rotate-180')} />
+        <ChevronDown size={17} className={cn('shrink-0 transition-transform duration-200 ease-out', expanded && 'rotate-180')} />
       </button>
 
-      {expanded && (
-        <div className="space-y-3 px-3 pb-2 pt-1">
-          <div className="flex gap-2">
-            <Button className="min-w-0 flex-1 px-1 text-xs" onClick={() => onFund('deposit')}>
-              <PiggyBank size={16} /> Đóng thêm
-            </Button>
-            <Button variant="secondary" className="min-w-0 flex-1 px-1 text-xs" onClick={() => onFund('personal')}>
-              <ShoppingBag size={16} /> Chi riêng
-            </Button>
-            <Button variant="outline" className="size-11 p-0" aria-label={'Quản lý ' + name} onClick={onManage}>
-              <Ellipsis size={18} />
-            </Button>
-          </div>
-          <dl className="grid grid-cols-3 gap-1 border-b border-border-subtle pb-3 pt-1 text-xs">
-            {([
-              ['Đã đóng', member.deposited],
-              ['Chi chung', member.shared],
-              ['Chi riêng', member.personal],
-            ] as const).map(([title, amount]) => (
-              <div key={title}>
-                <dt className="text-muted-foreground">{title}</dt>
-                <dd className="mt-1 font-bold tabular-nums wrap-anywhere">{formatVnd(amount)}</dd>
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <ExpandPanel>
+            <div className="px-3 pb-2 pt-1">
+              <div className="flex gap-2">
+                <Button className="min-w-0 flex-1 px-1 text-xs" onClick={() => onFund('deposit')}>
+                  <PiggyBank size={16} /> Đóng thêm
+                </Button>
+                <Button variant="secondary" className="min-w-0 flex-1 px-1 text-xs" onClick={() => onFund('personal')}>
+                  <ShoppingBag size={16} /> Chi riêng
+                </Button>
+                <Button variant="outline" className="size-11 p-0" aria-label={'Quản lý ' + name} onClick={onManage}>
+                  <Ellipsis size={18} />
+                </Button>
               </div>
-            ))}
-          </dl>
-          {entries.length ? (
-            <button type="button" aria-expanded={historyOpen} onClick={onHistory}
-              className="flex min-h-11 w-full items-center gap-2 text-left text-xs font-semibold">
-              <History size={16} />
-              <span className="flex-1">Lịch sử quỹ ({entries.length})</span>
-              <ChevronDown size={16} className={historyOpen ? 'rotate-180' : ''} />
-            </button>
-          ) : <p className="pb-2 text-xs text-muted-foreground">Chưa có giao dịch quỹ.</p>}
-          {historyOpen && entries.map(entry => {
-            const deposit = entry.type === 'deposit';
-            const title = entry.description.trim() || (deposit ? 'Đóng quỹ' : 'Chi riêng');
-            return (
-              <button key={entry.id} type="button" id={'entry-' + entry.id}
-                onClick={() => onFund(entry.type, entry)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-tile bg-surface-subtle px-3 py-2 text-left text-xs focus:ring-2 focus:ring-ring">
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">{title}</span>
-                  <span className="text-muted-foreground">{formatDateDDMMYYYY(entry.date)}</span>
-                </span>
-                <span className={cn('font-bold tabular-nums', deposit ? 'text-positive' : 'text-negative')}>
-                  {deposit ? '+' : '-'}{formatVnd(entry.amount)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+              <dl className="my-3 grid grid-cols-3 gap-1 border-b border-border-subtle pb-3 pt-1 text-xs">
+                {([
+                  ['Đã đóng', member.deposited],
+                  ['Chi chung', member.shared],
+                  ['Chi riêng', member.personal],
+                ] as const).map(([title, amount]) => (
+                  <div key={title}>
+                    <dt className="text-muted-foreground">{title}</dt>
+                    <dd className="mt-1 font-bold tabular-nums wrap-anywhere">{formatVnd(amount)}</dd>
+                  </div>
+                ))}
+              </dl>
+              {entries.length ? (
+                <button type="button" aria-expanded={historyOpen} onClick={onHistory}
+                  className="flex min-h-11 w-full items-center gap-2 text-left text-xs font-semibold">
+                  <History size={16} />
+                  <span className="flex-1">Lịch sử quỹ ({entries.length})</span>
+                  <ChevronDown size={16} className={cn('transition-transform duration-200 ease-out', historyOpen && 'rotate-180')} />
+                </button>
+              ) : <p className="pb-2 text-xs text-muted-foreground">Chưa có giao dịch quỹ.</p>}
+              <AnimatePresence initial={false}>
+                {historyOpen && entries.length > 0 && (
+                  <ExpandPanel>
+                    <div className="space-y-3 px-0.5 pt-3 pb-0.5">
+                      {entries.map(entry => {
+                        const deposit = entry.type === 'deposit';
+                        const title = entry.description.trim() || (deposit ? 'Đóng quỹ' : 'Chi riêng');
+                        return (
+                          <button key={entry.id} type="button" id={'entry-' + entry.id}
+                            onClick={() => onFund(entry.type, entry)}
+                            className="flex min-h-11 w-full items-center justify-between gap-2 rounded-tile bg-surface-subtle px-3 py-2 text-left text-xs focus:ring-2 focus:ring-ring">
+                            <span className="min-w-0">
+                              <span className="block truncate font-semibold">{title}</span>
+                              <span className="text-muted-foreground">{formatDateDDMMYYYY(entry.date)}</span>
+                            </span>
+                            <span className={cn('font-bold tabular-nums', deposit ? 'text-positive' : 'text-negative')}>
+                              {deposit ? '+' : '-'}{formatVnd(entry.amount)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </ExpandPanel>
+                )}
+              </AnimatePresence>
+            </div>
+          </ExpandPanel>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

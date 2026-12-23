@@ -303,10 +303,15 @@
   pointer-events: none;
 }
 
+/* Keep content width stable as the viewport or expanded sections change height. */
+html,
+.overflow-y-auto,
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
+html::-webkit-scrollbar,
+.overflow-y-auto::-webkit-scrollbar,
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

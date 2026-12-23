@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -14,7 +15,9 @@ function renderAt(initialPath: string) {
     <ToastProvider>
       <SyncProvider enabledOverride={false}>
         <MemoryRouter initialEntries={[initialPath]}>
-          <AppRoutes />
+          <MotionConfig skipAnimations>
+            <AppRoutes />
+          </MotionConfig>
         </MemoryRouter>
       </SyncProvider>
     </ToastProvider>,
@@ -123,7 +126,7 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
     expect(screen.getByTestId('report-remaining-amount').textContent).toContain('2.700.000');
     expect(screen.queryByTestId('chart-donut')).not.toBeInTheDocument();
     await user.click(screen.getByText('Chi tiêu theo hạng mục'));
-    expect(await screen.findByTestId('chart-donut')).toBeVisible();
+    await waitFor(() => expect(screen.getByTestId('chart-donut')).toBeVisible());
 
     expect(screen.getByTestId('settlement-A')).toHaveTextContent('A nhận 600.000');
     expect(screen.getByTestId('settlement-A').closest('ul')?.previousElementSibling).toHaveTextContent('2.700.000');
@@ -175,7 +178,7 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
 
     await user.click(screen.getByRole('link', { name: 'Báo cáo' }));
     await user.click(screen.getByText('Chi tiêu theo hạng mục'));
-    expect(await screen.findByTestId('chart-bar')).toBeVisible();
+    await waitFor(() => expect(screen.getByTestId('chart-bar')).toBeVisible());
 
     const finishSlider = screen.getByRole('slider', { name: /Trượt để kết thúc & lưu/i });
     finishSlider.focus();
