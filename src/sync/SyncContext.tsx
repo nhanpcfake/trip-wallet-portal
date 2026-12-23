@@ -105,7 +105,16 @@ export function SyncProvider({
         if (!dataUrl) continue;
         const blob = dataUrlToJpegBlob(dataUrl);
         const signed = await adapter.requestCoverUploadUrl(key, trip.id, 'image/jpeg', blob.size);
-        await adapter.uploadCoverFile(signed.uploadUrl, blob, 'image/jpeg');
+        const uploadedUrl = await adapter.uploadCoverFile(
+          signed.uploadUrl,
+          blob,
+          'image/jpeg',
+          signed.imagekit,
+        );
+        const nextCoverUrl =
+          typeof uploadedUrl === 'string' && uploadedUrl.trim() !== ''
+            ? uploadedUrl
+            : signed.publicUrl;
         // Edits, cover replacements and vault restores can happen during upload.
         useTripStore.setState((state) => {
           const current = state.appData.trips[trip.id];
@@ -115,7 +124,7 @@ export function SyncProvider({
               ...state.appData,
               trips: {
                 ...state.appData.trips,
-                [trip.id]: { ...current, coverUrl: signed.publicUrl },
+                [trip.id]: { ...current, coverUrl: nextCoverUrl },
               },
             },
             sync: { ...state.sync, dirty: true },
@@ -142,8 +151,21 @@ export function SyncProvider({
     try {
       // The signing function requires an existing vault. Save the first snapshot
       // before requesting upload URLs, then persist the returned public URLs.
-      const bootstrap = state.sync.revision === 0 &&
-        Object.values(state.appData.trips).some((trip) => trip.coverLocalId && !trip.coverUrl);
+      const needsCoverUpload = Object.values(state.appData.trips).some(
+        (trip) => trip.coverLocalId && !trip.coverUrl,
+      );
+      let baseRevision = state.sync.revision;
+      if (needsCoverUpload && baseRevision !== 0) {
+        // Local revision says synced, but the vault may be missing on this server
+        // (new project, reset database). Re-create it so cover signing can succeed.
+        const cloud = await adapter.pullVault(key);
+        if (useTripStore.getState().sync.recoveryKey !== key) return false;
+        if (!cloud) {
+          baseRevision = 0;
+          updateSyncMeta({ revision: 0 });
+        }
+      }
+      const bootstrap = baseRevision === 0 && needsCoverUpload;
       if (bootstrap) {
         const created = await adapter.pushVault(key, state.appData, 0);
         if (useTripStore.getState().sync.recoveryKey !== key) return false;

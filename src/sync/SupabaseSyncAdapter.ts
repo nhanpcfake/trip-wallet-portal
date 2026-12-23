@@ -3,6 +3,7 @@ import { type AppData, isValidAppData } from '@/domain';
 import { type SupabaseConfig, getSupabaseConfig } from '@/lib/env';
 import {
   type CoverUploadUrlResult,
+  type ImageKitUploadAuth,
   type PullVaultResult,
   type PushVaultResult,
   type ShareLinkMeta,
@@ -305,7 +306,7 @@ export class SupabaseSyncAdapter implements SyncAdapter {
 
     let response: Response;
     try {
-      response = await fetch(`${cfg.url}/functions/v1/cover-upload`, {
+      response = await fetch(`${cfg.url}/functions/v1/trip-covers`, {
         method: 'POST',
         headers: buildEdgeFunctionHeaders(cfg),
         body: JSON.stringify({
@@ -332,7 +333,36 @@ export class SupabaseSyncAdapter implements SyncAdapter {
     uploadUrl: string,
     blob: Blob,
     contentType: string,
-  ): Promise<void> {
+    imagekitAuth?: ImageKitUploadAuth,
+  ): Promise<string | void> {
+    if (imagekitAuth) {
+      const formData = new FormData();
+      formData.append('file', blob, imagekitAuth.fileName);
+      formData.append('fileName', imagekitAuth.fileName);
+      formData.append('folder', imagekitAuth.folder);
+      formData.append('publicKey', imagekitAuth.publicKey);
+      formData.append('token', imagekitAuth.token);
+      formData.append('expire', String(imagekitAuth.expire));
+      formData.append('signature', imagekitAuth.signature);
+      formData.append('useUniqueFileName', 'false');
+
+      let response: Response;
+      try {
+        response = await fetch(uploadUrl, {
+          method: 'POST',
+          body: formData,
+        });
+      } catch {
+        throw new SyncNetworkError('Không thể tải ảnh bìa lên ImageKit.');
+      }
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => null);
+        throw new Error(errBody?.message ?? 'Upload ảnh bìa lên ImageKit thất bại.');
+      }
+      const data = (await response.json().catch(() => null)) as { url?: unknown } | null;
+      return typeof data?.url === 'string' && data.url.trim() !== '' ? data.url : undefined;
+    }
+
     let response: Response;
     try {
       response = await fetch(uploadUrl, {
@@ -354,7 +384,7 @@ export class SupabaseSyncAdapter implements SyncAdapter {
     const cfg = getSupabaseConfig();
     if (!cfg) return;
     try {
-      await fetch(`${cfg.url}/functions/v1/cover-upload`, {
+      await fetch(`${cfg.url}/functions/v1/trip-covers`, {
         method: 'POST',
         headers: buildEdgeFunctionHeaders(cfg),
         body: JSON.stringify({

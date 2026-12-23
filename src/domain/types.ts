@@ -43,7 +43,7 @@ export interface Trip {
   name: string;
   startDate: number | null;
   coverLocalId: string | null; // ảnh trong IndexedDB
-  coverUrl: string | null; // ảnh trên Supabase Storage
+  coverUrl: string | null; // ảnh bìa trên ImageKit CDN
   hostId: string;
   contributionPerPerson: number;
   members: Member[];

@@ -30,10 +30,21 @@ export interface SharedTripView {
   expiresAt: string;
 }
 
+export interface ImageKitUploadAuth {
+  publicKey: string;
+  token: string;
+  expire: number;
+  signature: string;
+  fileName: string;
+  folder: string;
+}
+
 export interface CoverUploadUrlResult {
   uploadUrl: string;
   publicUrl: string;
   path: string;
+  provider?: 'imagekit' | 'supabase';
+  imagekit?: ImageKitUploadAuth;
 }
 
 export class SyncConflictError extends Error {
@@ -76,6 +87,11 @@ export interface SyncAdapter {
     contentType: string,
     sizeBytes: number,
   ): Promise<CoverUploadUrlResult>;
-  uploadCoverFile(uploadUrl: string, blob: Blob, contentType: string): Promise<void>;
+  uploadCoverFile(
+    uploadUrl: string,
+    blob: Blob,
+    contentType: string,
+    imagekitAuth?: ImageKitUploadAuth,
+  ): Promise<string | void>;
   deleteCoverFile?(key: string, coverUrl: string): Promise<void>;
 }

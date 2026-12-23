@@ -48,11 +48,16 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
    - `supabase/migrations/0003_phone_recovery.sql` (cần `pgcrypto` trong schema `extensions`). Chạy trước khi phát hành giao diện khôi phục bằng SĐT.
    - `supabase/migrations/0004_recovery_phone_hint.sql` bổ sung trạng thái SĐT. Nếu đã chạy 0003, chỉ chạy 0004. Bản ghi cũ vẫn dùng được PIN và chỉ hiện trạng thái nếu chưa có số đã che. Kiểm tra trên database thử nghiệm bằng `supabase/tests/phone_recovery.sql`.
    - `supabase/migrations/0005_private_bill_locations.sql` loại bỏ địa điểm và tọa độ khỏi mọi link chỉ xem, kể cả link cũ. Chạy trước khi phát hành tính năng định vị. Kiểm tra bằng `supabase/tests/private_bill_locations.sql` trên database thử nghiệm.
-2. Triển khai Edge Function `cover-upload`:
+2. Cấu hình ImageKit secrets và triển khai Edge Function `cover-upload`:
    ```bash
+   supabase secrets set \
+     IMAGEKIT_PUBLIC_KEY=public_xxx \
+     IMAGEKIT_PRIVATE_KEY=private_xxx \
+     IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/wrjdkmwt0f
+
    supabase functions deploy cover-upload --no-verify-jwt
    ```
-   (Edge Function tự kiểm tra `key` 43+ ký tự bằng SHA-256 đối chiếu bảng `vaults` trước khi cấp signed upload URL cho ảnh `image/jpeg`).
+   (Edge Function tự kiểm tra `key` 43+ ký tự bằng SHA-256 đối chiếu bảng `vaults` trước khi cấp chữ ký upload ImageKit ngắn hạn cho ảnh `image/jpeg`. Không đưa `IMAGEKIT_PRIVATE_KEY` vào frontend hay repo. Ảnh cũ trên Supabase Storage vẫn được dọn dẹp khi thay thế hoặc xóa.)
 
 ### Giữ kết nối gói Supabase Free & Khôi phục khi project bị tạm dừng
 

@@ -254,18 +254,6 @@ export function HomePage({ onEditExpense }: HomePageProps) {
                 <Crown aria-hidden="true" size={14} className="text-warning" />
               )}
               <span>{member.name}</span>
-              <span
-                className={cn(
-                  'tabular-nums',
-                  member.balance > 0
-                    ? 'text-positive'
-                    : member.balance < 0
-                      ? 'text-negative'
-                      : 'text-muted-foreground',
-                )}
-              >
-                {formatCompactVnd(member.balance)}
-              </span>
             </Link>
           ))}
         </div>
