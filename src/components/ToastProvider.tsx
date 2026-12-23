@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0, y: -12, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.96 }}
-              className="pointer-events-auto flex items-center gap-2 rounded-full border-[3px] border-border bg-card px-4 py-2.5 text-sm font-bold text-card-foreground shadow-floating"
+              className="pointer-events-none flex items-center gap-2 rounded-full border-[3px] border-border bg-card px-4 py-2.5 text-sm font-bold text-card-foreground shadow-floating"
             >
               {toast.variant === 'error' ? (
                 <AlertCircle aria-hidden="true" size={18} className="text-negative" />

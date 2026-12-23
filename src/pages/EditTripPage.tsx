@@ -3,13 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   formatDateDDMMYYYY,
-  formatDateInputMasked,
   formatVnd,
   parseStrictDateDDMMYYYY,
 } from '@/domain';
 import { useResolvedCoverSrc } from '@/components/CoverBanner';
 import { useToast } from '@/components/ToastProvider';
 import { Button, ButtonPrimitive } from '@/components/ui/button';
+import { DateInput } from '@/components/ui/date-input';
 import { Input } from '@/components/ui/input';
 import { compressCoverToJpeg16x9 } from '@/lib/coverImage';
 import { cn } from '@/lib/utils';
@@ -215,14 +215,10 @@ export function EditTripPage() {
                 </ButtonPrimitive>
               )}
             </div>
-            <Input
+            <DateInput
               id="edit-start-date"
-              type="text"
-              inputMode="numeric"
               value={startDateStr}
-              onChange={(e) => setStartDateStr(formatDateInputMasked(e.target.value))}
-              placeholder="DD/MM/YYYY"
-              className="tabular-nums"
+              onChange={setStartDateStr}
             />
           </div>
 

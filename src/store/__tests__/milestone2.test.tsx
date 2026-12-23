@@ -83,6 +83,7 @@ describe('Milestone 2: Store, Setup, Home, ExpenseSheet, Expenses & IDB persiste
     await user.click(screen.getByRole('button', { name: '0' }));
     await user.click(screen.getByRole('button', { name: '000' }));
 
+    await user.click(screen.getByRole('button', { name: 'Ghi chú' }));
     await user.type(screen.getByLabelText('Ghi chú hóa đơn'), 'Lẩu gà');
     expect(saveBtn).toBeEnabled();
     await user.click(saveBtn);
@@ -125,15 +126,15 @@ describe('Milestone 2: Store, Setup, Home, ExpenseSheet, Expenses & IDB persiste
     expect(await screen.findByText('Đà Lạt 2026')).toBeInTheDocument();
 
     // Navigate to /expenses and expand/edit/delete
-    await user.click(screen.getByRole('link', { name: 'Xem tất cả' }));
+    await user.click(screen.getByRole('link', { name: 'Xem hóa đơn' }));
     expect(await screen.findByText('Danh sách hóa đơn')).toBeInTheDocument();
 
-    await user.click(screen.getByText('Lẩu gà'));
+    await user.click(screen.getByRole('button', { name: /Chi tiết chia tiền · Lẩu gà/ }));
     expect(screen.getByText('Chi tiết chia tiền')).toBeInTheDocument();
     expect(screen.getAllByText(/300\.000/).length).toBeGreaterThanOrEqual(3);
 
     // Edit to 600.000
-    await user.click(screen.getByRole('button', { name: /Sửa/i }));
+    await user.click(screen.getByText('Lẩu gà'));
     expect(await screen.findByText('Sửa hóa đơn')).toBeInTheDocument();
     for (let i = 0; i < 6; i += 1) {
       await user.click(screen.getByRole('button', { name: 'Xóa một chữ số' }));
@@ -142,7 +143,7 @@ describe('Milestone 2: Store, Setup, Home, ExpenseSheet, Expenses & IDB persiste
     await user.click(screen.getByRole('button', { name: '0' }));
     await user.click(screen.getByRole('button', { name: '0' }));
     await user.click(screen.getByRole('button', { name: '000' }));
-    await user.click(screen.getByRole('button', { name: 'Cập nhật hóa đơn' }));
+    await user.click(screen.getByRole('button', { name: /Cập nhật hóa đơn/ }));
 
     await waitFor(() => {
       expect(screen.queryByText('Sửa hóa đơn')).not.toBeInTheDocument();

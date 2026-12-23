@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   BottomNavigation,
@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 interface BottomNavProps {
   hasActiveTrip: boolean;
   onAddExpense: () => void;
+  onVisit: () => void;
 }
 
 function getActiveTab(pathname: string): string {
@@ -46,12 +47,17 @@ const NAV_ITEMS_RIGHT = [
   { value: 'settings', to: '/settings', label: 'Cài đặt', Icon: Settings },
 ] as const;
 
-export function BottomNav({ hasActiveTrip, onAddExpense }: BottomNavProps) {
+export function BottomNav({ hasActiveTrip, onAddExpense, onVisit }: BottomNavProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const activeTab = getActiveTab(location.pathname);
   const [tabPresses, setTabPresses] = useState<Record<string, number>>({});
   const [plusPresses, setPlusPresses] = useState(0);
+
+  const hold = useRef<number | undefined>(undefined);
+  const held = useRef(false);
+  const cancelHold = () => window.clearTimeout(hold.current);
+  useEffect(() => cancelHold, [location.pathname]);
 
   const renderTab = (item: {
     value: string;
@@ -115,8 +121,23 @@ export function BottomNav({ hasActiveTrip, onAddExpense }: BottomNavProps) {
         <BottomNavigationAccessory className="flex size-16 shrink-0 items-center justify-center data-[minimized]:size-12">
           <Button
             size="icon"
-            aria-label="Thêm chi tiêu"
-            onClick={() => {
+            aria-label={hasActiveTrip ? 'Thêm chi tiêu' : 'Tạo chuyến mới'}
+            title={hasActiveTrip ? 'Nhấn giữ để ghi lại nơi đã ghé' : undefined}
+            onPointerDown={event => {
+              held.current = false;
+              if (!hasActiveTrip || event.button !== 0) return;
+              cancelHold();
+              hold.current = window.setTimeout(() => {
+                held.current = true;
+                onVisit();
+              }, 500);
+            }}
+            onPointerUp={cancelHold}
+            onPointerLeave={cancelHold}
+            onPointerCancel={cancelHold}
+            onContextMenu={event => { if (hasActiveTrip) event.preventDefault(); }}
+            onClick={event => {
+              if (held.current && event.detail !== 0) return;
               setPlusPresses((n) => n + 1);
               if (hasActiveTrip) {
                 onAddExpense();

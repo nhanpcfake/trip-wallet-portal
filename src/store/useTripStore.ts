@@ -5,6 +5,7 @@ import {
   type Category,
   type CreateTripInput,
   type Expense,
+  type Place,
   type FundEntry,
   type Trip,
   addExpenseToTrip,
@@ -78,8 +79,11 @@ interface TripStoreState {
   archiveActiveTrip: () => void;
   deleteTripById: (tripId: string) => Promise<void>;
 
+  renameVisit: (id: string, name: string) => void;
+  toggleVisit: (place: Place) => void;
+
   // Expenses
-  addExpense: (input: Omit<Expense, 'id'>) => void;
+  addExpense: (input: Omit<Expense, 'id'>) => Expense;
   updateExpense: (expense: Expense) => void;
   deleteExpense: (expenseId: string) => void;
 
@@ -311,8 +315,33 @@ export const useTripStore = create<TripStoreState>()(
         });
       },
 
+      renameVisit: (id, name) => {
+        set((state) => mutateActiveTrip(state, (trip) => ({
+          ...trip,
+          visitedPlaces: trip.visitedPlaces?.map(p => p.id === id ? { ...p, name } : p),
+        })));
+      },
+
+      toggleVisit: (place) => {
+        set((state) => mutateActiveTrip(state, (trip) => {
+          const visits = trip.visitedPlaces ?? [];
+          return {
+            ...trip,
+            visitedPlaces: visits.some((p) => p.id === place.id)
+              ? visits.filter((p) => p.id !== place.id)
+              : [...visits, place],
+          };
+        }));
+      },
+
       addExpense: (input) => {
-        set((state) => mutateActiveTrip(state, (trip) => addExpenseToTrip(trip, input)));
+        let saved!: Expense;
+        set((state) => mutateActiveTrip(state, (trip) => {
+          const next = addExpenseToTrip(trip, input);
+          saved = next.expenses[next.expenses.length - 1];
+          return next;
+        }));
+        return saved;
       },
 
       updateExpense: (expense) => {

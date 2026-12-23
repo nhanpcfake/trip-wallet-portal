@@ -2,6 +2,7 @@ import { ArrowLeft, Ban, Copy, Link2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDateTimeDDMMYYYY } from '@/domain';
+import { useShareActions } from '@/components/ShareActions';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useToast } from '@/components/ToastProvider';
 import { Button, ButtonPrimitive } from '@/components/ui/button';
@@ -16,19 +17,13 @@ import {
   type StoredShareToken,
   deleteShareToken,
   getShareToken,
-  saveShareToken,
 } from '@/storage/idb';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
 import type { ShareLinkMeta, ShareTtl } from '@/sync/SyncAdapter';
 import { useSync } from '@/sync/SyncContext';
-import { buildShareLink, generateRandomSecretBase64Url } from '@/sync/keys';
+import { createShareLink, TTL_OPTIONS } from '@/sync/shareLinks';
+import { buildShareLink } from '@/sync/keys';
 import { cn } from '@/lib/utils';
-
-const TTL_OPTIONS: { value: ShareTtl; label: string }[] = [
-  { value: '24h', label: '24 giờ' },
-  { value: '7d', label: '7 ngày' },
-  { value: '30d', label: '30 ngày' },
-];
 
 export function SharePage() {
   const activeTrip = useTripStore(selectActiveTrip);
@@ -36,6 +31,7 @@ export function SharePage() {
   const recoveryKey = useTripStore((s) => s.sync.recoveryKey);
   const { enabled, adapter, syncNow } = useSync();
   const { showToast } = useToast();
+  const { send, fallback } = useShareActions();
 
   const allTrips = useMemo(
     () =>
@@ -76,11 +72,11 @@ export function SharePage() {
       );
       setLocalTokens(tokenEntries);
     } catch {
-      // Ignore transient offline error when listing shares
+      showToast('Chưa thể tải danh sách link. Hãy thử làm mới.', 'error');
     } finally {
       setLoadingList(false);
     }
-  }, [adapter, enabled, recoveryKey]);
+  }, [adapter, enabled, recoveryKey, showToast]);
 
   useEffect(() => {
     void loadShares();
@@ -90,41 +86,11 @@ export function SharePage() {
     if (!enabled || !recoveryKey || !selectedTripId) return;
     setCreating(true);
     try {
-      // Must sync successfully before creating share link (Section 10)
-      const synced = await syncNow();
-      if (!synced) {
-        showToast(
-          'Cần đồng bộ dữ liệu lên Cloud thành công trước khi tạo link chia sẻ.',
-          'error',
-        );
-        return;
-      }
-
-      const token = generateRandomSecretBase64Url();
-      const created = await adapter.createShare(
-        recoveryKey,
-        selectedTripId,
-        token,
-        ttl,
-      );
-
-      const stored: StoredShareToken = {
-        shareId: created.id,
-        tripId: created.tripId,
-        token,
-        expiresAt: created.expiresAt,
-        createdAt: created.createdAt,
-      };
-      await saveShareToken(stored);
-
+      const { created, stored } = await createShareLink(adapter, recoveryKey, selectedTripId, ttl, syncNow);
       setShares((prev) => [created, ...prev]);
       setLocalTokens((prev) => ({ ...prev, [created.id]: stored }));
 
-      const shareUrl = buildShareLink(token);
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl).catch(() => undefined);
-      }
-      showToast('Đã tạo và sao chép link chia sẻ chỉ xem!', 'success');
+      await send({ url: buildShareLink(stored.token) }, true);
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : 'Không thể tạo link chia sẻ.',
@@ -138,13 +104,7 @@ export function SharePage() {
   const handleCopyShare = async (shareId: string) => {
     const stored = localTokens[shareId];
     if (!stored) return;
-    const url = buildShareLink(stored.token);
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast('Đã sao chép link chia sẻ.', 'success');
-    } catch {
-      showToast('Không thể sao chép vào bộ nhớ tạm.', 'error');
-    }
+    await send({ url: buildShareLink(stored.token) }, true);
   };
 
   if (!enabled) {
@@ -233,11 +193,11 @@ export function SharePage() {
         <Button
           size="lg"
           className="w-full"
-          disabled={creating || !selectedTripId}
+          disabled={creating || loadingList || !selectedTripId || !recoveryKey}
           onClick={handleCreateShare}
         >
           <Link2 aria-hidden="true" size={18} />
-          <span>{creating ? 'Đang đồng bộ & tạo link...' : 'Tạo link chia sẻ'}</span>
+          <span>{creating ? 'Đang đồng bộ & tạo link...' : 'Tạo link chia sẻ mới'}</span>
         </Button>
       </section>
 
@@ -248,7 +208,7 @@ export function SharePage() {
           <ButtonPrimitive
             type="button"
             onClick={() => void loadShares()}
-            disabled={loadingList}
+            disabled={loadingList || creating}
             className="rounded-full px-1 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
           >
             {loadingList ? 'Đang tải...' : 'Làm mới'}
@@ -329,6 +289,7 @@ export function SharePage() {
         )}
       </section>
 
+      {fallback}
       <ConfirmDialog
         open={revokeTarget !== null}
         onOpenChange={(open) => {

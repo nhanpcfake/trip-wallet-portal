@@ -2,29 +2,28 @@ import { amountInputProps } from '@/components/ui/amountInput';
 import {
   ArrowLeft,
   Pencil,
-  PiggyBank,
-  ShoppingBag,
+  UserMinus,
+  Undo2,
+  StickyNote,
   Trash2,
   UserPlus,
-  X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   type FundEntry,
   type MemberSummary,
   calculateTripSummary,
   canDeleteMemberFromTrip,
   formatDateDDMMYYYY,
-  formatDateInputMasked,
   formatEntryVnd,
   formatVnd,
   parseStrictDateDDMMYYYY,
 } from '@/domain';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { MemberSummaryCard } from '@/components/MemberSummaryCard';
+import { MemberFundRow } from '@/components/MemberFundRow';
 import { useToast } from '@/components/ToastProvider';
-import { Button, ButtonPrimitive } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -33,13 +32,24 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { DateInput } from '@/components/ui/date-input';
 import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
 
 export function MembersPage() {
   const trip = useTripStore(selectActiveTrip);
+  const [params] = useSearchParams();
+  const memberId = params.get('member');
+  const entryId = params.get('entry');
+  const [expandedId, setExpandedId] = useState(memberId);
+  const [historyOpen, setHistoryOpen] = useState(Boolean(entryId));
+  useLayoutEffect(() => {
+    if (!memberId) return;
+    const target = (entryId && document.getElementById('entry-' + entryId))
+      || document.getElementById('member-' + memberId);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: entryId ? 'center' : 'start' });
+  }, [memberId, entryId]);
   const addMember = useTripStore((s) => s.addMember);
   const renameMember = useTripStore((s) => s.renameMember);
   const toggleMemberActive = useTripStore((s) => s.toggleMemberActive);
@@ -58,8 +68,14 @@ export function MembersPage() {
   const [renamingMember, setRenamingMember] = useState<MemberSummary | null>(null);
   const [renameValue, setRenameValue] = useState('');
 
-  // Toggle active confirm
-  const [toggleTarget, setToggleTarget] = useState<MemberSummary | null>(null);
+  const [managingId, setManagingId] = useState<string | null>(null);
+  const [undo, setUndo] = useState<MemberSummary | null>(null);
+  const [showNote, setShowNote] = useState(false);
+  useEffect(() => {
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
 
   // Delete member confirm
   const [deleteMemberTarget, setDeleteMemberTarget] = useState<MemberSummary | null>(null);
@@ -83,6 +99,23 @@ export function MembersPage() {
   }, [trip]);
 
   if (!trip || !summary) return null;
+
+  const managing = managingId ? summary.memberSummaries[managingId] : null;
+  const deletion = managing && canDeleteMemberFromTrip(trip, managing.memberId);
+  const lastActive = managing?.active && trip.members.filter(m => m.active).length === 1;
+  const changed = undo && summary.memberSummaries[undo.memberId];
+  const entries = trip.fundEntries.filter(entry => entry.memberId === expandedId)
+    .sort((a, b) => b.date - a.date);
+
+  const changeParticipation = (member: MemberSummary, reverting = false) => {
+    try {
+      toggleMemberActive(member.memberId);
+      setUndo(reverting ? null : member);
+      setManagingId(null);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Không thể đổi trạng thái.', 'error');
+    }
+  };
 
   const openAddMember = () => {
     setNewName('');
@@ -108,12 +141,13 @@ export function MembersPage() {
     editing: FundEntry | null = null,
   ) => {
     setFundModal({ member, type, editing });
+    setShowNote(Boolean(editing?.description));
     if (editing) {
       setFundAmountRaw(String(editing.amount));
       setFundDescription(editing.description);
       setFundDateStr(formatDateDDMMYYYY(editing.date));
     } else {
-      setFundAmountRaw('');
+      setFundAmountRaw(type === 'deposit' ? String(trip.contributionPerPerson) : '');
       setFundDescription('');
       setFundDateStr(formatDateDDMMYYYY(Date.now()));
     }
@@ -153,7 +187,7 @@ export function MembersPage() {
           date: finalDate,
         });
         showToast(
-          fundModal.type === 'deposit' ? 'Đã ghi nhận đóng thêm.' : 'Đã ghi nhận sài riêng.',
+          fundModal.type === 'deposit' ? 'Đã ghi nhận đóng thêm.' : 'Đã ghi nhận chi riêng.',
           'success',
         );
       }
@@ -170,7 +204,7 @@ export function MembersPage() {
           <Link
             to="/"
             aria-label="Quay lại trang chủ"
-            className="flex size-10 items-center justify-center rounded-full border-2 border-border bg-card shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/40 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-border bg-card shadow-surface clay-press-surface outline-none hover:bg-pastel-blue/40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft aria-hidden="true" size={20} />
           </Link>
@@ -182,147 +216,81 @@ export function MembersPage() {
           </div>
         </div>
 
-        <Button size="sm" onClick={openAddMember}>
+        <Button className="px-3" onClick={openAddMember}>
           <UserPlus aria-hidden="true" size={18} />
           <span>Thêm</span>
         </Button>
       </header>
 
-      <div className="space-y-4">
-        {summary.orderedMembers.map((member) => {
-          const entries = trip.fundEntries
-            .filter((f) => f.memberId === member.memberId)
-            .sort((a, b) => b.date - a.date);
-          const deleteCheck = canDeleteMemberFromTrip(trip, member.memberId);
-
-          return (
-            <MemberSummaryCard
-              key={member.memberId}
-              member={member}
-              actions={
-                <>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => openFundDialog(member, 'deposit')}
-                  >
-                    <PiggyBank aria-hidden="true" size={16} />
-                    <span>Đóng thêm</span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => openFundDialog(member, 'personal')}
-                  >
-                    <ShoppingBag aria-hidden="true" size={16} />
-                    <span>Sài riêng</span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setRenamingMember(member);
-                      setRenameValue(member.name);
-                    }}
-                  >
-                    <Pencil aria-hidden="true" size={16} />
-                    <span>Đổi tên</span>
-                  </Button>
-                </>
-              }
-            >
-              {/* Participation toggle & delete */}
-              <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-3">
-                <label className="flex items-center gap-2.5 text-xs font-semibold cursor-pointer">
-                  <Switch
-                    checked={member.active}
-                    aria-label={`Trạng thái tham gia của ${member.name}`}
-                    onCheckedChange={() => setToggleTarget(member)}
-                  />
-                  <span>{member.active ? 'THAM GIA' : 'RÚT LUI'}</span>
-                </label>
-
-                <ButtonPrimitive
-                  type="button"
-                  disabled={!deleteCheck.ok}
-                  title={deleteCheck.reason ?? 'Xóa thành viên'}
-                  onClick={() => setDeleteMemberTarget(member)}
-                  className={cn(
-                    'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
-                    deleteCheck.ok
-                      ? 'text-negative hover:bg-negative-soft'
-                      : 'text-muted-foreground/45 cursor-not-allowed',
-                  )}
-                >
-                  <Trash2 aria-hidden="true" size={15} />
-                  <span>Xóa</span>
-                </ButtonPrimitive>
-              </div>
-
-              {/* Member's fund entries */}
-              {entries.length > 0 && (
-                <div className="mt-3 space-y-1.5 border-t border-border-subtle pt-3">
-                  <div className="text-[11px] font-bold text-muted-foreground uppercase">
-                    Lịch sử đóng / sài riêng
-                  </div>
-                  {entries.map((entry) => {
-                    const isDeposit = entry.type === 'deposit';
-                    return (
-                      <div
-                        key={entry.id}
-                        className="flex items-center justify-between gap-2 rounded-tile border-2 border-tile-border bg-surface-subtle px-3 py-2 text-xs shadow-inset-tile"
-                      >
-                        <div className="min-w-0">
-                          <div className="truncate font-semibold">
-                            {entry.description.trim() ||
-                              (isDeposit ? 'Đóng quỹ' : 'Sài riêng')}
-                          </div>
-                          <div className="text-[11px] text-muted-foreground">
-                            {formatDateDDMMYYYY(entry.date)} ·{' '}
-                            {isDeposit ? 'Đóng thêm' : 'Sài riêng'}
-                          </div>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          <span
-                            className={cn(
-                              'font-bold tabular-nums',
-                              isDeposit ? 'text-positive' : 'text-negative',
-                            )}
-                          >
-                            {isDeposit ? '+' : '-'}
-                            {formatVnd(entry.amount)}
-                          </span>
-                          <ButtonPrimitive
-                            type="button"
-                            aria-label={`Sửa khoản ${entry.description || entry.type}`}
-                            onClick={() => openFundDialog(member, entry.type, entry)}
-                            className="flex size-7 items-center justify-center rounded-full outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                          >
-                            <Pencil aria-hidden="true" size={15} />
-                          </ButtonPrimitive>
-                          <ButtonPrimitive
-                            type="button"
-                            aria-label={`Xóa khoản ${entry.description || entry.type}`}
-                            onClick={() => setDeleteEntryTarget(entry)}
-                            className="flex size-7 items-center justify-center rounded-full text-negative outline-none hover:bg-negative-soft focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                          >
-                            <X aria-hidden="true" size={15} />
-                          </ButtonPrimitive>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </MemberSummaryCard>
-          );
-        })}
+      <div className="space-y-3">
+        {summary.orderedMembers.map(member => (
+          <MemberFundRow
+            key={member.memberId}
+            member={member}
+            expanded={expandedId === member.memberId}
+            entries={entries}
+            historyOpen={historyOpen}
+            onToggle={() => {
+              setExpandedId(expandedId === member.memberId ? null : member.memberId);
+              setHistoryOpen(false);
+            }}
+            onHistory={() => setHistoryOpen(open => !open)}
+            onManage={() => setManagingId(member.memberId)}
+            onFund={(type, entry) => openFundDialog(member, type, entry)}
+          />
+        ))}
       </div>
+
+      {changed && undo && changed.active !== undo.active && (
+        <div role="status" className="sticky bottom-4 flex items-center justify-between gap-2 rounded-panel border-2 border-border bg-card px-3 py-2 text-sm shadow-floating">
+          <span className="min-w-0 wrap-anywhere">{changed.name} đã {changed.active ? 'tham gia lại' : 'rút lui'}.</span>
+          <Button variant="outline" className="px-3" onClick={() => changeParticipation(changed, true)}>
+            <Undo2 size={16} /> Hoàn tác
+          </Button>
+        </div>
+      )}
+
+      <Dialog open={Boolean(managing)} onOpenChange={open => { if (!open) setManagingId(null); }}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          {managing && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="pr-8 wrap-anywhere">{managing.name}</DialogTitle>
+                <DialogDescription>
+                  {lastActive ? 'Cần ít nhất một người đang tham gia.' : managing.active
+                    ? 'Rút lui sẽ bỏ chọn người này trong hóa đơn mới. Số dư và các hóa đơn cũ vẫn được giữ.'
+                    : 'Tham gia lại sẽ tự chọn người này trong hóa đơn mới.'}
+                </DialogDescription>
+              </DialogHeader>
+              <Button variant="outline" onClick={() => {
+                setManagingId(null);
+                setRenamingMember(managing);
+                setRenameValue(managing.name);
+              }}>
+                <Pencil size={16} /> Đổi tên
+              </Button>
+              <Button variant="outline" disabled={lastActive} onClick={() => changeParticipation(managing)}>
+                {managing.active ? <UserMinus size={16} /> : <UserPlus size={16} />}
+                {managing.active ? 'Rút lui' : 'Tham gia lại'}
+              </Button>
+              {deletion?.ok ? (
+                <Button variant="ghost" className="text-negative" onClick={() => {
+                  setManagingId(null);
+                  setDeleteMemberTarget(managing);
+                }}>
+                  <Trash2 size={16} /> Xóa thành viên
+                </Button>
+              ) : (
+                <p className="text-xs text-muted-foreground">{deletion?.reason}</p>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Add Member Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">Thêm thành viên mới</DialogTitle>
             <DialogDescription>
@@ -345,7 +313,7 @@ export function MembersPage() {
             </div>
             <div>
               <label htmlFor="new-member-deposit" className="mb-1 block text-xs font-semibold">
-                Số tiền đóng ban đầu (cho phép 0 nếu chưa đóng)
+                Số tiền đóng ban đầu
               </label>
               <Input
                 id="new-member-deposit"
@@ -353,9 +321,10 @@ export function MembersPage() {
                 placeholder="0"
                 className="font-semibold tabular-nums"
               />
-              <div className="mt-1 text-xs text-muted-foreground">
-                Mặc định mức quỹ: {formatEntryVnd(trip.contributionPerPerson)}
-              </div>
+              <button type="button" className="min-h-11 text-xs font-semibold text-primary"
+                onClick={() => setNewDepositRaw(Number(newDepositRaw) ? '0' : String(trip.contributionPerPerson))}>
+                {Number(newDepositRaw) ? 'Chưa đóng quỹ' : 'Dùng mức đóng ' + formatEntryVnd(trip.contributionPerPerson)}
+              </button>
             </div>
             <DialogFooter className="pt-2">
               <Button type="button" variant="secondary" onClick={() => setAddOpen(false)}>
@@ -374,7 +343,7 @@ export function MembersPage() {
           if (!open) setRenamingMember(null);
         }}
       >
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">Đổi tên thành viên</DialogTitle>
             <DialogDescription>
@@ -412,28 +381,28 @@ export function MembersPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Fund Entry Dialog (Đóng thêm / Sài riêng) */}
+      {/* Add or edit a fund transaction */}
       <Dialog
         open={fundModal !== null}
         onOpenChange={(open) => {
           if (!open) setFundModal(null);
         }}
       >
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold">
+            <DialogTitle className="pr-7 text-lg font-bold wrap-anywhere">
               {fundModal?.editing
                 ? fundModal.type === 'deposit'
                   ? 'Sửa khoản đóng quỹ'
-                  : 'Sửa khoản sài riêng'
+                  : 'Sửa khoản chi riêng'
                 : fundModal?.type === 'deposit'
                   ? `Đóng thêm · ${fundModal.member.name}`
-                  : `Sài riêng · ${fundModal?.member.name ?? ''}`}
+                  : `Chi riêng · ${fundModal?.member.name ?? ''}`}
             </DialogTitle>
             <DialogDescription>
               {fundModal?.type === 'deposit'
                 ? 'Tăng tổng quỹ và số dư của thành viên này.'
-                : 'Lấy tiền quỹ chi riêng cho một người; trừ vào quỹ và số dư người đó.'}
+                : 'Lấy tiền quỹ chi riêng cho một người. Quỹ và số dư của người đó cùng giảm.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleFundSubmit} className="space-y-3">
@@ -443,86 +412,43 @@ export function MembersPage() {
               </label>
               <Input
                 id="fund-amount"
+                autoFocus
+                onFocus={event => event.currentTarget.select()}
                 {...amountInputProps(fundAmountRaw, setFundAmountRaw)}
                 placeholder="Ví dụ: 500,000"
                 required
                 className="font-semibold tabular-nums"
               />
             </div>
-            <div>
-              <label htmlFor="fund-desc" className="mb-1 block text-xs font-semibold">
-                Ghi chú
-              </label>
-              <Input
-                id="fund-desc"
-                type="text"
-                maxLength={50}
-                value={fundDescription}
-                onChange={(e) => setFundDescription(e.target.value)}
-                placeholder={
-                  fundModal?.type === 'deposit' ? 'Ví dụ: Đóng thêm đợt 2' : 'Ví dụ: Mua đồ cá nhân'
-                }
-              />
-            </div>
-            <div>
-              <label htmlFor="fund-date" className="mb-1 block text-xs font-semibold">
-                Ngày (DD/MM/YYYY)
-              </label>
-              <Input
-                id="fund-date"
-                type="text"
-                inputMode="numeric"
-                value={fundDateStr}
-                onChange={(e) => setFundDateStr(formatDateInputMasked(e.target.value))}
-                className="tabular-nums"
-              />
-            </div>
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="secondary" onClick={() => setFundModal(null)}>
-                Hủy
+            <div className="flex items-center justify-between gap-2">
+              <Button variant="ghost" className="px-2 text-xs" aria-expanded={showNote}
+                onClick={() => setShowNote(value => !value)}>
+                <StickyNote size={16} /> Ghi chú
               </Button>
-              <Button type="submit">Lưu</Button>
-            </DialogFooter>
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                {fundDateStr === formatDateDDMMYYYY(Date.now()) ? 'Hôm nay' : fundDateStr}
+                <DateInput compact value={fundDateStr} onChange={setFundDateStr} />
+              </div>
+            </div>
+            {showNote && (
+              <Input aria-label="Ghi chú giao dịch" autoFocus={!fundModal?.editing?.description} maxLength={50}
+                value={fundDescription} onChange={e => setFundDescription(e.target.value)}
+                placeholder="Ghi chú (tùy chọn)" />
+            )}
+            <div className="flex gap-2">
+              {fundModal?.editing && (
+                <Button variant="outline" aria-label="Xóa khoản này" className="size-11 p-0 text-negative"
+                  onClick={() => setDeleteEntryTarget(fundModal.editing)}>
+                  <Trash2 size={18} />
+                </Button>
+              )}
+              <Button type="submit" className="min-w-0 flex-1 px-2 text-sm" disabled={!Number(fundAmountRaw)}>
+                {fundModal?.editing ? 'Cập nhật' : 'Lưu'} {Number(fundAmountRaw) > 0 && formatEntryVnd(Number(fundAmountRaw))}
+              </Button>
+            </div>
           </form>
         </DialogContent>
       </Dialog>
-
-      {/* Confirm Toggle Active */}
-      <ConfirmDialog
-        open={toggleTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setToggleTarget(null);
-        }}
-        title={
-          toggleTarget?.active
-            ? `Cho ${toggleTarget.name} rút lui?`
-            : `Cho ${toggleTarget?.name} tham gia lại?`
-        }
-        description={
-          toggleTarget?.active
-            ? 'Rút lui không xóa dữ liệu và không đổi số dư hiện tại; thành viên chỉ không được chọn mặc định trong hóa đơn mới.'
-            : 'Thành viên sẽ được chọn mặc định trở lại trong các hóa đơn mới.'
-        }
-        confirmLabel={toggleTarget?.active ? 'Xác nhận rút lui' : 'Tham gia lại'}
-        onConfirm={() => {
-          if (!toggleTarget) return;
-          try {
-            toggleMemberActive(toggleTarget.memberId);
-            showToast(
-              toggleTarget.active
-                ? `${toggleTarget.name} đã chuyển sang rút lui.`
-                : `${toggleTarget.name} đã tham gia lại.`,
-              'success',
-            );
-          } catch (err) {
-            showToast(
-              err instanceof Error ? err.message : 'Không thể đổi trạng thái.',
-              'error',
-            );
-          }
-          setToggleTarget(null);
-        }}
-      />
 
       {/* Confirm Delete Member */}
       <ConfirmDialog
@@ -558,7 +484,7 @@ export function MembersPage() {
         title="Xóa giao dịch quỹ này?"
         description={
           deleteEntryTarget
-            ? `Khoản ${deleteEntryTarget.type === 'deposit' ? 'đóng quỹ' : 'sài riêng'} ${formatVnd(deleteEntryTarget.amount)} sẽ bị xóa.`
+            ? `Khoản ${deleteEntryTarget.type === 'deposit' ? 'đóng quỹ' : 'chi riêng'} ${formatVnd(deleteEntryTarget.amount)} sẽ bị xóa.`
             : ''
         }
         confirmLabel="Xóa giao dịch"
@@ -566,6 +492,7 @@ export function MembersPage() {
         onConfirm={() => {
           if (!deleteEntryTarget) return;
           deleteFundEntry(deleteEntryTarget.id);
+          setFundModal(null);
           setDeleteEntryTarget(null);
           showToast('Đã xóa giao dịch quỹ.', 'success');
         }}

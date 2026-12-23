@@ -1,5 +1,5 @@
 import { getCategoryById } from './categories';
-import { formatDateDDMMYYYY, formatSettlementLabel, formatVnd, normalizeVietnameseSearch } from './format';
+import { formatDateDDMMYYYY, formatSettlementLabel, formatVnd, groupSettlements, normalizeVietnameseSearch } from './format';
 import { calculateTripSummary } from './money';
 import type { AppData, Category, Trip } from './types';
 
@@ -19,15 +19,13 @@ export function formatTripShareText(trip: Trip): string {
     'QUYẾT TOÁN',
   ];
 
-  for (const item of summary.settlements) {
-    const label = formatSettlementLabel(item, hostName);
-    if (item.direction === 'settled') {
-      lines.push(`⚪ ${label}`);
-    } else {
-      const marker = item.direction === 'pay_host' ? '🔴' : '🟢';
-      lines.push(`${marker} ${label} ${formatVnd(item.amount)}`);
-    }
+  const { transfers, settled } = groupSettlements(summary.settlements);
+  for (const item of transfers) {
+    const marker = item.direction === 'pay_host' ? '🔴' : '🟢';
+    lines.push(`${marker} ${formatSettlementLabel(item, hostName)} ${formatVnd(item.amount)}`);
   }
+  for (const item of settled) lines.push(`⚪ ${formatSettlementLabel(item, hostName)}`);
+  if (!summary.settlements.length) lines.push('Không có khoản cần chuyển.');
 
   return lines.join('\n');
 }
@@ -64,7 +62,7 @@ export function generateTripCsv(trip: Trip, categories: Category[]): string {
 
   const rows: (string | number)[][] = [
     ['1. TỔNG QUAN'],
-    ['Tên chuyến', 'Ngày bắt đầu', 'Chủ xị', 'Tổng đã đóng', 'Tổng hóa đơn', 'Tổng sài riêng', 'Quỹ còn'],
+    ['Tên chuyến', 'Ngày bắt đầu', 'Chủ xị', 'Tổng đã đóng', 'Tổng hóa đơn', 'Tổng chi riêng', 'Quỹ còn'],
     [
       trip.name,
       startLabel,
@@ -76,7 +74,7 @@ export function generateTripCsv(trip: Trip, categories: Category[]): string {
     ],
     [],
     ['2. QUYẾT TOÁN'],
-    ['Thành viên', 'Đã đóng', 'Tiêu chung', 'Sài riêng', 'Số dư (dương: nhận lại; âm: trả chủ xị)'],
+    ['Thành viên', 'Đã đóng', 'Tiêu chung', 'Chi riêng', 'Số dư (dương: nhận lại; âm: trả chủ xị)'],
     ...summary.orderedMembers.map((m) => [
       m.name,
       m.deposited,
@@ -122,9 +120,9 @@ export function generateTripCsv(trip: Trip, categories: Category[]): string {
     details.push({
       date: entry.date,
       id: entry.id,
-      kind: entry.type === 'deposit' ? 'Đóng' : 'Sài riêng',
-      category: entry.type === 'deposit' ? 'Đóng quỹ' : 'Sài riêng',
-      note: entry.description.trim() || (entry.type === 'deposit' ? 'Đóng thêm' : 'Sài riêng'),
+      kind: entry.type === 'deposit' ? 'Đóng' : 'Chi riêng',
+      category: entry.type === 'deposit' ? 'Đóng quỹ' : 'Chi riêng',
+      note: entry.description.trim() || (entry.type === 'deposit' ? 'Đóng thêm' : 'Chi riêng'),
       amount: entry.amount,
       people: person,
     });

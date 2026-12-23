@@ -202,7 +202,7 @@ export function canDeleteMemberFromTrip(
   if (inFund) {
     return {
       ok: false,
-      reason: 'Thành viên vẫn còn khoản đóng quỹ hoặc sài riêng. Hãy xóa các khoản đó trước.',
+      reason: 'Thành viên vẫn còn khoản đóng quỹ hoặc chi riêng. Hãy xóa các khoản đó trước.',
     };
   }
   return { ok: true };

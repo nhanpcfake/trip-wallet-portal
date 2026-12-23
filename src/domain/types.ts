@@ -12,7 +12,15 @@ export interface Category {
   builtIn: boolean;
 }
 
+export interface Place {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+}
+
 export interface Expense {
+  place?: Place;
   id: string;
   amount: number; // số nguyên > 0
   categoryId: string;
@@ -40,6 +48,7 @@ export interface Trip {
   contributionPerPerson: number;
   members: Member[];
   expenses: Expense[];
+  visitedPlaces?: Place[];
   fundEntries: FundEntry[];
   createdAt: number;
   archivedAt: number | null;

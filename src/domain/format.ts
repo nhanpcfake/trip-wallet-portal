@@ -1,5 +1,14 @@
 import type { SettlementItem } from './types';
 
+export function groupSettlements(items: SettlementItem[]) {
+  const transfers = [
+    ...items.filter(item => item.direction === 'pay_host'),
+    ...items.filter(item => item.direction === 'host_refund'),
+  ];
+  const settled = items.filter(item => item.direction === 'settled');
+  return { transfers, settled };
+}
+
 export function formatSettlementLabel(item: SettlementItem, hostName: string): string {
   if (item.direction === 'pay_host') return `${item.memberName} trả cho ${hostName}`;
   if (item.direction === 'host_refund') return `${hostName} hoàn cho ${item.memberName}`;

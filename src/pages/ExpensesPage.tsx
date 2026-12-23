@@ -2,12 +2,11 @@ import {
   ArrowLeft,
   ChevronDown,
   ChevronUp,
-  Pencil,
-  Plus,
+  MapPinPlus,
   ReceiptText,
   Trash2,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   type Expense,
@@ -24,16 +23,18 @@ import { Button, ButtonPrimitive } from '@/components/ui/button';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
 
 interface ExpensesPageProps {
-  onCreateExpense: () => void;
+  onVisit: () => void;
   onEditExpense: (expense: Expense) => void;
 }
 
-export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPageProps) {
+export function ExpensesPage({ onVisit, onEditExpense }: ExpensesPageProps) {
   const trip = useTripStore(selectActiveTrip);
   const categories = useTripStore((s) => s.appData.categories);
   const deleteExpense = useTripStore((s) => s.deleteExpense);
   const { showToast } = useToast();
 
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
 
@@ -105,9 +106,9 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
           </div>
         </div>
 
-        <Button size="sm" onClick={onCreateExpense}>
-          <Plus aria-hidden="true" size={18} />
-          <span>Thêm</span>
+        <Button variant="outline" className="size-11 p-0" onClick={onVisit}
+          aria-label="Ghi lại nơi đã ghé" title="Ghi lại nơi đã ghé">
+          <MapPinPlus aria-hidden="true" size={20} />
         </Button>
       </header>
 
@@ -118,9 +119,6 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
           <p className="mt-1 text-sm text-muted-foreground">
             Nhấn nút + bên dưới để ghi lại khoản chi đầu tiên của chuyến đi.
           </p>
-          <Button className="mt-4" onClick={onCreateExpense}>
-            Thêm hóa đơn
-          </Button>
         </div>
       ) : (
         <div className="space-y-5">
@@ -143,44 +141,61 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
                       key={expense.id}
                       className="overflow-hidden rounded-panel border-[3px] border-border bg-card shadow-card"
                     >
-                      <ButtonPrimitive
-                        type="button"
-                        onClick={() =>
-                          setExpandedId((prev) =>
-                            prev === expense.id ? null : expense.id,
-                          )
-                        }
-                        className="flex w-full items-center justify-between gap-3 p-4 text-left outline-none transition-colors hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <div
-                            className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border"
-                            style={{
-                              backgroundColor: resolveCategoryColor(category.color),
-                              color: resolveCategoryForeground(category.color),
-                            }}
-                          >
-                            <CategoryIcon name={category.icon} size={20} />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-bold">{title}</div>
-                            <div className="text-xs text-muted-foreground">
-                              {category.name} · {expense.splitBetween.length} người có mặt
+                      <div className="flex items-center">
+                        <button
+                          type="button"
+                          onPointerDown={event => {
+                            swiped.current = false;
+                            start.current = { x: event.clientX, y: event.clientY };
+                            event.currentTarget.setPointerCapture?.(event.pointerId);
+                          }}
+                          onPointerCancel={() => { start.current = null; }}
+                          onPointerUp={event => {
+                            const from = start.current;
+                            start.current = null;
+                            if (!from) return;
+                            const dx = event.clientX - from.x;
+                            if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(event.clientY - from.y) * 2) return;
+                            swiped.current = true;
+                            setExpandedId(dx < 0 ? expense.id : null);
+                          }}
+                          onClick={event => {
+                            if (!swiped.current || event.detail === 0) onEditExpense(expense);
+                          }}
+                          className="flex min-w-0 flex-1 touch-pan-y items-center justify-between gap-2 py-3 pl-3 text-left outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring cursor-pointer"
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <div
+                              className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border"
+                              style={{
+                                backgroundColor: resolveCategoryColor(category.color),
+                                color: resolveCategoryForeground(category.color),
+                              }}
+                            >
+                              <CategoryIcon name={category.icon} size={20} />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="truncate text-sm font-bold">{title}</div>
+                              <div className="text-xs text-muted-foreground">
+                                {expense.place && <span className="block truncate">{expense.place.name.split(',')[0]}</span>}
+                                {expense.splitBetween.length} người có mặt
+                              </div>
                             </div>
                           </div>
-                        </div>
 
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          <span className="text-sm font-bold tabular-nums">
-                            {formatVnd(expense.amount)}
-                          </span>
-                          {isExpanded ? (
-                            <ChevronUp aria-hidden="true" size={18} className="text-muted-foreground" />
-                          ) : (
-                            <ChevronDown aria-hidden="true" size={18} className="text-muted-foreground" />
-                          )}
-                        </div>
-                      </ButtonPrimitive>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <span className="text-sm font-bold tabular-nums">
+                              {formatVnd(expense.amount)}
+                            </span>
+                          </div>
+                        </button>
+                        <ButtonPrimitive type="button" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface-subtle"
+                          aria-label={'Chi tiết chia tiền · ' + title}
+                          aria-expanded={isExpanded}
+                          onClick={() => setExpandedId(isExpanded ? null : expense.id)}>
+                          {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                        </ButtonPrimitive>
+                      </div>
 
                       {isExpanded && (
                         <div className="border-t-2 border-border bg-surface-subtle px-4 py-3">
@@ -205,16 +220,7 @@ export function ExpensesPage({ onCreateExpense, onEditExpense }: ExpensesPagePro
 
                           <div className="mt-3 flex justify-end gap-2 border-t border-border-subtle pt-3">
                             <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => onEditExpense(expense)}
-                            >
-                              <Pencil aria-hidden="true" size={16} />
-                              <span>Sửa</span>
-                            </Button>
-                            <Button
                               variant="destructive"
-                              size="sm"
                               onClick={() => setExpenseToDelete(expense)}
                             >
                               <Trash2 aria-hidden="true" size={16} />

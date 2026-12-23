@@ -1,12 +1,14 @@
-import { ArrowDown, ArrowUp, CheckCircle2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, CheckCircle2, ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   calculateCategorySpending,
   calculateTripSummary,
   formatSettlementLabel,
+  groupSettlements,
   formatVnd,
 } from '@/domain';
+import { SettlementShare } from '@/components/ShareActions';
 import { CategoryChart } from '@/components/CategoryChart';
 import { MemberSummaryCard } from '@/components/MemberSummaryCard';
 import { SlideCommit } from '@/components/SlideCommit';
@@ -19,6 +21,8 @@ export function ReportPage() {
   const categories = useTripStore((s) => s.appData.categories);
   const sliderBoxRef = useRef<HTMLDivElement>(null);
   const finishTimerRef = useRef<number | undefined>(undefined);
+  const [chartOpen, setChartOpen] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(false);
   const [sliderWidth, setSliderWidth] = useState(340);
 
   useEffect(() => {
@@ -45,16 +49,17 @@ export function ReportPage() {
   }, [trip]);
 
   const categorySpending = useMemo(() => {
-    if (!trip) return [];
+    if (!trip || !chartOpen) return [];
     return calculateCategorySpending(trip, categories);
-  }, [trip, categories]);
+  }, [trip, categories, chartOpen]);
 
   if (!trip || !summary) return null;
 
+  const { transfers, settled } = groupSettlements(summary.settlements);
   const hostName = summary.memberSummaries[trip.hostId]?.name ?? 'Chủ xị';
 
   return (
-    <div className="mx-auto max-w-app space-y-4 px-4 pt-4 pb-nav-clearance">
+    <div className="mx-auto max-w-app space-y-3 px-4 pt-4 pb-nav-clearance">
       <header>
         <h1 className="text-2xl font-bold tracking-tight">Báo cáo & Quyết toán</h1>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -62,97 +67,79 @@ export function ReportPage() {
         </p>
       </header>
 
-      {/* Summary metrics */}
-      <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
-          <div className="text-xs font-bold text-muted-foreground">Tổng đã đóng</div>
-          <div className="mt-1 text-xl font-extrabold tabular-nums">
-            {formatVnd(summary.collected)}
-          </div>
+      <section className="grid grid-cols-2 gap-3 rounded-card border-[3px] border-border bg-card p-4 shadow-card">
+        <div>
+          <div className="text-xs font-semibold text-muted-foreground">Tổng đã chi</div>
+          <div className="mt-1 text-lg font-bold tabular-nums wrap-anywhere">{formatVnd(summary.totalSpent)}</div>
         </div>
-        <div className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
+        <div>
           <div className="text-xs font-semibold text-muted-foreground">Quỹ còn lại</div>
-          <div
-            data-testid="report-remaining-amount"
-            className={cn(
-              'mt-1 text-xl font-bold tabular-nums',
-              summary.remaining < 0 ? 'text-negative' : 'text-foreground',
-            )}
-          >
+          <div data-testid="report-remaining-amount" className={cn(
+            'mt-1 text-lg font-bold tabular-nums wrap-anywhere', summary.remaining < 0 && 'text-negative',
+          )}>
             {formatVnd(summary.remaining)}
           </div>
         </div>
-      </section>
-
-      {/* Category breakdown chart */}
-      <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-base font-bold">Chi tiêu theo hạng mục</h2>
-          <span className="rounded-full border-2 border-border bg-pastel-blue px-2.5 py-0.5 text-xs font-bold text-pastel-ink">
-            {categorySpending.length} hạng mục có chi
-          </span>
-        </div>
-        <CategoryChart data={categorySpending} />
-      </section>
-
-      {/* Settlement list via host */}
-      <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
-        <h2 className="text-base font-bold">Quyết toán · Chủ xị: {hostName}</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Số dư của {hostName} sau quyết toán là{' '}
-          <span className="font-semibold text-foreground">
-            {formatVnd(summary.hostKeptAfterSettlement)}
-          </span>
-          .
+        <p className="col-span-2 border-t border-border-subtle pt-2 text-xs text-muted-foreground">
+          Tổng đã đóng <strong className="text-foreground">{formatVnd(summary.collected)}</strong>
         </p>
-
-        <div className="mt-3 space-y-2">
-          {summary.settlements.length === 0 ? (
-            <div className="rounded-tile border-2 border-border bg-surface-subtle px-4 py-3 text-sm text-muted-foreground">
-              Chuyến chỉ có mình chủ xị.
-            </div>
-          ) : (
-            summary.settlements.map((item) => (
-              <div
-                key={item.memberId}
-                data-testid={`settlement-${item.memberName}`}
-                className="flex items-center justify-between gap-3 rounded-tile border-2 border-tile-border bg-surface-subtle px-4 py-3 text-sm shadow-inset-tile"
-              >
-                <div className="flex min-w-0 items-center gap-2.5">
-                  {item.direction === 'pay_host' ? (
-                    <ArrowUp aria-hidden="true" size={18} className="text-negative" />
-                  ) : item.direction === 'host_refund' ? (
-                    <ArrowDown aria-hidden="true" size={18} className="text-positive" />
-                  ) : (
-                    <CheckCircle2 aria-hidden="true" size={18} className="text-muted-foreground" />
-                  )}
-                  <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{formatSettlementLabel(item, hostName)}</span>
-                </div>
-                {item.direction !== 'settled' && (
-                  <span
-                    className={cn(
-                      'shrink-0 whitespace-nowrap font-bold tabular-nums',
-                      item.direction === 'pay_host'
-                        ? 'text-negative'
-                        : 'text-positive',
-                    )}
-                  >
-                    {formatVnd(item.amount)}
-                  </span>
-                )}
-              </div>
-            ))
-          )}
-        </div>
       </section>
 
-      {/* Member cards */}
-      <section className="space-y-3">
-        <h2 className="px-1 text-base font-bold">Chi tiết từng thành viên</h2>
-        {summary.orderedMembers.map((member) => (
+      <section className="space-y-3 rounded-card border-[3px] border-border bg-card p-4 shadow-card">
+        <h2 className="text-base font-bold">Quyết toán</h2>
+        {transfers.length === 0 && (
+          <p className="flex items-center gap-2 text-sm">
+            <CheckCircle2 className="shrink-0 text-positive" size={18} />
+            {settled.length ? 'Cả nhóm đã cân. Không cần chuyển tiền.' : 'Chuyến chỉ có mình chủ xị.'}
+          </p>
+        )}
+        {transfers.map(item => {
+          const paying = item.direction === 'pay_host';
+          const Icon = paying ? ArrowUp : ArrowDown;
+          return (
+            <div key={item.memberId} data-testid={'settlement-' + item.memberName}
+              className="flex items-center gap-2 text-sm">
+              <span className={cn('grid size-8 shrink-0 place-items-center rounded-full border-2 border-border',
+                paying ? 'bg-negative-soft text-negative' : 'bg-positive-soft text-positive')}>
+                <Icon size={16} aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1 font-semibold wrap-anywhere">{formatSettlementLabel(item, hostName)}</span>
+              <strong className={cn('max-w-[48%] text-right tabular-nums wrap-anywhere',
+                paying ? 'text-negative' : 'text-positive')}>{formatVnd(item.amount)}</strong>
+            </div>
+          );
+        })}
+        {settled.length > 0 && (
+          <details className="group text-sm">
+            <summary className="flex min-h-11 cursor-pointer items-center justify-between font-semibold text-muted-foreground">
+              Đã cân ({settled.length}) <ChevronDown size={16} className="group-open:rotate-180" />
+            </summary>
+            <p className="wrap-anywhere">{settled.map(item => item.memberName).join(', ')}</p>
+          </details>
+        )}
+        <p className="border-t border-border-subtle pt-3 text-xs text-muted-foreground wrap-anywhere">
+          Số dư của {hostName} sau quyết toán <strong className="text-foreground">{formatVnd(summary.hostKeptAfterSettlement)}</strong>
+        </p>
+        <SettlementShare trip={trip} />
+      </section>
+
+      <details onToggle={event => setChartOpen(event.currentTarget.open)} className="group rounded-panel border-2 border-border bg-card px-4 shadow-surface open:pb-4">
+        <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 text-sm font-bold">
+          Chi tiêu theo hạng mục
+          <ChevronDown size={18} className="group-open:rotate-180" />
+        </summary>
+        {chartOpen && <CategoryChart data={categorySpending} />}
+      </details>
+
+      <details onToggle={event => setMembersOpen(event.currentTarget.open)} className="group space-y-3">
+        <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-panel border-2 border-border bg-card px-4 text-sm font-bold shadow-surface">
+          Chi tiết từng thành viên ({summary.orderedMembers.length})
+          <ChevronDown size={18} className="group-open:rotate-180" />
+        </summary>
+        {membersOpen && summary.orderedMembers.map(member => (
           <MemberSummaryCard key={member.memberId} member={member} />
         ))}
-      </section>
+      </details>
 
       {/* Finish & archive */}
       <div ref={sliderBoxRef} className="w-full pt-1">

@@ -1,20 +1,22 @@
-import { Check, X } from 'lucide-react';
+import { Check, LocateFixed, MapPin, Plus, StickyNote, Users, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   type Category,
   type Expense,
   formatDateDDMMYYYY,
-  formatDateInputMasked,
   formatEntryVnd,
   parseStrictDateDDMMYYYY,
 } from '@/domain';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
+import { locateSavedBill } from '@/lib/billLocation';
 import { cn } from '@/lib/utils';
 import { CategoryIcon, resolveCategoryColor } from './CategoryIcon';
 import { ConfirmDialog } from './ConfirmDialog';
+import { PlacePicker } from './PlacePicker';
 import { NumPad } from './NumPad';
 import { useToast } from './ToastProvider';
 import { Button, ButtonPrimitive } from './ui/button';
+import { DateInput } from '@/components/ui/date-input';
 import { Input } from './ui/input';
 import {
   Dialog,
@@ -25,6 +27,7 @@ import {
 } from './ui/dialog';
 
 interface ExpenseSheetProps {
+  locationGranted: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editingExpense: Expense | null;
@@ -57,6 +60,7 @@ function useIsMobileSheet(): boolean {
 }
 
 export function ExpenseSheet({
+  locationGranted,
   open,
   onOpenChange,
   editingExpense,
@@ -72,6 +76,10 @@ export function ExpenseSheet({
 
   const [digits, setDigits] = useState('');
   const [categoryId, setCategoryId] = useState('food');
+  const [skipAuto, setSkipAuto] = useState(false);
+  const [panel, setPanel] = useState<'members' | 'note' | 'place' | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [place, setPlace] = useState<Expense['place']>();
   const [description, setDescription] = useState('');
   const [dateStr, setDateStr] = useState('');
   const [dateError, setDateError] = useState<string | null>(null);
@@ -82,9 +90,21 @@ export function ExpenseSheet({
   const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
 
+  const initialized = useRef<string | null>(null);
   useEffect(() => {
-    if (!open || !trip) return;
+    if (!open || !trip) {
+      initialized.current = null;
+      return;
+    }
+    // A GPS update for a previous bill must not clear a new draft.
+    const key = trip.id + '/' + (editingExpense?.id ?? 'new');
+    if (initialized.current === key) return;
+    initialized.current = key;
+    setSkipAuto(false);
+    setPanel(null);
 
+    setLocating(false);
+    setPlace(editingExpense?.place);
     if (editingExpense) {
       setDigits(String(editingExpense.amount));
       setCategoryId(
@@ -119,6 +139,11 @@ export function ExpenseSheet({
 
   if (!trip) return null;
 
+  const today = formatDateDDMMYYYY(Date.now());
+  const autoLocate = locationGranted && !skipAuto && !editingExpense && dateStr === today;
+  const allActive = trip.members.every(m => m.active === splitBetween.includes(m.id));
+  const saveLabel = editingExpense ? 'Cập nhật hóa đơn' : 'Lưu hóa đơn';
+
   const perPersonApprox =
     amount > 0 && splitBetween.length > 0
       ? Math.round(amount / splitBetween.length)
@@ -138,7 +163,7 @@ export function ExpenseSheet({
   };
 
   const handleSave = () => {
-    if (amount <= 0) return;
+    if (locating || amount <= 0) return;
 
     const parsedDate = parseStrictDateDDMMYYYY(dateStr);
     if (parsedDate === null) {
@@ -159,19 +184,24 @@ export function ExpenseSheet({
           ...editingExpense,
           amount,
           categoryId,
+          place,
           description: description.trim().slice(0, 50),
           date: finalDate,
           splitBetween,
         });
         showToast('Đã cập nhật hóa đơn.', 'success');
       } else {
-        addExpense({
+        const saved = addExpense({
           amount,
           categoryId,
+          place,
           description: description.trim().slice(0, 50),
           date: finalDate,
           splitBetween,
         });
+        if (autoLocate && !place && dateStr === formatDateDDMMYYYY(Date.now())) {
+          locateSavedBill(trip.id, saved);
+        }
         showToast('Đã thêm hóa đơn mới.', 'success');
       }
       onOpenChange(false);
@@ -218,7 +248,10 @@ export function ExpenseSheet({
         <DialogContent
           showCloseButton
           data-side={isMobileSheet ? 'bottom' : undefined}
-          className="expense-sheet max-h-[94dvh] grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-hidden p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:gap-4 sm:p-5 max-sm:top-auto max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-card max-sm:border-x-0 max-sm:border-b-0"
+          onKeyDown={e => {
+            if (e.key === 'Enter' && e.target instanceof HTMLButtonElement) e.stopPropagation();
+          }}
+          className="expense-sheet max-h-[94dvh] grid-rows-[auto_minmax(0,1fr)_auto_auto] gap-3 overflow-hidden p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:gap-4 sm:p-5 max-sm:top-auto max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-card max-sm:border-x-0 max-sm:border-b-0"
         >
           <DialogHeader className="min-h-8 min-w-0 justify-center pr-10 text-left">
             <DialogTitle className="text-lg font-bold">
@@ -251,17 +284,6 @@ export function ExpenseSheet({
 
             {/* Category horizontal chips */}
             <div className="min-w-0">
-              <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
-                <span>Hạng mục</span>
-                <ButtonPrimitive
-                  type="button"
-                  onClick={() => setAddingCategory((v) => !v)}
-                  className="shrink-0 rounded-full px-1 text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                >
-                  {addingCategory ? 'Đóng' : '+ Thêm hạng mục'}
-                </ButtonPrimitive>
-              </div>
-
               {addingCategory && (
                 <div className="mb-2 flex items-center gap-2">
                   <Input
@@ -278,149 +300,188 @@ export function ExpenseSheet({
                 </div>
               )}
 
-              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-                {categories.map((cat) => {
-                  const selected = categoryId === cat.id;
-                  const resolvedColor = resolveCategoryColor(cat.color);
-                  return (
-                    <div key={cat.id} className="flex shrink-0 items-center gap-1">
-                      <ButtonPrimitive
-                        type="button"
-                        onClick={() => setCategoryId(cat.id)}
-                        onPointerDown={() => startLongPress(cat)}
-                        onPointerUp={clearLongPress}
-                        onPointerLeave={clearLongPress}
-                        className={cn(
-                          'flex items-center gap-1.5 rounded-full border-2 border-border px-3 py-1.5 text-xs font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
-                          selected
-                            ? 'bg-pastel-mint text-pastel-ink shadow-surface'
-                            : 'bg-card text-foreground hover:bg-surface-subtle',
-                        )}
-                      >
-                        <span
-                          className="flex size-5 items-center justify-center rounded-full"
-                          style={{
-                            color: selected ? 'currentColor' : resolvedColor,
-                          }}
-                        >
-                          <CategoryIcon name={cat.icon} size={15} />
-                        </span>
-                        <span>{cat.name}</span>
-                      </ButtonPrimitive>
-                      {!cat.builtIn && (
+              <div className="flex items-center gap-2">
+                <div aria-label="Hạng mục" role="group" className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1">
+                  {categories.map((cat) => {
+                    const selected = categoryId === cat.id;
+                    const resolvedColor = resolveCategoryColor(cat.color);
+                    return (
+                      <div key={cat.id} className="flex shrink-0 items-center gap-1">
                         <ButtonPrimitive
                           type="button"
-                          aria-label={`Xóa hạng mục ${cat.name}`}
-                          onClick={() => setCategoryToDelete(cat)}
-                          className="flex size-7 items-center justify-center rounded-full border-2 border-border bg-pastel-peach text-pastel-ink outline-none hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                          aria-pressed={selected}
+                          onClick={() => setCategoryId(cat.id)}
+                          onPointerDown={() => startLongPress(cat)}
+                          onPointerUp={clearLongPress}
+                          onPointerLeave={clearLongPress}
+                          className={cn(
+                            'flex min-h-11 items-center gap-1.5 rounded-full border-2 border-border px-3 py-1.5 text-xs font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+                            selected
+                              ? 'bg-pastel-mint text-pastel-ink shadow-surface'
+                              : 'bg-card text-foreground hover:bg-surface-subtle',
+                          )}
                         >
-                          <X aria-hidden="true" size={14} />
+                          <span
+                            className="flex size-5 items-center justify-center rounded-full"
+                            style={{
+                              color: selected ? 'currentColor' : resolvedColor,
+                            }}
+                          >
+                            <CategoryIcon name={cat.icon} size={15} />
+                          </span>
+                          <span>{cat.name}</span>
                         </ButtonPrimitive>
-                      )}
-                    </div>
-                  );
-                })}
+                        {!cat.builtIn && (
+                          <ButtonPrimitive
+                            type="button"
+                            aria-label={`Xóa hạng mục ${cat.name}`}
+                            onClick={() => setCategoryToDelete(cat)}
+                            className="flex size-7 items-center justify-center rounded-full border-2 border-border bg-pastel-peach text-pastel-ink outline-none hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                          >
+                            <X aria-hidden="true" size={14} />
+                          </ButtonPrimitive>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <Button type="button" variant="outline" className="size-11 p-0"
+                  aria-label={addingCategory ? 'Đóng thêm hạng mục' : 'Thêm hạng mục'}
+                  aria-expanded={addingCategory} onClick={() => setAddingCategory(v => !v)}>
+                  {addingCategory ? <X /> : <Plus />}
+                </Button>
               </div>
             </div>
 
-            {/* Member split chips */}
-            <div className="min-w-0">
-              <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
-                <span>Chia cho ({splitBetween.length}/{trip.members.length})</span>
-                <ButtonPrimitive
-                  type="button"
-                  onClick={() => {
-                    const activeIds = trip.members.filter((m) => m.active).map((m) => m.id);
-                    if (activeIds.length > 0) setSplitBetween(activeIds);
-                  }}
-                  className="shrink-0 rounded-full px-1 text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                >
-                  Chọn người tham gia
-                </ButtonPrimitive>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {trip.members.map((member) => {
-                  const checked = splitBetween.includes(member.id);
-                  return (
-                    <ButtonPrimitive
-                      key={member.id}
-                      type="button"
-                      onClick={() => toggleMember(member.id)}
-                      className={cn(
-                        'inline-flex items-center gap-1 rounded-full border-2 border-border px-3 py-1.5 text-xs font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
-                        checked
-                          ? 'bg-pastel-blue text-pastel-ink shadow-surface'
-                          : 'bg-card text-muted-foreground hover:text-foreground',
-                        !member.active && !checked && 'opacity-55',
-                      )}
-                    >
-                      {checked && <Check aria-hidden="true" size={14} />}
-                      <span>{member.name}</span>
-                      {!member.active && (
-                        <span className="text-[10px] opacity-75">(rút lui)</span>
-                      )}
-                    </ButtonPrimitive>
-                  );
-                })}
-              </div>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="outline" className="min-w-0 flex-1 px-2 text-xs"
+                aria-expanded={panel === 'members'}
+                onClick={() => setPanel(panel === 'members' ? null : 'members')}>
+                <Users />
+                <span className="truncate">{allActive ? 'Cả nhóm' : 'Chia cho'} ({splitBetween.length})</span>
+              </Button>
+              <Button type="button" variant="outline" aria-label="Ghi chú" aria-expanded={panel === 'note'}
+                className={cn('size-11 p-0', description && 'bg-pastel-mint text-pastel-ink')}
+                onClick={() => setPanel(panel === 'note' ? null : 'note')}>
+                <StickyNote />
+              </Button>
+              <DateInput compact value={dateStr} onChange={date => { setDateError(null); setDateStr(date); }} />
+              <Button type="button" variant="outline" aria-expanded={panel === 'place'}
+                aria-label={autoLocate ? 'Vị trí · Tự gắn vị trí khi lưu' : 'Vị trí hóa đơn'}
+                className={cn('size-11 p-0', (place || autoLocate) && 'bg-pastel-mint text-pastel-ink')}
+                onClick={() => setPanel(panel === 'place' ? null : 'place')}>
+                {autoLocate ? <LocateFixed /> : <MapPin />}
+              </Button>
             </div>
 
-            {/* Note & Date */}
-            <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-2">
+            {(dateStr !== today || description || place) && (
+              <p className="truncate text-xs font-semibold text-muted-foreground">
+                {[dateStr !== today && dateStr, description, place?.name].filter(Boolean).join(' · ')}
+              </p>
+            )}
+
+            {panel === 'members' && (
+              <div className="min-w-0">
+                <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
+                  <span>Chia cho ({splitBetween.length}/{trip.members.length})</span>
+                  <ButtonPrimitive
+                    type="button"
+                    onClick={() => {
+                      const activeIds = trip.members.filter((m) => m.active).map((m) => m.id);
+                      if (activeIds.length > 0) setSplitBetween(activeIds);
+                    }}
+                    className="shrink-0 rounded-full px-1 text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                  >
+                    Chọn tất cả đang tham gia
+                  </ButtonPrimitive>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {trip.members.map((member) => {
+                    const checked = splitBetween.includes(member.id);
+                    return (
+                      <ButtonPrimitive
+                        key={member.id}
+                        type="button"
+                        aria-pressed={checked}
+                        onClick={() => toggleMember(member.id)}
+                        className={cn(
+                          'inline-flex min-h-11 items-center gap-1 rounded-full border-2 border-border px-3 py-1.5 text-xs font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+                          checked
+                            ? 'bg-pastel-blue text-pastel-ink shadow-surface'
+                            : 'bg-card text-muted-foreground hover:text-foreground',
+                          !member.active && !checked && 'opacity-55',
+                        )}
+                      >
+                        {checked && <Check aria-hidden="true" size={14} />}
+                        <span>{member.name}</span>
+                        {!member.active && (
+                          <span className="text-[10px] opacity-75">(rút lui)</span>
+                        )}
+                      </ButtonPrimitive>
+                    );
+                  })}
+                </div>
+              </div>
+
+            )}
+            {panel === 'note' && (
               <div className="relative min-w-0">
                 <Input
                   type="text"
+                  autoFocus
                   value={description}
                   maxLength={50}
                   onChange={(e) => setDescription(e.target.value.slice(0, 50))}
                   placeholder="Ghi chú (tùy chọn)"
                   aria-label="Ghi chú hóa đơn"
-                  className="peer h-10 pr-12 pl-3.5"
+                  className="peer h-11 pr-12 pl-3.5"
                 />
                 <span className="pointer-events-none absolute inset-y-0 right-3 z-10 flex items-center text-[11px] text-muted-foreground transition-[translate] duration-150 ease-out peer-enabled:peer-focus:translate-x-[3px] peer-enabled:peer-focus:translate-y-[3px]">
                   {description.length}/50
                 </span>
               </div>
-              <div className="min-w-0">
-                <Input
-                  type="text"
-                  inputMode="numeric"
-                  value={dateStr}
-                  aria-invalid={Boolean(dateError) || undefined}
-                  onChange={(e) => {
-                    setDateError(null);
-                    setDateStr(formatDateInputMasked(e.target.value));
-                  }}
-                  placeholder="DD/MM/YYYY"
-                  aria-label="Ngày chi tiêu"
-                  className={cn(
-                    'h-10 px-3 text-center tabular-nums',
-                    dateError && 'border-destructive focus-visible:ring-destructive',
-                  )}
-                />
-              </div>
-            </div>
+            )}
             {dateError && (
               <p className="text-xs font-medium text-negative">{dateError}</p>
             )}
 
-            {/* NumPad */}
-            <NumPad
-              digits={digits}
-              onChange={setDigits}
-              onSubmit={handleSave}
-              onEscape={() => onOpenChange(false)}
-              enableKeyboard={open && !categoryToDelete}
-            />
+            {/* Keep Enter on the picker from submitting through NumPad. */}
+            <div hidden={panel !== 'place'} onKeyDown={(e) => { if (e.key === 'Enter') e.stopPropagation(); }}>
+              {open && (panel === 'place' || locating) && (autoLocate && !place && !locating ? (
+                <div className="flex items-center gap-2 rounded-tile bg-pastel-blue/30 pl-3 text-sm">
+                  <LocateFixed size={17} aria-hidden="true" />
+                  <span className="flex-1">Tự gắn vị trí khi lưu</span>
+                  <Button type="button" variant="ghost" className="size-11 p-0"
+                    aria-label="Tắt vị trí tự động cho hóa đơn này" onClick={() => setSkipAuto(true)}>
+                    <X />
+                  </Button>
+                </div>
+              ) : (
+                <PlacePicker trip={trip} value={place} onChange={next => {
+                  setSkipAuto(true);
+                  setPlace(next);
+                }} onPending={setLocating} />
+              ))}
+            </div>
           </div>
+
+          {/* Keep amount entry outside the scrollable options. */}
+          <NumPad
+            digits={digits}
+            onChange={setDigits}
+            onSubmit={handleSave}
+            onEscape={() => onOpenChange(false)}
+            enableKeyboard={open && !categoryToDelete}
+          />
 
           <Button
             size="lg"
-            className="expense-save w-full"
-            disabled={amount <= 0}
+            className="expense-save w-full px-2 text-sm"
+            disabled={locating || amount <= 0}
             onClick={handleSave}
           >
-            {editingExpense ? 'Cập nhật hóa đơn' : 'Lưu hóa đơn'}
+            <span>{saveLabel}</span>
+            {amount > 0 && <span className="tabular-nums">{formatEntryVnd(amount)}</span>}
           </Button>
         </DialogContent>
       </Dialog>

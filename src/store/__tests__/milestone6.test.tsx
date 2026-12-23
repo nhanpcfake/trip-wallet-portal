@@ -302,6 +302,94 @@ describe('Milestone 6: Share links, read-only /s viewer, revocation/expiry & RLS
     setSpy.mockRestore();
   });
 
+  it('reuses only a live link for this trip and lifetime, and handles clipboard denial', async () => {
+    const user = userEvent.setup();
+    const adapter = new ShareTestSyncAdapter();
+    const key = generateRandomSecretBase64Url();
+    const trip = createTripRecord({
+      name: 'Bảo Lộc', memberNames: ['An', 'Bình'], startDate: null, contributionPerPerson: 500000,
+    });
+    useTripStore.setState(state => ({
+      appData: { ...state.appData, activeTripId: trip.id, trips: { [trip.id]: trip } },
+      sync: { ...state.sync, recoveryKey: key, dirty: true, recoveryPromptDismissed: true },
+    }));
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    const view = renderWithSync(adapter, '/');
+    await user.click(screen.getByLabelText('Chia sẻ chuyến đi'));
+    const copy = await screen.findByLabelText('Sao chép link');
+    await waitFor(() => expect(copy).toBeEnabled());
+    expect(adapter.shares.size).toBe(0);
+    await user.click(copy);
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(adapter.shares.size).toBe(1);
+    const [id] = adapter.shares.keys();
+    const url = writeText.mock.calls[0][0];
+    await user.selectOptions(screen.getByLabelText('Thời hạn link'), '24h');
+    await waitFor(() => expect(copy).toBeEnabled());
+    await user.click(copy);
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
+    expect(writeText.mock.calls[1][0]).not.toBe(url);
+    await user.selectOptions(screen.getByLabelText('Thời hạn link'), '7d');
+    await screen.findByText(/Dùng lại link/);
+    await user.click(copy);
+    expect(writeText.mock.calls[2][0]).toBe(url);
+    expect(adapter.shares.size).toBe(2);
+    view.unmount();
+
+    await adapter.revokeShare(key, id);
+    writeText.mockRejectedValue(new Error('clipboard denied'));
+    renderWithSync(adapter, '/');
+    await user.click(screen.getByLabelText('Chia sẻ chuyến đi'));
+    await waitFor(() => expect(screen.getByLabelText('Sao chép link')).toBeEnabled());
+    await user.click(screen.getByLabelText('Sao chép link'));
+    const fallback = await screen.findByLabelText('Nội dung để sao chép');
+    expect(fallback).not.toHaveValue(url);
+    expect(fallback).toHaveValue(writeText.mock.calls[3][0]);
+    expect(screen.queryByText('Đã sao chép link chỉ xem.')).not.toBeInTheDocument();
+    expect(adapter.shares.size).toBe(3);
+  });
+
+  it('shares a settlement without GPS or a link and respects native cancellation', async () => {
+    const user = userEvent.setup();
+    const adapter = new ShareTestSyncAdapter();
+    const trip = createTripRecord({
+      name: 'Bảo Lộc', memberNames: ['An', 'Bình', 'Chi', 'Hà'], startDate: null, contributionPerPerson: 500000,
+    });
+    const updated = addExpenseToTrip(trip, {
+      amount: 1500000, categoryId: 'food', date: Date.now(), description: 'Bữa trưa',
+      splitBetween: [trip.members[2].id], place: { id: 'hidden', lat: 11.823, lon: 108, name: 'Private Place' },
+    });
+    updated.fundEntries.push({ id: 'spent', amount: 500000, memberId: trip.members[3].id,
+      description: '', type: 'personal', date: Date.now() });
+    useTripStore.setState(state => ({
+      appData: { ...state.appData, activeTripId: trip.id, trips: { [trip.id]: updated } },
+      sync: { ...state.sync, recoveryKey: generateRandomSecretBase64Url(), recoveryPromptDismissed: true },
+    }));
+    const writeText = vi.fn();
+    const share = vi.fn().mockRejectedValue(new DOMException('cancelled', 'AbortError'));
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+    try {
+      renderWithSync(adapter, '/report');
+      expect(screen.getAllByTestId(/^settlement-/).map(el => el.dataset.testid)).toEqual(['settlement-Chi', 'settlement-Bình']);
+      expect(screen.getByText('Hà')).not.toBeVisible();
+      await user.click(screen.getByText('Đã cân (1)'));
+      expect(screen.getByText('Hà')).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Chia sẻ quyết toán' }));
+      const { text } = share.mock.calls[0][0];
+      expect(text).toContain('Chi trả cho An 1.000.000');
+      expect(text).toContain('An hoàn cho Bình 500.000');
+      expect(text.indexOf('Chi trả cho An')).toBeLessThan(text.indexOf('An hoàn cho Bình'));
+      expect(text).not.toMatch(/11.823|Private Place|#t=/);
+      expect(writeText).not.toHaveBeenCalled();
+      expect(adapter.shares.size).toBe(0);
+      expect(useTripStore.getState().appData.activeTripId).toBe(trip.id);
+    } finally {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+    }
+  });
+
   it('enforces RLS with no direct table policies and no service_role in frontend', () => {
     const sqlPath = path.resolve(process.cwd(), 'supabase/migrations/0001_initial.sql');
     const sql = readFileSync(sqlPath, 'utf8');

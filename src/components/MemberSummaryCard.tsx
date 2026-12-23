@@ -4,14 +4,10 @@ import { cn } from '@/lib/utils';
 
 interface MemberSummaryCardProps {
   member: MemberSummary;
-  actions?: React.ReactNode;
-  children?: React.ReactNode;
 }
 
 export function MemberSummaryCard({
   member,
-  actions,
-  children,
 }: MemberSummaryCardProps) {
   const statusLabel =
     member.balance > 0
@@ -96,7 +92,7 @@ export function MemberSummaryCard({
         </div>
         <div className="rounded-tile border-2 border-tile-border bg-surface-subtle px-3 py-2 shadow-inset-tile">
           <div className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
-            SÀI RIÊNG
+            CHI RIÊNG
           </div>
           <div className="mt-0.5 font-bold tabular-nums">
             {formatVnd(member.personal)}
@@ -104,8 +100,6 @@ export function MemberSummaryCard({
         </div>
       </div>
 
-      {actions && <div className="mt-3 flex flex-wrap gap-2">{actions}</div>}
-      {children}
     </div>
   );
 }

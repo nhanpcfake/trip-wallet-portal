@@ -9,6 +9,8 @@ import {
 import type { Expense } from '@/domain';
 import { BottomNav } from '@/components/BottomNav';
 import { ConflictDialog } from '@/components/ConflictDialog';
+import { VisitEditor } from '@/components/PlacePicker';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ExpenseSheet } from '@/components/ExpenseSheet';
 import { RecoveryKeyDialog } from '@/components/RecoveryKeyDialog';
 import { SnowBackdrop } from '@/components/SnowBackdrop';
@@ -26,15 +28,18 @@ import { SettingsPage } from '@/pages/SettingsPage';
 import { SetupPage } from '@/pages/SetupPage';
 import { SharePage } from '@/pages/SharePage';
 import { SharedTripPage } from '@/pages/SharedTripPage';
+import { useBillLocationPermission } from '@/lib/billLocation';
 import { requestPersistentStorage } from '@/storage/idb';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
 import { SyncProvider, useOptionalSync } from '@/sync/SyncContext';
 
 function HostAppRoutes() {
   const location = useLocation();
+  const locationGranted = useBillLocationPermission();
   const hasHydrated = useTripStore((s) => s.hasHydrated);
   const activeTrip = useTripStore(selectActiveTrip);
 
+  const [visitOpen, setVisitOpen] = useState(false);
   const [expenseSheetOpen, setExpenseSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
@@ -89,7 +94,6 @@ function HostAppRoutes() {
           path="/"
           element={requireTrip(
             <HomePage
-              onCreateExpense={openCreateExpense}
               onEditExpense={openEditExpense}
             />,
           )}
@@ -98,7 +102,7 @@ function HostAppRoutes() {
           path="/expenses"
           element={requireTrip(
             <ExpensesPage
-              onCreateExpense={openCreateExpense}
+              onVisit={() => setVisitOpen(true)}
               onEditExpense={openEditExpense}
             />,
           )}
@@ -118,17 +122,26 @@ function HostAppRoutes() {
       </Routes>
 
       {showBottomNav && (
-        <BottomNav hasActiveTrip={hasActiveTrip} onAddExpense={openCreateExpense} />
+        <BottomNav hasActiveTrip={hasActiveTrip} onAddExpense={openCreateExpense} onVisit={() => setVisitOpen(true)} />
       )}
 
       {hasActiveTrip && (
         <ExpenseSheet
+          locationGranted={locationGranted}
           open={expenseSheetOpen}
           onOpenChange={setExpenseSheetOpen}
           editingExpense={editingExpense}
         />
       )}
 
+      {activeTrip && (
+        <Dialog open={visitOpen} onOpenChange={setVisitOpen}>
+          <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto">
+            <DialogTitle className="pr-9">Nơi ghé không có hóa đơn</DialogTitle>
+            <VisitEditor trip={activeTrip} />
+          </DialogContent>
+        </Dialog>
+      )}
       <RecoveryKeyDialog />
       <ConflictDialog />
     </>

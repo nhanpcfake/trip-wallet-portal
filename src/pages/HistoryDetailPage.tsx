@@ -2,23 +2,23 @@ import {
   ArrowLeft,
   FileSpreadsheet,
   PiggyBank,
-  Share2,
   Trash2,
   User,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   calculateCategorySpending,
   calculateTripSummary,
   formatDateDDMMYYYY,
-  formatTripShareText,
   formatSettlementLabel,
   formatVnd,
   generateTripCsv,
   getCategoryById,
   getTripCsvFilename,
 } from '@/domain';
+import { SettlementShare } from '@/components/ShareActions';
+import { VisitSummary } from '@/components/VisitSummary';
 import { CategoryChart } from '@/components/CategoryChart';
 import { CategoryIcon, resolveCategoryColor, resolveCategoryForeground } from '@/components/CategoryIcon';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -47,7 +47,7 @@ export function HistoryDetailPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const archiveTripId = (location.state as { archiveTripId?: string } | null)?.archiveTripId;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!archiveTripId || archiveTripId !== id) return;
     if (useTripStore.getState().appData.activeTripId !== id) return;
     archiveActiveTrip();
@@ -91,9 +91,9 @@ export function HistoryDetailPage() {
         kind: entry.type,
         title:
           entry.description.trim() ||
-          (entry.type === 'deposit' ? 'Đóng quỹ' : 'Sài riêng'),
+          (entry.type === 'deposit' ? 'Đóng quỹ' : 'Chi riêng'),
         subtitle: `${memberById.get(entry.memberId) ?? ''} · ${
-          entry.type === 'deposit' ? 'Đóng quỹ' : 'Sài riêng'
+          entry.type === 'deposit' ? 'Đóng quỹ' : 'Chi riêng'
         }`,
         amount: entry.amount,
         icon: entry.type === 'deposit' ? 'savings' : 'person',
@@ -122,24 +122,6 @@ export function HistoryDetailPage() {
   }
 
   const hostName = summary.memberSummaries[trip.hostId]?.name ?? 'Chủ xị';
-
-  const handleExportText = async () => {
-    const text = formatTripShareText(trip);
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title: trip.name, text });
-        return;
-      } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast('Đã sao chép tóm tắt chuyến đi!', 'success');
-    } catch {
-      showToast('Không thể sao chép vào bộ nhớ tạm.', 'error');
-    }
-  };
 
   const handleExportCsv = () => {
     const csv = generateTripCsv(trip, categories);
@@ -187,7 +169,7 @@ export function HistoryDetailPage() {
       >
         <div className="relative flex h-full flex-col justify-end p-4">
           <span className="mb-1 inline-flex w-fit rounded-full border-2 border-border bg-cover-scrim px-2.5 py-0.5 text-[11px] font-bold text-(--cover-scrim-foreground) shadow-surface backdrop-blur-xs">
-            ĐÃ KẾT THÚC
+            {trip.archivedAt ? 'ĐÃ KẾT THÚC' : 'ĐANG DIỄN RA'}
           </span>
           <h2 className="text-2xl font-bold text-cover-foreground">{trip.name}</h2>
           <p className="text-xs text-cover-foreground-muted">
@@ -201,10 +183,7 @@ export function HistoryDetailPage() {
 
       {/* Export buttons */}
       <div className="grid grid-cols-2 gap-2.5">
-        <Button variant="secondary" onClick={handleExportText}>
-          <Share2 aria-hidden="true" size={18} />
-          <span>Xuất văn bản</span>
-        </Button>
+        <SettlementShare trip={trip} archived />
         <Button variant="secondary" onClick={handleExportCsv}>
           <FileSpreadsheet aria-hidden="true" size={18} />
           <span>Xuất CSV</span>
@@ -237,6 +216,8 @@ export function HistoryDetailPage() {
           </div>
         </div>
       </div>
+
+      <VisitSummary trip={trip} />
 
       <Tabs defaultValue="settlement" className="space-y-3">
         <TabsList className="w-full rounded-full p-1">

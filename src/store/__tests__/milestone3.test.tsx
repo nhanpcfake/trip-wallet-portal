@@ -71,7 +71,7 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
     await user.click(screen.getByRole('button', { name: '0' }));
     await user.click(screen.getByRole('button', { name: '000' }));
     expect(screen.getByTestId('expense-amount-display')).toHaveTextContent('900,000');
-    await user.click(screen.getByRole('button', { name: 'Lưu hóa đơn' }));
+    await user.click(screen.getByRole('button', { name: /Lưu hóa đơn/ }));
 
     await waitFor(() => {
       expect(screen.queryByText('Chi tiêu mới')).not.toBeInTheDocument();
@@ -94,7 +94,12 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
 
     // Old expense did NOT affect D (D has 1.000.000, A/B/C have 700.000)
     expect(within(screen.getByTestId('member-card-A')).getByText(/700\.000/)).toBeInTheDocument();
-    expect(within(screen.getByTestId('member-card-D')).getAllByText(/1\.000\.000/).length).toBeGreaterThanOrEqual(2);
+    const newMember = screen.getByTestId('member-card-D');
+    expect(newMember).toHaveTextContent('1.000.000');
+    expect(newMember).toHaveAttribute('aria-expanded', 'false');
+    await user.click(newMember);
+    expect(screen.getByText('Đã đóng').nextElementSibling).toHaveTextContent('1.000.000');
+    expect(screen.getByText('Chi chung').nextElementSibling).toHaveTextContent('0 đ');
 
     // Go back Home and spend 400,000 among A, B, C, D
     await user.click(screen.getByRole('link', { name: 'Quay lại trang chủ' }));
@@ -105,7 +110,7 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
     await user.click(screen.getByRole('button', { name: '0' }));
     await user.click(screen.getByRole('button', { name: '0' }));
     await user.click(screen.getByRole('button', { name: '000' }));
-    await user.click(screen.getByRole('button', { name: 'Lưu hóa đơn' }));
+    await user.click(screen.getByRole('button', { name: /Lưu hóa đơn/ }));
 
     await waitFor(() => {
       expect(screen.queryByText('Chi tiêu mới')).not.toBeInTheDocument();
@@ -116,7 +121,9 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
     await user.click(screen.getByRole('link', { name: 'Báo cáo' }));
     expect(await screen.findByText('Báo cáo & Quyết toán')).toBeInTheDocument();
     expect(screen.getByTestId('report-remaining-amount').textContent).toContain('2.700.000');
-    expect(screen.getByTestId('chart-donut')).toBeInTheDocument();
+    expect(screen.queryByTestId('chart-donut')).not.toBeInTheDocument();
+    await user.click(screen.getByText('Chi tiêu theo hạng mục'));
+    expect(await screen.findByTestId('chart-donut')).toBeVisible();
 
     expect(screen.queryByTestId('settlement-A')).not.toBeInTheDocument();
     expect(screen.getByTestId('settlement-B').textContent).toContain('A hoàn cho B');
@@ -126,7 +133,8 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
 
     // 5. Visit /edit-trip, verify read-only contribution and update trip name
     await user.click(screen.getByRole('link', { name: 'Home' }));
-    await user.click(screen.getByRole('link', { name: 'Sửa thông tin chuyến' }));
+    await user.click(screen.getByRole('button', { name: 'Tùy chọn chuyến đi' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Sửa thông tin chuyến' }));
     expect(await screen.findByText('Mức đóng mỗi người (chỉ hiển thị)')).toBeInTheDocument();
 
     const nameInput = screen.getByLabelText(/Tên chuyến/i);
@@ -165,13 +173,14 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
     }
 
     await user.click(screen.getByRole('link', { name: 'Báo cáo' }));
-    expect(await screen.findByTestId('chart-bar')).toBeInTheDocument();
+    await user.click(screen.getByText('Chi tiêu theo hạng mục'));
+    expect(await screen.findByTestId('chart-bar')).toBeVisible();
 
     const finishSlider = screen.getByRole('slider', { name: /Trượt để kết thúc & lưu/i });
     finishSlider.focus();
     await user.keyboard('{End}');
 
-    expect(await screen.findByText('Chi tiết lịch sử')).toBeInTheDocument();
+    expect(await screen.findByText('Chi tiết lịch sử', {}, { timeout: 3000 })).toBeInTheDocument();
     expect(useTripStore.getState().appData.activeTripId).toBeNull();
   });
 });
