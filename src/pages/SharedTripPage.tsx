@@ -1,3 +1,4 @@
+import { SettlementList } from '@/components/SettlementList';
 import { Eye, Link2Off, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -7,7 +8,6 @@ import {
   calculateTripSummary,
   formatDateDDMMYYYY,
   formatDateTimeDDMMYYYY,
-  formatSettlementLabel,
   formatVnd,
   getCategoryById,
   getLocalDayKey,
@@ -16,7 +16,7 @@ import {
 import { CategoryChart } from '@/components/CategoryChart';
 import { CategoryIcon, resolveCategoryColor, resolveCategoryForeground } from '@/components/CategoryIcon';
 import { CoverBanner } from '@/components/CoverBanner';
-import { MemberSummaryCard } from '@/components/MemberSummaryCard';
+import { MemberSummaryList } from '@/components/MemberSummaryList';
 import { Button, ButtonPrimitive } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -263,36 +263,13 @@ export function SharedTripPage({ adapterOverride }: SharedTripPageProps) {
       {/* Settlement via host */}
       <section className="rounded-card border-[3px] border-border bg-card p-5 shadow-card">
         <h2 className="mb-3 text-base font-bold">Quyết toán · Chủ xị: {hostName}</h2>
-        <div className="space-y-2">
-          {summary.settlements.map((item) => (
-            <div
-              key={item.memberId}
-              className="flex items-center justify-between gap-3 rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-inset-tile"
-            >
-              <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{formatSettlementLabel(item, hostName)}</span>
-              {item.direction !== 'settled' && (
-                <span
-                  className={cn(
-                    'shrink-0 whitespace-nowrap font-bold tabular-nums',
-                    item.direction === 'pay_host'
-                      ? 'text-negative'
-                      : 'text-positive',
-                  )}
-                >
-                  {formatVnd(item.amount)}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
+        <SettlementList members={summary.orderedMembers} />
       </section>
 
       {/* Member balances */}
-      <section className="space-y-3">
-        <h2 className="px-1 text-base font-bold">Số dư từng thành viên</h2>
-        {summary.orderedMembers.map((member) => (
-          <MemberSummaryCard key={member.memberId} member={member} />
-        ))}
+      <section className="rounded-card border-[3px] border-border bg-card px-4 shadow-card">
+        <h2 className="py-3 text-base font-bold">Số dư từng thành viên</h2>
+        <MemberSummaryList members={summary.orderedMembers} />
       </section>
 
       {/* Category breakdown */}

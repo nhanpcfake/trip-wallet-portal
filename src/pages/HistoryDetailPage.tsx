@@ -1,3 +1,4 @@
+import { SettlementList } from '@/components/SettlementList';
 import {
   ArrowLeft,
   FileSpreadsheet,
@@ -11,7 +12,6 @@ import {
   calculateCategorySpending,
   calculateTripSummary,
   formatDateDDMMYYYY,
-  formatSettlementLabel,
   formatVnd,
   generateTripCsv,
   getCategoryById,
@@ -23,7 +23,7 @@ import { CategoryChart } from '@/components/CategoryChart';
 import { CategoryIcon, resolveCategoryColor, resolveCategoryForeground } from '@/components/CategoryIcon';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { CoverBanner } from '@/components/CoverBanner';
-import { MemberSummaryCard } from '@/components/MemberSummaryCard';
+import { MemberSummaryList } from '@/components/MemberSummaryList';
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -232,28 +232,7 @@ export function HistoryDetailPage() {
         <TabsContent value="settlement" className="space-y-4">
           <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
             <h3 className="mb-3 text-sm font-bold">Quyết toán · Chủ xị: {hostName}</h3>
-            <div className="space-y-2">
-              {summary.settlements.map((item) => (
-                <div
-                  key={item.memberId}
-                  className="flex items-center justify-between gap-3 rounded-tile border-2 border-tile-border bg-surface-subtle px-3.5 py-2.5 text-sm shadow-inset-tile"
-                >
-                  <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{formatSettlementLabel(item, hostName)}</span>
-                  {item.direction !== 'settled' && (
-                    <span
-                      className={cn(
-                        'shrink-0 whitespace-nowrap font-bold tabular-nums',
-                        item.direction === 'pay_host'
-                          ? 'text-negative'
-                          : 'text-positive',
-                      )}
-                    >
-                      {formatVnd(item.amount)}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
+            <SettlementList members={summary.orderedMembers} />
           </section>
 
           <section className="rounded-card border-[3px] border-border bg-card p-4 shadow-card">
@@ -261,10 +240,9 @@ export function HistoryDetailPage() {
             <CategoryChart data={categorySpending} />
           </section>
 
-          <section className="space-y-3">
-            {summary.orderedMembers.map((member) => (
-              <MemberSummaryCard key={member.memberId} member={member} />
-            ))}
+          <section className="rounded-card border-[3px] border-border bg-card px-4 shadow-card">
+            <h3 className="py-3 text-sm font-bold">Chi tiết từng thành viên</h3>
+            <MemberSummaryList members={summary.orderedMembers} />
           </section>
         </TabsContent>
 

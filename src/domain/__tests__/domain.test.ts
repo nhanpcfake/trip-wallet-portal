@@ -163,11 +163,18 @@ describe('Domain money rules & Section 5.3 required tests', () => {
     ]);
     expect(summary.hostKeptAfterSettlement).toBe(500_000);
     const text = formatTripShareText(trip);
-    expect(text).toContain('B trả cho A 400.000');
-    expect(text).toContain('A hoàn cho C 500.000');
+    expect(text).toContain('Phần còn thiếu 400.000');
+    expect(text).toContain('B đóng thêm 400.000');
+    expect(text).toContain('Nhận lại từ quỹ 1.000.000');
+    expect(text).toContain('A giữ lại 500.000');
+    expect(text).toContain('C nhận 500.000');
     const changedHost = formatTripShareText({ ...trip, hostId: c.id });
-    expect(changedHost).toContain('B trả cho C 400.000');
-    expect(changedHost).toContain('C hoàn cho A 500.000');
+    expect(changedHost).toContain('B đóng thêm 400.000');
+    expect(changedHost).toContain('C giữ lại 500.000');
+    expect(changedHost).toContain('A nhận 500.000');
+    const owingHost = formatTripShareText({ ...trip, hostId: b.id });
+    expect(owingHost).toContain('B bù phần thiếu 400.000');
+    expect(owingHost).not.toContain('giữ lại');
   });
 
   it('rotates rounding remainder fairly so three 100.000 expenses split among 3 equal 100.000 each', () => {
@@ -541,7 +548,8 @@ describe('Formatting, dates, search, and export', () => {
     const text = formatTripShareText(trip);
     expect(text).toContain('🧳 =Đà Lạt — 10/06/2026');
     expect(text).toContain('QUYẾT TOÁN');
-    expect(text).toContain('🟢 An hoàn cho +Bình');
+    expect(text).toContain('🟢 Nhận lại từ quỹ');
+    expect(text).toContain('• +Bình nhận');
 
     const csv = generateTripCsv(trip, cloneDefaultCategories());
     expect(csv.startsWith('\uFEFF')).toBe(true);

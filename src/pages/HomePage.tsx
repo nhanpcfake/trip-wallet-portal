@@ -4,7 +4,6 @@ import {
   Ellipsis,
   CloudOff,
   CloudUpload,
-  Crown,
   Pencil,
   PiggyBank,
   RefreshCw,
@@ -28,6 +27,7 @@ import {
 } from '@/domain';
 import { CategoryIcon, resolveCategoryColor, resolveCategoryForeground } from '@/components/CategoryIcon';
 import { QuickShare } from '@/components/QuickShare';
+import { AvatarGroup } from '@/components/AvatarGroup';
 import { CoverBanner } from '@/components/CoverBanner';
 import { Button, ButtonPrimitive } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -154,16 +154,18 @@ export function HomePage({ onEditExpense }: HomePageProps) {
             </div>
           </div>
 
-          <div>
-            <h1 className="wrap-anywhere text-xl font-extrabold tracking-tight text-cover-foreground">
-              {trip.name}
-            </h1>
-            <p className="mt-0.5 text-xs font-semibold text-cover-foreground-muted">
-              {trip.startDate !== null
-                ? `Khởi hành ${formatDateDDMMYYYY(trip.startDate)} · `
-                : ''}
-              {trip.members.length} thành viên
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
+            <div className="min-w-0">
+              <h1 className="wrap-anywhere text-xl font-extrabold tracking-tight text-cover-foreground">
+                {trip.name}
+              </h1>
+              <p className="mt-0.5 text-xs font-semibold text-cover-foreground-muted">
+                {trip.startDate !== null
+                  ? <><span className="max-[370px]:sr-only">Khởi hành </span>{formatDateDDMMYYYY(trip.startDate)}</>
+                  : `${trip.members.length} thành viên`}
+              </p>
+            </div>
+            <AvatarGroup members={summary.orderedMembers} />
           </div>
         </div>
       </CoverBanner>
@@ -236,27 +238,6 @@ export function HomePage({ onEditExpense }: HomePageProps) {
             )}
           </div>
         )}
-      </section>
-
-      {/* Member chips */}
-      <section aria-label="Thành viên chuyến đi">
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1.5">
-          {summary.orderedMembers.map((member) => (
-            <Link
-              key={member.memberId}
-              to={`/members?member=${encodeURIComponent(member.memberId)}`}
-              className={cn(
-                'flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-border bg-card px-3 py-1.5 text-xs font-bold shadow-surface clay-press-surface outline-none hover:bg-pastel-lilac/40 focus-visible:ring-2 focus-visible:ring-ring',
-                !member.active && 'opacity-60',
-              )}
-            >
-              {member.isHost && (
-                <Crown aria-hidden="true" size={14} className="text-warning" />
-              )}
-              <span>{member.name}</span>
-            </Link>
-          ))}
-        </div>
       </section>
 
       {/* Recent transactions */}

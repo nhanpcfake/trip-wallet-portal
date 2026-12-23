@@ -10,6 +10,7 @@ import { buildShareLink } from '@/sync/keys';
 import { createShareLink, reusableShare, TTL_OPTIONS } from '@/sync/shareLinks';
 import { SettlementShare, useShareActions } from './ShareActions';
 import { Button } from './ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 
 export function QuickShare({ trip, className }: { trip: Trip; className: string }) {
@@ -93,11 +94,16 @@ function QuickLinks({ trip }: { trip: Trip }) {
     <div className="space-y-3 border-t border-border-subtle pt-3">
       <div className="flex items-center justify-between gap-2 text-sm font-bold">
         <span>Link chỉ xem</span>
-        <select aria-label="Thời hạn link" value={ttl} disabled={busy}
-          className="min-h-11 rounded-tile border-2 border-border bg-card px-3 text-sm"
-          onChange={event => setTtl(event.target.value as ShareTtl)}>
-          {TTL_OPTIONS.map(option => <option value={option.value} key={option.value}>{option.label}</option>)}
-        </select>
+        <Select value={ttl} disabled={busy} onValueChange={value => setTtl(value as ShareTtl)}>
+          <SelectTrigger aria-label="Thời hạn link" className="w-auto">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="end">
+            {TTL_OPTIONS.map(option => (
+              <SelectItem value={option.value} key={option.value}>{option.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <p role="status" className="text-xs text-muted-foreground">
         {error || (busy ? 'Đang chuẩn bị link…' : loading ? 'Đang kiểm tra link…' : syncing ? 'Đang đồng bộ…' : saved

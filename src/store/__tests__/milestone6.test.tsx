@@ -325,12 +325,16 @@ describe('Milestone 6: Share links, read-only /s viewer, revocation/expiry & RLS
     expect(adapter.shares.size).toBe(1);
     const [id] = adapter.shares.keys();
     const url = writeText.mock.calls[0][0];
-    await user.selectOptions(screen.getByLabelText('Thời hạn link'), '24h');
+    await user.click(screen.getByRole('combobox', { name: 'Thời hạn link' }));
+    await user.click(await screen.findByRole('option', { name: '24 giờ' }));
+    await waitFor(() => expect(screen.queryByRole('listbox', { hidden: true })).not.toBeInTheDocument());
     await waitFor(() => expect(copy).toBeEnabled());
     await user.click(copy);
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
     expect(writeText.mock.calls[1][0]).not.toBe(url);
-    await user.selectOptions(screen.getByLabelText('Thời hạn link'), '7d');
+    await user.click(screen.getByRole('combobox', { name: 'Thời hạn link' }));
+    await user.click(await screen.findByRole('option', { name: '7 ngày' }));
+    await waitFor(() => expect(screen.queryByRole('listbox', { hidden: true })).not.toBeInTheDocument());
     await screen.findByText(/Dùng lại link/);
     await user.click(copy);
     expect(writeText.mock.calls[2][0]).toBe(url);
@@ -372,15 +376,15 @@ describe('Milestone 6: Share links, read-only /s viewer, revocation/expiry & RLS
     Object.defineProperty(navigator, 'share', { configurable: true, value: share });
     try {
       renderWithSync(adapter, '/report');
-      expect(screen.getAllByTestId(/^settlement-/).map(el => el.dataset.testid)).toEqual(['settlement-Chi', 'settlement-Bình']);
+      expect(screen.getAllByTestId(/^settlement-/).map(el => el.dataset.testid)).toEqual(['settlement-Chi', 'settlement-An', 'settlement-Bình']);
       expect(screen.getByText('Hà')).not.toBeVisible();
       await user.click(screen.getByText('Đã cân (1)'));
       expect(screen.getByText('Hà')).toBeVisible();
       await user.click(screen.getByRole('button', { name: 'Chia sẻ quyết toán' }));
       const { text } = share.mock.calls[0][0];
-      expect(text).toContain('Chi trả cho An 1.000.000');
-      expect(text).toContain('An hoàn cho Bình 500.000');
-      expect(text.indexOf('Chi trả cho An')).toBeLessThan(text.indexOf('An hoàn cho Bình'));
+      expect(text).toContain('Chi đóng thêm 1.000.000');
+      expect(text).toContain('Bình nhận 500.000');
+      expect(text.indexOf('Phần còn thiếu')).toBeLessThan(text.indexOf('Nhận lại từ quỹ'));
       expect(text).not.toMatch(/11.823|Private Place|#t=/);
       expect(writeText).not.toHaveBeenCalled();
       expect(adapter.shares.size).toBe(0);

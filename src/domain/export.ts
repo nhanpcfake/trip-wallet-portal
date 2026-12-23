@@ -1,5 +1,5 @@
 import { getCategoryById } from './categories';
-import { formatDateDDMMYYYY, formatSettlementLabel, formatVnd, groupSettlements, normalizeVietnameseSearch } from './format';
+import { formatDateDDMMYYYY, formatVnd, groupSettlements, normalizeVietnameseSearch } from './format';
 import { calculateTripSummary } from './money';
 import type { AppData, Category, Trip } from './types';
 
@@ -19,12 +19,15 @@ export function formatTripShareText(trip: Trip): string {
     'QUYẾT TOÁN',
   ];
 
-  const { transfers, settled } = groupSettlements(summary.settlements);
-  for (const item of transfers) {
-    const marker = item.direction === 'pay_host' ? '🔴' : '🟢';
-    lines.push(`${marker} ${formatSettlementLabel(item, hostName)} ${formatVnd(item.amount)}`);
+  const { groups, settled } = groupSettlements(summary.orderedMembers);
+  for (const group of groups) {
+    const marker = group.direction === 'contribute' ? '🔴' : '🟢';
+    lines.push(`${marker} ${group.title} ${formatVnd(group.total)}`);
+    for (const item of group.members) {
+      lines.push(`• ${item.memberName} ${item.action} ${formatVnd(item.amount)}`);
+    }
   }
-  for (const item of settled) lines.push(`⚪ ${formatSettlementLabel(item, hostName)}`);
+  for (const item of settled) lines.push(`⚪ ${item.name} đã cân`);
   if (!summary.settlements.length) lines.push('Không có khoản cần chuyển.');
 
   return lines.join('\n');

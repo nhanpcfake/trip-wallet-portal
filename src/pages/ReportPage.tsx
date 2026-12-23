@@ -1,16 +1,15 @@
-import { ArrowDown, ArrowUp, CheckCircle2, ChevronDown } from 'lucide-react';
+import { SettlementList } from '@/components/SettlementList';
+import { ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   calculateCategorySpending,
   calculateTripSummary,
-  formatSettlementLabel,
-  groupSettlements,
   formatVnd,
 } from '@/domain';
 import { SettlementShare } from '@/components/ShareActions';
 import { CategoryChart } from '@/components/CategoryChart';
-import { MemberSummaryCard } from '@/components/MemberSummaryCard';
+import { MemberSummaryList } from '@/components/MemberSummaryList';
 import { SlideCommit } from '@/components/SlideCommit';
 import { cn } from '@/lib/utils';
 import { selectActiveTrip, useTripStore } from '@/store/useTripStore';
@@ -55,7 +54,6 @@ export function ReportPage() {
 
   if (!trip || !summary) return null;
 
-  const { transfers, settled } = groupSettlements(summary.settlements);
   const hostName = summary.memberSummaries[trip.hostId]?.name ?? 'Chủ xị';
 
   return (
@@ -87,39 +85,7 @@ export function ReportPage() {
 
       <section className="space-y-3 rounded-card border-[3px] border-border bg-card p-4 shadow-card">
         <h2 className="text-base font-bold">Quyết toán</h2>
-        {transfers.length === 0 && (
-          <p className="flex items-center gap-2 text-sm">
-            <CheckCircle2 className="shrink-0 text-positive" size={18} />
-            {settled.length ? 'Cả nhóm đã cân. Không cần chuyển tiền.' : 'Chuyến chỉ có mình chủ xị.'}
-          </p>
-        )}
-        {transfers.map(item => {
-          const paying = item.direction === 'pay_host';
-          const Icon = paying ? ArrowUp : ArrowDown;
-          return (
-            <div key={item.memberId} data-testid={'settlement-' + item.memberName}
-              className="flex items-center gap-2 text-sm">
-              <span className={cn('grid size-8 shrink-0 place-items-center rounded-full border-2 border-border',
-                paying ? 'bg-negative-soft text-negative' : 'bg-positive-soft text-positive')}>
-                <Icon size={16} aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1 font-semibold wrap-anywhere">{formatSettlementLabel(item, hostName)}</span>
-              <strong className={cn('max-w-[48%] text-right tabular-nums wrap-anywhere',
-                paying ? 'text-negative' : 'text-positive')}>{formatVnd(item.amount)}</strong>
-            </div>
-          );
-        })}
-        {settled.length > 0 && (
-          <details className="group text-sm">
-            <summary className="flex min-h-11 cursor-pointer items-center justify-between font-semibold text-muted-foreground">
-              Đã cân ({settled.length}) <ChevronDown size={16} className="group-open:rotate-180" />
-            </summary>
-            <p className="wrap-anywhere">{settled.map(item => item.memberName).join(', ')}</p>
-          </details>
-        )}
-        <p className="border-t border-border-subtle pt-3 text-xs text-muted-foreground wrap-anywhere">
-          Số dư của {hostName} sau quyết toán <strong className="text-foreground">{formatVnd(summary.hostKeptAfterSettlement)}</strong>
-        </p>
+        <SettlementList members={summary.orderedMembers} />
         <SettlementShare trip={trip} />
       </section>
 
@@ -131,14 +97,12 @@ export function ReportPage() {
         {chartOpen && <CategoryChart data={categorySpending} />}
       </details>
 
-      <details onToggle={event => setMembersOpen(event.currentTarget.open)} className="group space-y-3">
-        <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-panel border-2 border-border bg-card px-4 text-sm font-bold shadow-surface">
+      <details onToggle={event => setMembersOpen(event.currentTarget.open)} className="group rounded-panel border-2 border-border bg-card px-4 shadow-surface">
+        <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 text-sm font-bold">
           Chi tiết từng thành viên ({summary.orderedMembers.length})
           <ChevronDown size={18} className="group-open:rotate-180" />
         </summary>
-        {membersOpen && summary.orderedMembers.map(member => (
-          <MemberSummaryCard key={member.memberId} member={member} />
-        ))}
+        {membersOpen && <MemberSummaryList members={summary.orderedMembers} />}
       </details>
 
       {/* Finish & archive */}

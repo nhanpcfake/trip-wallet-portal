@@ -295,6 +295,14 @@
   }
 }
 
+/* Animate UI overlaps the old and new labels while switching avatars. */
+[data-floating-ui-portal]:has(.avatar-name-tooltip) {
+  position: absolute;
+  inset: 0;
+  overflow-x: clip;
+  pointer-events: none;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;

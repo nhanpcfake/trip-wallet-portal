@@ -12,7 +12,7 @@ test('home shortcuts, direct bill editing and swipe with confirmation', async ({
   const later = page.getByRole('button', { name: 'Để sau' });
   if (await later.isVisible()) await later.click();
 
-  await page.getByLabel('Thành viên chuyến đi').getByText('Chi', { exact: true }).click();
+  await page.getByLabel('Thành viên chuyến đi').getByRole('link', { name: 'Chi', exact: true }).click();
   await expect(page.getByTestId('member-card-Chi')).toBeFocused();
   await expect(page.getByTestId('member-card-Chi')).toBeInViewport();
   await page.getByLabel('Quay lại trang chủ').click();
@@ -40,4 +40,39 @@ test('home shortcuts, direct bill editing and swipe with confirmation', async ({
   await expect(page.getByText('Xóa hóa đơn này?')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(bill).toBeVisible();
+});
+
+test('switching avatar tooltips keeps the page within the viewport', async ({ page }) => {
+  await page.route('**/rest/v1/**', route => route.abort());
+  await page.goto('/setup');
+  await page.getByLabel('Tên chuyến').fill('Đà Lạt');
+  await page.getByLabel(/Thành viên/).fill('Đỗ, Kim, Huấn, Khang, Phương, Dũng');
+  await page.getByRole('button', { name: '500k' }).click();
+  await page.getByRole('button', { name: 'BẮT ĐẦU NGAY' }).click();
+  const later = page.getByRole('button', { name: 'Để sau' });
+  if (await later.isVisible()) await later.click();
+
+  const group = page.getByRole('region', { name: 'Thành viên chuyến đi' });
+  await group.getByRole('link', { name: 'Kim' }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('Kim');
+  // The overflow can disappear before the transition ends.
+  const measure = await page.evaluateHandle(() => {
+    const root = document.documentElement;
+    let max = 0;
+    let frame = 0;
+    function sample() {
+      max = Math.max(max, root.scrollWidth - root.clientWidth);
+      frame = requestAnimationFrame(sample);
+    }
+    sample();
+    return () => {
+      cancelAnimationFrame(frame);
+      return max;
+    };
+  });
+  await group.getByText('+2').hover();
+  await expect(page.getByRole('tooltip')).toContainText('Xem tất cả');
+  await group.getByRole('link', { name: 'Huấn' }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('Huấn');
+  expect(await measure.evaluate(stop => stop())).toBe(0);
 });

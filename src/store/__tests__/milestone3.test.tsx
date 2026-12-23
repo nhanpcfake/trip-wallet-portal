@@ -125,8 +125,9 @@ describe('Milestone 3: Members, Report, EditTrip & 4-person UI scenario', () => 
     await user.click(screen.getByText('Chi tiêu theo hạng mục'));
     expect(await screen.findByTestId('chart-donut')).toBeVisible();
 
-    expect(screen.queryByTestId('settlement-A')).not.toBeInTheDocument();
-    expect(screen.getByTestId('settlement-B').textContent).toContain('A hoàn cho B');
+    expect(screen.getByTestId('settlement-A')).toHaveTextContent('A giữ lại 600.000');
+    expect(screen.getByText('Nhận lại từ quỹ').parentElement).toHaveTextContent('2.700.000');
+    expect(screen.getByTestId('settlement-B')).toHaveTextContent('B nhận');
     expect(screen.getByTestId('settlement-B').textContent).toContain('600.000');
     expect(screen.getByTestId('settlement-C').textContent).toContain('600.000');
     expect(screen.getByTestId('settlement-D').textContent).toContain('900.000');

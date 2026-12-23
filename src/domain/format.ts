@@ -1,18 +1,29 @@
-import type { SettlementItem } from './types';
+import type { MemberSummary } from './types';
 
-export function groupSettlements(items: SettlementItem[]) {
-  const transfers = [
-    ...items.filter(item => item.direction === 'pay_host'),
-    ...items.filter(item => item.direction === 'host_refund'),
-  ];
-  const settled = items.filter(item => item.direction === 'settled');
-  return { transfers, settled };
+export function settlementAction({ balance }: MemberSummary) {
+  if (balance === 0) return 'đã cân';
+  if (balance < 0) return 'đóng thêm';
+  return 'nhận';
 }
 
-export function formatSettlementLabel(item: SettlementItem, hostName: string): string {
-  if (item.direction === 'pay_host') return `${item.memberName} trả cho ${hostName}`;
-  if (item.direction === 'host_refund') return `${hostName} hoàn cho ${item.memberName}`;
-  return `${item.memberName} đã cân`;
+// Include the host's share here. The transfer ledger excludes self-transfers.
+export function groupSettlements(members: MemberSummary[]) {
+  const groups = (['contribute', 'receive'] as const).map(direction => {
+    const paying = direction === 'contribute';
+    const rows = members.filter(m => paying ? m.balance < 0 : m.balance > 0).map(m => ({
+      memberId: m.memberId,
+      memberName: m.name,
+      amount: Math.abs(m.balance),
+      action: settlementAction(m),
+    }));
+    return {
+      direction,
+      members: rows,
+      title: paying ? 'Phần còn thiếu' : 'Quỹ còn lại',
+      total: rows.reduce((sum, row) => sum + row.amount, 0),
+    };
+  }).filter(group => group.members.length > 0);
+  return { groups, settled: members.filter(m => m.balance === 0) };
 }
 
 const vndFormatter = new Intl.NumberFormat('vi-VN', {
