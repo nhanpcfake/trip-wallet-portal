@@ -15,8 +15,8 @@ Tài liệu này ghi nhận các lựa chọn đơn giản nhất cho những đ
 6. **Xác nhận "Sài riêng" và "Đóng thêm" trên màn hình thành viên:**
    - Dùng modal/sheet nhập liệu gọn nhẹ (NumPad hoặc bàn phím số) kèm mô tả tùy chọn và ngày, tái sử dụng kiểm tra số nguyên dương của `src/domain`.
 7. **Token chia sẻ và khôi phục:**
-   - Recovery key (`#k=`) và share token (`#t=`) đều sinh 32 byte ngẫu nhiên qua `crypto.getRandomValues` rồi mã hóa base64url (43 ký tự không padding).
-8. **Ảnh bìa nhúng trong JSON sao lưu:**
-   - File JSON xuất toàn bộ `AppData` kèm trường tùy chọn `coverDataUrls: Record<string, string>` (base64 data URL cho `coverLocalId`) để khi nhập lại khôi phục cả ảnh bìa cục bộ vào IndexedDB mà không phá vỡ `schemaVersion: 1`.
+   - Khóa ví nội bộ và share token (`#t=`) đều sinh 32 byte ngẫu nhiên qua `crypto.getRandomValues` rồi mã hóa base64url (43 ký tự không padding).
+8. **Khôi phục ví bằng số điện thoại**
+   - Dùng số đã lưu để lấy lại ví trên máy khác. Không tự chuyển các ví cũ sang chế độ này. Chủ ví phải lưu lại số trên máy còn khóa và được cảnh báo về quyền truy cập trước khi bật.
 9. **Biểu tượng giao diện (`lucide-react`):**
    - Dùng `lucide-react` cho toàn bộ icon giao diện để tree-shake gọn nhẹ (tránh tải font `material-symbols` ~4.75 MB khi offline). Trường `Category.icon` vẫn giữ nguyên khóa định danh dữ liệu (`restaurant`, `directions_bus`, `bed`, `local_activity`, `shopping_bag`, `more_horiz`, `label`) và ánh xạ sang icon `lucide-react` qua `CategoryIcon`.

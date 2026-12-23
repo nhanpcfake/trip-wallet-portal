@@ -64,8 +64,8 @@ export class SyncNetworkError extends Error {
 export interface SyncAdapter {
   // undefined: older server without status support. null: no phone linked.
   recoveryPhoneHint(vaultKey: string): Promise<string | null | undefined>;
-  setPhoneRecovery(vaultKey: string, phone: string, pin: string): Promise<boolean>;
-  recoverByPhone(phone: string, pin: string): Promise<string | null>;
+  setPhoneRecovery(vaultKey: string, phone: string): Promise<boolean>;
+  recoverByPhone(phone: string): Promise<string | null>;
   pushVault(
     key: string,
     data: AppData,

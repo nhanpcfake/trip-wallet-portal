@@ -173,12 +173,12 @@ Chủ xị không có giao dịch với chính mình. Số tiền chủ xị cò
 | `/report` | Donut khi ≤ 5 hạng mục có chi, bar khi > 5; tổng đã đóng, quỹ còn lại; thẻ từng thành viên; danh sách quyết toán; **KẾT THÚC & LƯU** (có xác nhận) |
 | `/history` | Chuyến đã kết thúc, tìm không dấu, xóa (có xác nhận) |
 | `/history/:id` | Tổng quan, quyết toán, timeline chi tiêu, xuất văn bản/CSV, xóa |
-| `/settings` | Theme Sáng/Tối/Auto, thành viên, chia sẻ, sao lưu và khôi phục, phiên bản |
+| `/settings` | Theme Sáng/Tối/Auto, thành viên, chia sẻ, khôi phục bằng số điện thoại, phiên bản |
 | `/edit-trip` | Tên, ảnh bìa, ngày bắt đầu, chủ xị. Mức đóng chỉ hiển thị |
 | `/members` | Thêm (kèm số tiền đóng), đổi tên, bật/tắt **THAM GIA / RÚT LUI** (có xác nhận), thêm/sửa/xóa khoản **Đóng thêm** và **Sài riêng** |
 | `/share` | Tạo, sao chép, thu hồi link xem |
 | `/s` | Trang người xem, chỉ đọc; token trong fragment `#t=` |
-| `/restore` | Khôi phục; khóa trong fragment `#k=` |
+| `/restore` | Nhập số điện thoại đã lưu để khôi phục ví |
 
 Điều hướng:
 
@@ -216,12 +216,10 @@ Chủ xị không có giao dịch với chính mình. Số tiền chủ xị cò
 
 - Nguồn dữ liệu gốc: `AppData` trong IndexedDB trên máy chủ xị.
 - Gọi `navigator.storage.persist()`; gợi ý "Thêm vào màn hình chính" trên iOS. Không coi đây là bảo đảm an toàn dữ liệu.
-- **Khôi phục bằng SĐT và PIN 4 số** là tùy chọn cho cả ví. Khi chủ ví thiết lập bằng khóa gốc, server lưu số đã che ba chữ số giữa, HMAC của số, hash bcrypt của thông tin xác thực có pepper và bản mã khóa khôi phục trong schema riêng. Không lưu PIN trong AppData.
-- **Mã khôi phục** gồm 32 byte ngẫu nhiên mã hóa base64url. Chỉ hiển thị và sao chép mã. Vẫn nhận link cũ dạng `/restore#k=<recoveryKey>`. Sau khi tạo chuyến đầu tiên, chỉ mời thiết lập SĐT và PIN. Mã dự phòng có trong Cài đặt → Tùy chọn nâng cao → Mã khôi phục. Ai có mã này đọc và ghi được toàn bộ dữ liệu.
+- **Khôi phục bằng số điện thoại** là tùy chọn cho cả ví. Chủ ví lưu số di động Việt Nam trên thiết bị có khóa ví. Mỗi số gắn với một ví. Trước khi bật, ứng dụng cảnh báo ai biết số cũng có thể mở, sửa và xóa dữ liệu, kể cả vị trí hóa đơn. Ví cũ phải bật lại. Giữ bước xác nhận khi ghi đè dữ liệu trên máy.
 - **Đồng bộ:** sau mỗi thay đổi, debounce khoảng 3 giây rồi đẩy `AppData`. Lỗi hoặc offline thì giữ cờ `dirty`, thử lại khi có mạng hoặc mở app.
 - **Xung đột:** gửi kèm `revision`. Máy chủ từ chối nếu lệch; app hỏi người dùng giữ bản trên máy hay bản trên cloud. Không tự ghi đè.
 - Hiển thị `Đã sao lưu lúc …`, `Chưa đồng bộ` hoặc `Không kết nối được máy chủ`.
-- **File JSON:** xuất/nhập toàn bộ `AppData`; khi nhập phải kiểm tra schema và hỏi xác nhận trước khi ghi đè. Ảnh bìa cục bộ được nhúng base64 trong file.
 - Lớp đồng bộ đặt sau interface `SyncAdapter` để đổi dịch vụ được.
 
 ## 9. Supabase
@@ -322,7 +320,7 @@ QUYẾT TOÁN
 | 1 | Khung dự án, `src/domain`, test | Mọi test mục 5.3 và bất biến mục 5 đạt |
 | 2 | Store, `/setup`, `/`, sheet chi tiêu, `/expenses` | Tạo chuyến, thêm/sửa/xóa hóa đơn, tải lại trang không mất dữ liệu |
 | 3 | `/members`, `/report`, `/edit-trip` | Chạy đúng kịch bản 4 người trên giao diện |
-| 4 | `/history`, xuất văn bản/CSV, JSON, `/settings`, PWA | Dùng được khi offline; xuất rồi nhập JSON ra dữ liệu y hệt |
+| 4 | `/history`, xuất văn bản/CSV, `/settings`, PWA | Dùng được khi offline và xuất được báo cáo |
 | 5 | Supabase: migration, RPC, đồng bộ, khôi phục | Khôi phục được trên trình duyệt trống; xung đột không ghi đè âm thầm |
 | 6 | Chia sẻ, ảnh bìa, keep-alive, README, deploy | Link hết hạn/thu hồi không xem được; không truy cập trực tiếp được bảng bằng anon key |
 

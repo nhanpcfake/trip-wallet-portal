@@ -19,7 +19,7 @@ import {
 import { defaultSupabaseAdapter } from './SupabaseSyncAdapter';
 import { generateRandomSecretBase64Url } from './keys';
 
-type RecoveryDialogSource = 'first-trip' | 'settings' | 'phone-status' | 'token' | null;
+type RecoveryDialogSource = 'first-trip' | 'settings' | null;
 
 interface SyncContextValue {
   enabled: boolean;

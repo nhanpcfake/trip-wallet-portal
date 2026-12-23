@@ -5,13 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '@/App';
 import { ToastProvider } from '@/components/ToastProvider';
 import {
-  addExpenseToTrip,
   cloneDefaultCategories,
   createTripRecord,
   parseStrictDateDDMMYYYY,
 } from '@/domain';
-import { buildBackupJson, parseBackupJson } from '@/lib/backupJson';
-import { getLocalCover, idbStateStorage, saveLocalCover } from '@/storage/idb';
+import { idbStateStorage } from '@/storage/idb';
 import { useTripStore } from '@/store/useTripStore';
 import { SyncProvider } from '@/sync/SyncContext';
 
@@ -27,7 +25,7 @@ function renderAt(initialPath: string) {
   );
 }
 
-describe('Milestone 4: History, accent-insensitive search, Exports, JSON round-trip & Settings', () => {
+describe('Milestone 4: History, accent-insensitive search, Exports & Settings', () => {
   beforeEach(async () => {
     window.matchMedia =
       window.matchMedia ||
@@ -56,50 +54,10 @@ describe('Milestone 4: History, accent-insensitive search, Exports, JSON round-t
     });
   });
 
-  it('exports and imports JSON backup producing identical AppData and restoring local covers', async () => {
-    let trip = createTripRecord({
-      name: 'Đà Lạt Mùa Thu',
-      memberNames: ['An', 'Bình'],
-      startDate: parseStrictDateDDMMYYYY('15/08/2026'),
-      contributionPerPerson: 1_000_000,
-      coverLocalId: 'cover-1',
-      now: 10_000,
-    });
-    // Force coverLocalId explicitly
-    trip = { ...trip, coverLocalId: 'cover-1' };
-    trip = addExpenseToTrip(trip, {
-      amount: 300_000,
-      categoryId: 'food',
-      description: 'Lẩu bò',
-      date: 20_000,
-      splitBetween: trip.members.map((m) => m.id),
-    });
-
-    await saveLocalCover('cover-1', 'data:image/jpeg;base64,AAAA');
-
-    const initialAppData = {
-      schemaVersion: 1 as const,
-      activeTripId: trip.id,
-      trips: { [trip.id]: trip },
-      categories: cloneDefaultCategories(),
-    };
-
-    const jsonText = await buildBackupJson(initialAppData);
-    const parsed = parseBackupJson(jsonText);
-
-    expect(parsed.appData).toEqual(initialAppData);
-    expect(parsed.coverDataUrls['cover-1']).toBe('data:image/jpeg;base64,AAAA');
-
-    await useTripStore
-      .getState()
-      .replaceAppData(parsed.appData, parsed.coverDataUrls);
-
-    expect(useTripStore.getState().appData).toEqual(initialAppData);
-    expect(await getLocalCover('cover-1')).toBe('data:image/jpeg;base64,AAAA');
-
-    // Invalid JSON rejected
-    expect(() => parseBackupJson('not json')).toThrow();
-    expect(() => parseBackupJson('{"schemaVersion": 99}')).toThrow();
+  it('does not offer file or token recovery when sync is disabled', () => {
+    renderAt('/settings');
+    expect(screen.queryByText(/JSON|Mã khôi phục|Sao lưu bằng tệp/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('json-import-input')).not.toBeInTheDocument();
   });
 
   it('filters archived trips without Vietnamese accents, views detail, exports text/CSV, and changes theme in Settings', async () => {

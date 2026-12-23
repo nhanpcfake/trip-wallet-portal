@@ -54,7 +54,7 @@ describe('Supabase env config & publishable key header adaptation', () => {
 it('skips phone hints on older servers and reads them after migration', async () => {
   const request = vi.fn()
     .mockResolvedValueOnce(Response.json({ ok: true }))
-    .mockResolvedValueOnce(Response.json({ ok: true, recovery_phone_hint: true }))
+    .mockResolvedValueOnce(Response.json({ ok: true, phone_only_recovery: true }))
     .mockResolvedValueOnce(Response.json('0912 *** 678'));
   vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_demo');

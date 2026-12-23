@@ -27,7 +27,7 @@ import { MemberSummaryList } from '@/components/MemberSummaryList';
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { downloadTextFile } from '@/lib/backupJson';
+import { downloadTextFile } from '@/lib/downloadTextFile';
 import { cn } from '@/lib/utils';
 import { useTripStore } from '@/store/useTripStore';
 import { useSync } from '@/sync/SyncContext';

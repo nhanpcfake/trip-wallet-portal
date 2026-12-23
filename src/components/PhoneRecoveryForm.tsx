@@ -10,7 +10,6 @@ type Props =
   | {
       mode: 'restore';
       busy: boolean;
-      onPending: (pending: boolean) => void;
       onStart: () => void;
       onFound: (key: string, phoneHint: string) => Promise<void>;
     };
@@ -19,7 +18,6 @@ export function PhoneRecoveryForm(props: Props) {
   const { adapter, syncNow } = useSync();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
-  const [invalidField, setInvalidField] = useState<string>();
   const setup = props.mode === 'setup';
   const disabled = pending || (!setup && props.busy);
 
@@ -29,21 +27,15 @@ export function PhoneRecoveryForm(props: Props) {
     const form = event.currentTarget;
     const fields = new FormData(form);
     const phone = String(fields.get('phone')).replace(/[\s.-]/g, '').replace(/^\+84/, '0');
-    const pin = String(fields.get('pin'));
     if (props.mode === 'restore') props.onStart();
-    function invalid(field: string, message: string) {
-      setInvalidField(field);
+    function invalid(message: string) {
       setError(message);
-      form.querySelector<HTMLInputElement>(`[name="${field}"]`)?.focus();
+      form.querySelector<HTMLInputElement>('[name="phone"]')?.focus();
     }
-    if (!/^0[35789]\d{8}$/.test(phone)) return invalid('phone', 'Nhập số di động Việt Nam, bắt đầu bằng 0 hoặc +84.');
-    if (!/^\d{4}$/.test(pin)) return invalid('pin', 'PIN phải gồm đúng 4 chữ số.');
-    if (setup && pin !== fields.get('confirm')) return invalid('confirm', 'Hai mã PIN chưa khớp.');
+    if (!/^0[35789]\d{8}$/.test(phone)) return invalid('Nhập số di động Việt Nam, bắt đầu bằng 0 hoặc +84.');
     const phoneHint = `${phone.slice(0, 4)} *** ${phone.slice(-3)}`;
-    setInvalidField(undefined);
     setError('');
     setPending(true);
-    if (props.mode === 'restore') props.onPending(true);
     try {
       if (props.mode === 'setup') {
         const { dirty, revision } = useTripStore.getState().sync;
@@ -54,17 +46,17 @@ export function PhoneRecoveryForm(props: Props) {
             return setError('Chưa đồng bộ xong. Hãy kiểm tra trạng thái đồng bộ rồi thử lại.');
           }
         }
-        if (!await adapter.setPhoneRecovery(props.vaultKey, phone, pin)) {
+        if (!await adapter.setPhoneRecovery(props.vaultKey, phone)) {
           return setError('Không thể liên kết. Nếu đã dùng số này cho ví khác, hãy khôi phục ví đó.');
         }
         const { sync, updateSyncMeta } = useTripStore.getState();
         if (sync.recoveryKey !== props.vaultKey) return;
-        updateSyncMeta({ recoveryPhoneHint: phoneHint });
+        updateSyncMeta({ phoneOnlyHint: phoneHint });
         form.reset();
         props.onSaved();
       } else {
-        const key = await adapter.recoverByPhone(phone, pin);
-        if (!key) return setError('Số điện thoại hoặc PIN chưa đúng, hoặc đã thử quá nhiều lần. Sai 5 lần sẽ khóa 15 phút, từ lần thứ 10 sẽ khóa 24 giờ.');
+        const key = await adapter.recoverByPhone(phone);
+        if (!key) return setError('Không tìm thấy ví đã bật khôi phục bằng số này.');
         form.reset();
         await props.onFound(key, phoneHint);
       }
@@ -72,57 +64,24 @@ export function PhoneRecoveryForm(props: Props) {
       setError('Không thể kết nối dịch vụ khôi phục. Vui lòng thử lại sau.');
     } finally {
       setPending(false);
-      if (props.mode === 'restore') props.onPending(false);
     }
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4 text-sm"
-      onInput={() => {
-        setError('');
-        setInvalidField(undefined);
-      }}
-    >
+    <form onSubmit={submit} noValidate className="space-y-4 text-sm" onInput={() => setError('')}>
       <InputField
         id={`${props.mode}-phone`}
         label="Số điện thoại"
         name="phone"
         type="tel"
-        autoComplete="username"
+        autoComplete="tel"
         placeholder="Ví dụ: 0912 345 678"
         required
         disabled={disabled}
-        error={invalidField === 'phone' ? error : undefined}
+        error={error}
       />
-      <InputField
-        id={`${props.mode}-pin`}
-        label="PIN 4 số"
-        name="pin"
-        type="password"
-        inputMode="numeric"
-        autoComplete={setup ? 'new-password' : 'current-password'}
-        placeholder={setup ? 'Tạo mã PIN gồm 4 chữ số' : 'Nhập mã PIN đã lưu'}
-        required
-        disabled={disabled}
-        error={invalidField === 'pin' ? error : undefined}
-      />
-      {setup && (
-        <InputField
-          id="setup-confirm-pin"
-          label="Nhập lại PIN"
-          name="confirm"
-          type="password"
-          inputMode="numeric"
-          autoComplete="new-password"
-          placeholder="Nhập lại mã PIN vừa tạo"
-          required
-          disabled={disabled}
-          error={invalidField === 'confirm' ? error : undefined}
-        />
-      )}
-      {error && !invalidField && <p role="alert" className="font-semibold text-negative">{error}</p>}
       <Button type="submit" className="w-full whitespace-normal px-2" disabled={disabled}>
-        {pending ? 'Đang xử lý…' : setup ? (props.editing ? 'Lưu thay đổi' : 'Lưu số điện thoại và PIN') : 'Khôi phục dữ liệu'}
+        {pending ? 'Đang xử lý…' : setup ? (props.editing ? 'Lưu thay đổi' : 'Lưu số điện thoại') : 'Khôi phục dữ liệu'}
       </Button>
     </form>
   );

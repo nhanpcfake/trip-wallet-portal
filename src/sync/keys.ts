@@ -21,19 +21,6 @@ export function extractFragmentToken(hash: string, key: 'k' | 't'): string | nul
   return val ? val.trim() : null;
 }
 
-export function parseRestoreInput(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-
-  if (trimmed.includes('#')) {
-    const hashPart = trimmed.slice(trimmed.indexOf('#'));
-    const extracted = extractFragmentToken(hashPart, 'k');
-    return extracted && isValidSecretBase64Url(extracted) ? extracted : null;
-  }
-
-  return isValidSecretBase64Url(trimmed) ? trimmed : null;
-}
-
 export function buildShareLink(token: string, origin?: string): string {
   const base =
     origin ??

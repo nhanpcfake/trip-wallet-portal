@@ -210,7 +210,7 @@ describe('Milestone 5: Sync, conflict detection, and empty-browser restore', () 
     });
   });
 
-  it.each(['token', 'link', 'phone'])('syncs and restores via %s on a clean browser', async (method) => {
+  it('syncs and restores by phone alone on a clean browser', async () => {
     const user = userEvent.setup();
     const adapter = new InMemorySyncAdapter();
 
@@ -222,44 +222,21 @@ describe('Milestone 5: Sync, conflict detection, and empty-browser restore', () 
     await user.click(screen.getByRole('button', { name: 'BẮT ĐẦU NGAY' }));
 
     // Recovery key modal appears after creating first trip
-    expect(await screen.findByLabelText('PIN 4 số')).toBeInTheDocument();
+    const phone = await screen.findByLabelText('Số điện thoại');
     const key = useTripStore.getState().sync.recoveryKey!;
     expect(isValidSecretBase64Url(key)).toBe(true);
-    expect(key.length).toBeGreaterThanOrEqual(43);
-
-    if (method === 'phone') {
-      adapter.setPhoneRecovery.mockResolvedValue(true);
-      await user.type(screen.getByLabelText('Số điện thoại'), '+84 912 345 678');
-      await user.type(screen.getByLabelText('PIN 4 số'), '0123');
-      await user.type(screen.getByLabelText('Nhập lại PIN'), '0124');
-      const save = screen.getByRole('button', { name: 'Lưu số điện thoại và PIN' });
-      await user.click(save);
-      expect(adapter.setPhoneRecovery).not.toHaveBeenCalled();
-      await user.clear(screen.getByLabelText('Nhập lại PIN'));
-      await user.type(screen.getByLabelText('Nhập lại PIN'), '0123');
-      await user.click(save);
-      expect(adapter.setPhoneRecovery).toHaveBeenCalledWith(key, '0912345678', '0123');
-      expect(useTripStore.getState().sync.recoveryPhoneHint).toBe('0912 *** 678');
-      adapter.recoveryPhoneHint.mockRejectedValue(new Error('Offline'));
-      await user.click(screen.getByText('Cài đặt'));
-      expect(await screen.findByText('Đã thiết lập trên máy này')).toBeInTheDocument();
-      await user.click(screen.getByText('SĐT và PIN · 0912 *** 678'));
-      expect(screen.queryByLabelText('PIN 4 số')).not.toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Đổi SĐT hoặc PIN' }));
-      expect(screen.getByRole('button', { name: 'Lưu thay đổi' })).toBeInTheDocument();
-    } else {
-      expect(screen.queryByText(/restore#k=/)).not.toBeInTheDocument();
-      expect(screen.queryByText('Mã khôi phục')).not.toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Để sau' }));
-      await user.click(screen.getByText('Cài đặt'));
-      expect(await screen.findByText('Thiết lập SĐT và PIN')).toBeInTheDocument();
-      await user.click(screen.getByText('Tùy chọn nâng cao'));
-      await user.click(await screen.findByRole('button', { name: 'Mã khôi phục' }));
-      await user.click(screen.getByRole('button', { name: 'Sao chép mã' }));
-      expect(screen.getByText(key)).toBeInTheDocument();
-      expect(await navigator.clipboard.readText()).toBe(key);
-      await user.keyboard('{Escape}');
-    }
+    expect(screen.queryByLabelText(/PIN/)).not.toBeInTheDocument();
+    adapter.setPhoneRecovery.mockResolvedValue(true);
+    await user.type(phone, '+84 912 345 678');
+    await user.click(screen.getByRole('button', { name: 'Lưu số điện thoại' }));
+    expect(adapter.setPhoneRecovery).toHaveBeenCalledWith(key, '0912345678');
+    expect(useTripStore.getState().sync.phoneOnlyHint).toBe('0912 *** 678');
+    adapter.recoveryPhoneHint.mockRejectedValue(new Error('Offline'));
+    await user.click(screen.getByText('Cài đặt'));
+    expect(await screen.findByText('Đã thiết lập trên máy này')).toBeInTheDocument();
+    expect(screen.queryByText(/JSON|Tùy chọn nâng cao|Mã khôi phục/)).not.toBeInTheDocument();
+    await user.click(screen.getByText('0912 *** 678 · Đổi số'));
+    expect(screen.getByRole('button', { name: 'Lưu thay đổi' })).toBeInTheDocument();
 
     // Wait for debounced auto-push
     await waitFor(() => {
@@ -294,37 +271,22 @@ describe('Milestone 5: Sync, conflict detection, and empty-browser restore', () 
     const unsubscribe = useTripStore.subscribe(({ appData, sync }) => {
       if (Object.keys(appData.trips).length) observedKeys.add(sync.recoveryKey);
     });
-    if (method === 'phone') {
-      renderWithSync(adapter, '/restore', 30);
-      adapter.recoverByPhone.mockResolvedValueOnce(null).mockResolvedValueOnce(key);
-      await user.type(screen.getByLabelText('Số điện thoại'), '0912345678');
-      const pin = screen.getByLabelText('PIN 4 số');
-      const find = screen.getByRole('button', { name: 'Khôi phục dữ liệu' });
-      await user.type(pin, '123');
-      await user.click(find);
-      expect(adapter.recoverByPhone).not.toHaveBeenCalled();
-      await user.type(pin, '4');
-      await user.click(find);
-      expect(await screen.findByText(/PIN chưa đúng/)).toBeInTheDocument();
-      expect(useTripStore.getState().sync.recoveryKey).toBeNull();
-      await user.clear(pin);
-      await user.type(pin, '0123');
-      await user.click(find);
-      expect(adapter.recoverByPhone).toHaveBeenLastCalledWith('0912345678', '0123');
-    } else {
-      if (method === 'token') {
-        renderWithSync(adapter, '/restore', 30);
-        await user.click(screen.getByText('Dùng mã khôi phục'));
-        await user.click(screen.getByLabelText('Mã khôi phục'));
-        await user.paste();
-        await user.click(screen.getByRole('button', { name: 'Kiểm tra bản sao lưu' }));
-      } else {
-        renderWithSync(adapter, `/restore#k=${key}`, 30);
-      }
-      expect(await screen.findByText('Đã tìm thấy bản sao lưu')).toBeInTheDocument();
-      expect(screen.getByText('Sapa Cloud')).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Khôi phục ngay' }));
-    }
+    renderWithSync(adapter, `/restore#k=${key}`, 30);
+    expect(screen.queryByText(/Dùng mã|PIN/)).not.toBeInTheDocument();
+    adapter.recoverByPhone.mockResolvedValueOnce(null).mockResolvedValueOnce(key);
+    const input = screen.getByLabelText('Số điện thoại');
+    const find = screen.getByRole('button', { name: 'Khôi phục dữ liệu' });
+    await user.type(input, '0912');
+    await user.click(find);
+    expect(adapter.recoverByPhone).not.toHaveBeenCalled();
+    await user.type(input, '345679');
+    await user.click(find);
+    expect(await screen.findByText(/Không tìm thấy ví/)).toBeInTheDocument();
+    expect(useTripStore.getState().sync.recoveryKey).toBeNull();
+    await user.clear(input);
+    await user.type(input, '0912345678');
+    await user.click(find);
+    expect(adapter.recoverByPhone).toHaveBeenLastCalledWith('0912345678');
     expect(await screen.findByTestId('home-remaining-amount')).toBeInTheDocument();
     unsubscribe();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -348,18 +310,17 @@ describe('Milestone 5: Sync, conflict detection, and empty-browser restore', () 
     adapter.recoveryPhoneHint.mockResolvedValue('0987 *** 123');
     adapter.recoverByPhone.mockResolvedValue(other);
     renderWithSync(adapter, '/settings');
-    expect(await screen.findByText('SĐT và PIN · 0987 *** 123')).toBeInTheDocument();
+    expect(await screen.findByText('0987 *** 123 · Đổi số')).toBeInTheDocument();
     expect(screen.getByText('Đã thiết lập')).toBeInTheDocument();
     await user.click(screen.getByText('Khôi phục dữ liệu'));
     await user.type(screen.getByLabelText('Số điện thoại'), '0912345678');
-    await user.type(screen.getByLabelText('PIN 4 số'), '0123');
     await user.click(screen.getByRole('button', { name: 'Khôi phục dữ liệu' }));
     const confirm = await screen.findByRole('button', { name: 'Xác nhận ghi đè' });
     expect(useTripStore.getState().appData.trips[trip.id].name).toBe('Local');
     await user.click(confirm);
     await waitFor(() => expect(useTripStore.getState().sync.recoveryKey).toBe(other));
     expect(useTripStore.getState().appData.trips[trip.id].name).toBe('Remote');
-    expect(useTripStore.getState().sync.recoveryPhoneHint).toBe('0912 *** 678');
+    expect(useTripStore.getState().sync.phoneOnlyHint).toBe('0912 *** 678');
   });
 
   it('creates the vault before signing a cover and restores it on a clean device', async () => {
@@ -388,7 +349,6 @@ describe('Milestone 5: Sync, conflict detection, and empty-browser restore', () 
     renderWithSync(adapter, '/restore');
     const user = userEvent.setup();
     await user.type(screen.getByLabelText('Số điện thoại'), '0912345678');
-    await user.type(screen.getByLabelText('PIN 4 số'), '0123');
     await user.click(screen.getByRole('button', { name: 'Khôi phục dữ liệu' }));
     expect(await screen.findByAltText('Cover test')).toHaveAttribute('src', 'https://example.invalid/cover.jpg');
   });
@@ -401,7 +361,7 @@ describe('Milestone 5: Sync, conflict detection, and empty-browser restore', () 
     }, 'data:image/jpeg;base64,AAAA');
     const data = useTripStore.getState().appData;
     await adapter.pushVault(key, data, 0);
-    await useTripStore.getState().replaceAppData(data, undefined, { key, revision: 1 });
+    await useTripStore.getState().replaceAppData(data, { key, revision: 1 });
     expect(await getLocalCover(trip.coverLocalId!)).toBeTruthy();
     vi.spyOn(adapter, 'uploadCoverFile').mockRejectedValueOnce(new Error('Storage failed'))
       .mockImplementationOnce(async () => {

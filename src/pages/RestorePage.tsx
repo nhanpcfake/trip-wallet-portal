@@ -1,19 +1,16 @@
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { formatDateTimeDDMMYYYY } from '@/domain';
 import { PhoneRecoveryForm } from '@/components/PhoneRecoveryForm';
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/button';
-import { InputField } from '@/components/ui/input';
 import { clearAllShareTokens } from '@/storage/idb';
 import { useTripStore } from '@/store/useTripStore';
 import type { PullVaultResult } from '@/sync/SyncAdapter';
 import { useSync } from '@/sync/SyncContext';
-import { extractFragmentToken, parseRestoreInput } from '@/sync/keys';
 
 export function RestorePage() {
-  const location = useLocation();
   const navigate = useNavigate();
   const { enabled, adapter } = useSync();
   const localTrips = useTripStore((s) => s.appData.trips);
@@ -26,15 +23,13 @@ export function RestorePage() {
     return () => { mounted.current = false; };
   }, []);
 
-  const [inputValue, setInputValue] = useState('');
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [activePhoneHint, setActivePhoneHint] = useState<string>();
-  const [phonePending, setPhonePending] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<PullVaultResult | null>(null);
 
-  const loadFromKey = async (key: string, phoneHint?: string) => {
+  const loadFromKey = async (key: string, phoneHint: string) => {
     setLoading(true);
     setError(null);
     setPreview(null);
@@ -42,10 +37,10 @@ export function RestorePage() {
       const result = await adapter.pullVault(key);
       if (!mounted.current) return;
       if (!result) {
-        setError('Không tìm thấy dữ liệu sao lưu tương ứng với mã này.');
+        setError('Không tìm thấy ví cho số điện thoại này.');
         return;
       }
-      if (phoneHint && !Object.keys(useTripStore.getState().appData.trips).length) {
+      if (!Object.keys(useTripStore.getState().appData.trips).length) {
         await applyRestoredVault(key, result, phoneHint);
         return;
       }
@@ -61,35 +56,10 @@ export function RestorePage() {
     }
   };
 
-  useEffect(() => {
-    if (!enabled) return;
-    const hash = location.hash || window.location.hash;
-    const token = extractFragmentToken(hash, 'k');
-    if (token) {
-      setInputValue(token);
-      const valid = parseRestoreInput(token);
-      if (!valid) {
-        setError('Mã khôi phục không hợp lệ.');
-        return;
-      }
-      void loadFromKey(valid);
-    }
-  }, [enabled, location.hash]);
-
-  const handleSubmitKey = (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = parseRestoreInput(inputValue);
-    if (!parsed) {
-      setError('Mã khôi phục không hợp lệ. Hãy dán đầy đủ mã đã lưu.');
-      return;
-    }
-    void loadFromKey(parsed);
-  };
-
   const applyRestoredVault = async (key: string, result: PullVaultResult, phoneHint?: string) => {
     await clearAllShareTokens();
     if (!mounted.current) return;
-    await replaceAppData(result.data, undefined, { key, revision: result.revision, phoneHint });
+    await replaceAppData(result.data, { key, revision: result.revision, phoneHint });
     showToast('Đã khôi phục toàn bộ dữ liệu thành công!', 'success');
     navigate(result.data.activeTripId ? '/' : '/history', { replace: true });
   };
@@ -118,7 +88,7 @@ export function RestorePage() {
 
       {!enabled ? (
         <div className="rounded-card border-[3px] border-border bg-card p-5 text-sm text-muted-foreground shadow-card">
-          Chức năng đồng bộ & khôi phục đám mây đang ẩn vì chưa cấu hình Supabase. Bạn vẫn có thể khôi phục bằng file JSON trong <Link to="/settings" className="font-bold text-primary underline">Cài đặt</Link>.
+          Chưa bật đồng bộ nên không thể khôi phục ví trên thiết bị này.
         </div>
       ) : (
         <>
@@ -127,30 +97,9 @@ export function RestorePage() {
               <PhoneRecoveryForm
                 mode="restore"
                 busy={loading}
-                onPending={setPhonePending}
                 onStart={() => setError(null)}
                 onFound={loadFromKey}
               />
-              <details className="border-t border-border-subtle">
-                <summary className="cursor-pointer py-3 text-sm font-semibold">
-                  Dùng mã khôi phục
-                </summary>
-                <form onSubmit={handleSubmitKey} className="space-y-4">
-                  <InputField
-                    label="Mã khôi phục"
-                    id="restore-key-input"
-                    type="password"
-                    autoComplete="off"
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    placeholder="Dán mã khôi phục"
-                    required
-                  />
-                  <Button type="submit" disabled={loading || phonePending} className="w-full">
-                    {loading ? 'Đang kiểm tra...' : 'Kiểm tra bản sao lưu'}
-                  </Button>
-                </form>
-              </details>
             </section>
           )}
           {error && (
@@ -166,7 +115,7 @@ export function RestorePage() {
             <div className="space-y-4 rounded-card border-[3px] border-border bg-card p-5 shadow-card">
               <div className="flex items-center gap-2 text-positive">
                 <CheckCircle2 aria-hidden="true" size={20} />
-                <span className="text-sm font-bold">Đã tìm thấy bản sao lưu</span>
+                <span className="text-sm font-bold">Đã tìm thấy ví</span>
               </div>
 
               <div className="space-y-1 rounded-tile border-2 border-border bg-surface-subtle p-3.5 text-xs shadow-surface">
@@ -186,7 +135,7 @@ export function RestorePage() {
 
               {hasLocalData && (
                 <p className="text-sm font-semibold text-negative">
-                  Khôi phục sẽ thay thế toàn bộ dữ liệu chuyến đi trên máy này.
+                  Khôi phục sẽ thay thế toàn bộ dữ liệu chuyến đi trên máy này. Hãy chắc chắn bạn đã lưu số cho ví hiện tại nếu muốn mở lại.
                 </p>
               )}
               <Button
