@@ -1,3 +1,4 @@
+import { Chip } from './ui/chip';
 import { ChevronDown } from 'lucide-react';
 import { formatVnd, groupSettlements, type MemberSummary } from '@/domain';
 import { cn } from '@/lib/utils';
@@ -19,9 +20,12 @@ export function SettlementList({ members }: { members: MemberSummary[] }) {
           <ul className="divide-y divide-border-subtle px-3">
             {group.members.map(item => (
               <li key={item.memberId} data-testid={'settlement-' + item.memberName}
-                className="flex items-center justify-between gap-2 py-2">
-                <span className="min-w-0 wrap-anywhere">{item.memberName} <span className="text-muted-foreground">{item.action}</span></span>{' '}
-                <strong className="max-w-[50%] text-right tabular-nums wrap-anywhere">{formatVnd(item.amount)}</strong>
+                className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
+                <span className="min-w-0 wrap-anywhere">{item.memberName}</span>{' '}
+                <span className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5">
+                  <Chip tone={group.direction === 'contribute' ? 'negative' : 'positive'}>{item.action}</Chip>{' '}
+                  <strong className="text-right tabular-nums wrap-anywhere">{formatVnd(item.amount)}</strong>
+                </span>
               </li>
             ))}
           </ul>
@@ -30,7 +34,7 @@ export function SettlementList({ members }: { members: MemberSummary[] }) {
       {settled.length > 0 && (
         <details className="group">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between font-semibold text-muted-foreground">
-            Đã cân ({settled.length}) <ChevronDown size={16} className="group-open:rotate-180" />
+            <Chip>Đã cân ({settled.length})</Chip> <ChevronDown size={16} className="group-open:rotate-180" />
           </summary>
           <p className="wrap-anywhere">{settled.map(item => item.name).join(', ')}</p>
         </details>

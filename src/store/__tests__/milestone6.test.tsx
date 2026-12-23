@@ -384,7 +384,7 @@ describe('Milestone 6: Share links, read-only /s viewer, revocation/expiry & RLS
       const { text } = share.mock.calls[0][0];
       expect(text).toContain('Chi đóng thêm 1.000.000');
       expect(text).toContain('Bình nhận 500.000');
-      expect(text.indexOf('Phần còn thiếu')).toBeLessThan(text.indexOf('Nhận lại từ quỹ'));
+      expect(text.indexOf('Phần còn thiếu')).toBeLessThan(text.indexOf('Quỹ còn lại'));
       expect(text).not.toMatch(/11.823|Private Place|#t=/);
       expect(writeText).not.toHaveBeenCalled();
       expect(adapter.shares.size).toBe(0);

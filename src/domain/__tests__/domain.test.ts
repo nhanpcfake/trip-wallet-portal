@@ -165,15 +165,15 @@ describe('Domain money rules & Section 5.3 required tests', () => {
     const text = formatTripShareText(trip);
     expect(text).toContain('Phần còn thiếu 400.000');
     expect(text).toContain('B đóng thêm 400.000');
-    expect(text).toContain('Nhận lại từ quỹ 1.000.000');
-    expect(text).toContain('A giữ lại 500.000');
+    expect(text).toContain('Quỹ còn lại 1.000.000');
+    expect(text).toContain('A nhận 500.000');
     expect(text).toContain('C nhận 500.000');
     const changedHost = formatTripShareText({ ...trip, hostId: c.id });
     expect(changedHost).toContain('B đóng thêm 400.000');
-    expect(changedHost).toContain('C giữ lại 500.000');
+    expect(changedHost).toContain('C nhận 500.000');
     expect(changedHost).toContain('A nhận 500.000');
     const owingHost = formatTripShareText({ ...trip, hostId: b.id });
-    expect(owingHost).toContain('B bù phần thiếu 400.000');
+    expect(owingHost).toContain('B đóng thêm 400.000');
     expect(owingHost).not.toContain('giữ lại');
   });
 
@@ -548,7 +548,7 @@ describe('Formatting, dates, search, and export', () => {
     const text = formatTripShareText(trip);
     expect(text).toContain('🧳 =Đà Lạt — 10/06/2026');
     expect(text).toContain('QUYẾT TOÁN');
-    expect(text).toContain('🟢 Nhận lại từ quỹ');
+    expect(text).toContain('🟢 Quỹ còn lại');
     expect(text).toContain('• +Bình nhận');
 
     const csv = generateTripCsv(trip, cloneDefaultCategories());

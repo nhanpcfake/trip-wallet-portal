@@ -1,3 +1,4 @@
+import { Chip } from './ui/chip';
 import { ChevronDown, Crown, Ellipsis, History, PiggyBank, ShoppingBag } from 'lucide-react';
 import { type FundEntry, type MemberSummary, formatDateDDMMYYYY, formatVnd } from '@/domain';
 import { cn } from '@/lib/utils';
@@ -39,7 +40,9 @@ export function MemberFundRow({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold">{name}</span>
-          <span className="block text-xs text-muted-foreground">{label}</span>
+          <Chip tone={!active || isHost || !balance ? 'neutral' : balance > 0 ? 'positive' : 'negative'}>
+            {label}
+          </Chip>
         </span>
         <span className={cn(
           'max-w-[52%] text-right text-sm font-bold tabular-nums wrap-anywhere',
